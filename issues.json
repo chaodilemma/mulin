@@ -8,21 +8,25 @@
    {
     "hook": "孩子寫作文，第一個動作是打開 AI？",
     "title": "憑什麼，換它握繩？",
+    "src": "當AI替我寫",
     "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"10\" y=\"22\" width=\"50\" height=\"34\" rx=\"4\" fill=\"#3A5A3C\"/><rect x=\"14\" y=\"26\" width=\"42\" height=\"26\" rx=\"2\" fill=\"#d7e6d8\"/>\n<rect x=\"4\" y=\"56\" width=\"62\" height=\"6\" rx=\"3\" fill=\"#5e7d60\"/>\n<path d=\"M44 38 C62 36 66 58 74 66\" fill=\"none\" stroke=\"#C77F22\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"44\" cy=\"38\" r=\"3.5\" fill=\"#C77F22\"/>\n<path d=\"M68 62 q8 -8 16 -1 q5 5 1 11 l-8 9 q-5 4 -10 -1 q-4 -5 1 -10z\" fill=\"#e8c9a4\" stroke=\"#b48a62\" stroke-width=\"1.6\"/>\n<path d=\"M70 66 q6 3 10 0\" stroke=\"#C77F22\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
    },
    {
     "hook": "叫孩子去讀書，一開口就吵架？",
     "title": "一張報紙，蓋住電視",
+    "src": "父親教會我的一些事",
     "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"12\" y=\"20\" width=\"52\" height=\"44\" rx=\"6\" fill=\"#8c6a4a\"/><rect x=\"18\" y=\"26\" width=\"40\" height=\"32\" rx=\"4\" fill=\"#3b3b3b\"/>\n<g transform=\"rotate(-6 38 42)\"><rect x=\"14\" y=\"24\" width=\"48\" height=\"36\" fill=\"#fffdf8\" stroke=\"#c7b9a5\" stroke-width=\"1.5\"/>\n<rect x=\"18\" y=\"28\" width=\"18\" height=\"6\" fill=\"#3A5A3C\"/><path d=\"M18 38h40M18 43h40M18 48h28M40 29h18M40 33h18\" stroke=\"#b9ad9c\" stroke-width=\"2\"/></g>\n<path d=\"M26 64l-6 12M50 64l6 12\" stroke=\"#5a4532\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"68\" y=\"58\" width=\"22\" height=\"7\" rx=\"1.5\" fill=\"#C77F22\"/><rect x=\"70\" y=\"51\" width=\"20\" height=\"7\" rx=\"1.5\" fill=\"#3A5A3C\"/><rect x=\"67\" y=\"44\" width=\"21\" height=\"7\" rx=\"1.5\" fill=\"#7E5499\"/>\n<rect x=\"64\" y=\"65\" width=\"30\" height=\"3\" fill=\"#c7b9a5\"/></svg>"
    },
    {
     "hook": "下課說方言，罰寫五百字？",
     "title": "混亂裡，也會開花",
+    "src": "混亂中開花",
     "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"0\" y=\"0\" width=\"96\" height=\"74\" fill=\"#ddd3c3\"/><path d=\"M0 22h96M0 48h96M24 0v22M60 22v26M36 48v26M76 48v26M10 0v0\" stroke=\"#c4b8a5\" stroke-width=\"2\"/>\n<path d=\"M48 74 L52 58 L46 44 L54 30\" fill=\"none\" stroke=\"#9c8f7c\" stroke-width=\"2\"/>\n<path d=\"M52 58 q12 -6 14 -18 q-12 2 -14 18z\" fill=\"#3A5A3C\"/><path d=\"M48 50 q-12 -2 -16 -12 q12 0 16 12z\" fill=\"#5e7d60\"/>\n<path d=\"M53 36 q8 -10 6 -20 q-9 6 -6 20z\" fill=\"#3A5A3C\"/>\n<circle cx=\"58\" cy=\"16\" r=\"5\" fill=\"#C77F22\"/><circle cx=\"58\" cy=\"16\" r=\"2\" fill=\"#ffe0a8\"/><circle cx=\"34\" cy=\"38\" r=\"4\" fill=\"#C77F22\"/>\n<rect x=\"0\" y=\"74\" width=\"96\" height=\"22\" fill=\"#cdbfa8\"/>\n<path d=\"M70 86 l6 -8 l8 3 l4 7 l-7 5 l-9 -1z\" fill=\"#fffdf8\" stroke=\"#b9ad9c\" stroke-width=\"1.4\"/><path d=\"M74 84l8 2M76 88l6-3\" stroke=\"#b9ad9c\" stroke-width=\"1\"/></svg>"
    },
    {
     "hook": "股市大起大落，安全感放在哪裡？",
     "title": "富足，是停下來的那一刻",
+    "src": "那一刻，我感到真正的富足",
     "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"0\" y=\"0\" width=\"96\" height=\"60\" fill=\"#f3d9b8\"/><rect x=\"56\" y=\"8\" width=\"32\" height=\"34\" rx=\"2\" fill=\"#f2b66d\" stroke=\"#8c6a4a\" stroke-width=\"3\"/>\n<circle cx=\"72\" cy=\"34\" r=\"7\" fill=\"#C77F22\"/><path d=\"M56 25h32M72 8v34\" stroke=\"#8c6a4a\" stroke-width=\"2\"/>\n<rect x=\"0\" y=\"60\" width=\"96\" height=\"36\" fill=\"#a8774f\"/>\n<g transform=\"rotate(-8 30 66)\"><rect x=\"12\" y=\"48\" width=\"38\" height=\"34\" fill=\"#fffdf8\" stroke=\"#c7b9a5\"/><path d=\"M17 56h26M17 62h22M17 68h26M17 74h16\" stroke=\"#7E5499\" stroke-width=\"2\"/>\n<circle cx=\"42\" cy=\"74\" r=\"2.5\" fill=\"#3A5A3C\"/><path d=\"M44.5 74v-9l4 2\" stroke=\"#3A5A3C\" stroke-width=\"1.8\" fill=\"none\"/></g>\n<rect x=\"52\" y=\"70\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#C77F22\" transform=\"rotate(-20 52 70)\"/><rect x=\"54\" y=\"77\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#3A5A3C\" transform=\"rotate(-12 54 77)\"/>\n<path d=\"M64 88 q12 -16 24 0\" fill=\"none\" stroke=\"#3b3b3b\" stroke-width=\"3\"/><rect x=\"60\" y=\"86\" width=\"7\" height=\"8\" rx=\"2\" fill=\"#3b3b3b\"/><rect x=\"85\" y=\"86\" width=\"7\" height=\"8\" rx=\"2\" fill=\"#3b3b3b\"/></svg>"
    }
   ],
