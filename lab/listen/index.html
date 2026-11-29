@@ -2,7 +2,7 @@
 <title>歌曲館｜沐林√國語文</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../hall.css?v=10"></head><body>
+<link rel="stylesheet" href="../hall.css?v=11"></head><body>
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/" aria-current="page">歌曲館</a><a href="../students/">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/" aria-current="page">歌曲館</a><a href="../students/">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a></nav>
 <section class="hall o"><div class="wrap"><div><small>歌曲館</small><h1>聽子蘇寫的歌</h1><p>46 首原創歌曲，另有《南牆》系列 3 支。點任何一首開始播，播完自動接下一首。</p></div><img class="xm" src="../xm3.png" alt="小沐"></div></section><main><div class="wrap">
@@ -12,7 +12,7 @@
 </div></main>
 <div class="deck up" id="deck"><div class="scr"><div id="yt"></div></div><div><b id="dn">點一首歌，開始播放</b><small id="ds">YouTube</small></div><div><button id="pv" aria-label="上一首">◀</button> <button id="nx" aria-label="下一首">▶</button></div></div>
 <script src="https://www.youtube.com/iframe_api"></script>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1615</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1640</div></footer>
 <script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
 const rows=[...document.querySelectorAll(".row.song")];let cur=-1,player=null,pready=false,want=null,kick=0;
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{videoId:rows[0].dataset.v,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{pready=true;if(want!==null){const w=want;want=null;play(w)}},onStateChange:e=>{if(e.data===0)play(cur+1)}}})};
@@ -20,4 +20,4 @@ function play(i){i=(i+rows.length)%rows.length;cur=i;const r=rows[i];rows.forEac
 if(!pready){want=i;document.getElementById("ds").textContent="載入中……";return}
 document.getElementById("ds").textContent="YouTube";player.loadVideoById(r.dataset.v);player.playVideo();clearInterval(kick);let n=0;kick=setInterval(()=>{const s=player.getPlayerState();if(s===1||s===3||++n>12)clearInterval(kick);else player.playVideo()},250)}
 rows.forEach((r,i)=>r.onclick=()=>play(i));document.getElementById("nx").onclick=()=>play(cur+1);document.getElementById("pv").onclick=()=>play(cur-1);}
-(()=>{const V="1129-1615";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
+(()=>{const V="1129-1640";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
