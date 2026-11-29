@@ -255,16 +255,18 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1016</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1020</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
 
 
 <script>{
-const LINES = [["三年多來，於它而言，我是握繩之人。", "當AI替我寫"], ["真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。", "那一刻，我感到真正的富足"], ["這愛書成痴的觀念，便是父親從小重複著「趕緊去讀書」無限次的結果。", "父親教會我的一些事"], ["許多事情不能只看外表或外在行為，而是應該真正去感受、去了解、去明白其本質是什麼。", "混亂中開花"]];
-const pick = LINES[Math.floor(Math.random() * LINES.length)];
-document.getElementById("line").textContent = pick[0]; document.getElementById("src").textContent = "〈" + pick[1] + "〉";
+const LINES = [["三年多來，於它而言，我是握繩之人。", "當AI替我寫", ""], ["真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。", "那一刻，我感到真正的富足", ""], ["這愛書成痴的觀念，便是父親從小重複著「趕緊去讀書」無限次的結果。", "父親教會我的一些事", "j08"], ["許多事情不能只看外表或外在行為，而是應該真正去感受、去了解、去明白其本質是什麼。", "混亂中開花", ""], ["愛，本來就是一場甘願的長征。", "痛著也要給你驚喜", "w36"], ["謀人可以用智，謀天只能靠誠。", "一封未拆的信：方孝孺的最後一局", "w38"], ["走進傳統市場，得要有一點「閒」情，像走入詩的韻腳，像細讀宋詞尾段的一聲歎息。", "傳統市場裡的千年重逢", "w16"], ["忠不是犧牲，而是當責，是在第一時間挺身而出，願意直言，願意得罪人，只為守住正道，守住知遇之恩。", "〈豫讓論〉之我思", "w14"], ["真正的經典，不是讓我們仰望，而是讓我們行走。", "愛是動詞，不是名詞", "w18"], ["你可以不需要成為科技巨頭，但你必須成為一個不停止揮棒的人。", "揮棒的人不怕AI", "w24"], ["沉澱，需要時間，需要靜心思索。", "沉澱", "c17"], ["而那日午後的陽光，依舊靜靜灑落，彷彿什麼都不曾發生。", "校園驚魂記", "c12"], ["真正的長久價值，存在於人與自然相互尊重、彼此成就的平衡之中。", "傾聽行道樹的低語", "w17"]];
+let li = 0; try { let o = JSON.parse(localStorage.getItem("mulin-line") || "null"); if (!o || o.n !== LINES.length || o.i >= LINES.length - 1) { const prev = o && o.n === LINES.length ? o.q[o.i] : -1; let q; do { q = LINES.map((_, i) => i).sort(() => Math.random() - .5); } while (q[0] === prev); o = { n: LINES.length, q, i: -1 }; } o.i++; li = o.q[o.i]; localStorage.setItem("mulin-line", JSON.stringify(o)); } catch (e) { li = Math.floor(Math.random() * LINES.length); }
+const pick = LINES[li];
+document.getElementById("line").textContent = pick[0];
+{ const sr = document.getElementById("src"); sr.textContent = ""; if (pick[2]) { const a = document.createElement("a"); a.href = "read/" + pick[2] + "/"; a.textContent = "〈" + pick[1] + "〉"; a.style.borderBottom = "2px solid var(--o)"; sr.appendChild(a); } else sr.textContent = "〈" + pick[1] + "〉"; }
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .1 });
 document.querySelectorAll(".in").forEach(x => io.observe(x));
 document.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { const m = b.previousElementSibling; m.hidden = !m.hidden; b.textContent = m.hidden ? "讀下去" : "收起來"; });
@@ -326,4 +328,4 @@ const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 secs.forEach(x => gio.observe(x));
 paint();
 }
-(()=>{const V="1129-1016";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
+(()=>{const V="1129-1020";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
