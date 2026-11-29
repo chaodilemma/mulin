@@ -38,6 +38,7 @@ a.row:hover,button.row:hover{padding-left:10px}a.row:hover .t{color:var(--g)}
 .art h1{font-size:clamp(30px,4.6vw,44px);line-height:1.35;margin:.2em 0 .3em}
 .art .by{color:var(--soft);font-size:14.5px;margin-bottom:34px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
 .art p{margin:0 0 1.25em;font-size:18px;line-height:2.05;text-align:justify}
+.art h2{font-size:24px;color:var(--g);margin:1.8em 0 .6em;line-height:1.5}
 .art p.first::first-letter{font-family:var(--ft);font-size:3.2em;float:left;line-height:1;margin:.06em .12em 0 0;color:var(--g)}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px;border-top:1px solid var(--rule);padding-top:22px}
 .pn a{display:block;padding:14px 16px;border-radius:14px;background:#fff8;border:1px solid var(--rule)}.pn a small{display:block;color:var(--o);font-weight:700;font-size:13px}.pn a b{font-family:var(--ft);font-weight:400;font-size:18px}.pn a:last-child{text-align:right}
