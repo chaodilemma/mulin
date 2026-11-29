@@ -107,7 +107,7 @@ footer .plate{background:#fff;border-radius:12px;padding:8px;display:inline-bloc
 .bmnav{display:none;background:#fdf8ec}
 .issuebar{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-size:13.5px;color:var(--mute)}
 .issuebar .wrap{display:flex;align-items:center;gap:12px;height:44px}.issuebar a:first-child{font-weight:700;color:var(--g);text-decoration:none}.issuebar .pastlink{margin-left:auto}
-@media(max-width:760px){.btop nav a:not(.bline){display:none}.bmnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 14px}.bmnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #2f5233;color:#2f5233;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none}.bmnav a[aria-current]{background:#2f5233;color:#fff}}
+@media(max-width:760px){.btop nav a:not(.bline){display:none}.bmnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0 12px 14px}.bmnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #2f5233;color:#2f5233;font-weight:700;font-size:12.5px;white-space:nowrap;text-decoration:none}.bmnav a[aria-current]{background:#2f5233;color:#fff}}
 /* 每週選題首頁 */
 .issue-cover{background:#1f3a24;color:#f6f0df;border-radius:22px;padding:22px 24px 20px;margin:16px 0 18px;position:relative;overflow:hidden}
 .issue-cover::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:22px solid #ffffff10;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05}

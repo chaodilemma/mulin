@@ -48,7 +48,7 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .motto p{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(20px,2.5vw,30px);line-height:1.6;letter-spacing:.04em}
 .motto .wrap{flex-wrap:wrap;justify-content:space-between}.motto .three{font-size:15px;letter-spacing:.3em;color:#ffc46b;border:1px solid #ffc46b88;border-radius:99px;padding:4px 18px;white-space:nowrap}
 .mnav{display:none}
-@media(max-width:760px){.mnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 6px}.mnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:13.5px;white-space:nowrap}.mnav a[aria-current]{background:var(--g);color:#fff}}
+@media(max-width:760px){.mnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0 12px 6px}.mnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:12.5px;white-space:nowrap}.mnav a[aria-current]{background:var(--g);color:#fff}}
 .motto p em{font-style:normal;color:#ffc46b}
 /* 章節 */
 .sec{border-top:1px solid var(--rule)}
@@ -126,6 +126,7 @@ a.row .t{transition:color .4s}a.row:focus-visible{outline:2px solid var(--o);out
 .motto-d{margin:0 0 40px;padding:26px 28px;border-radius:22px;background:#fff8;border:1px solid var(--rule);max-width:820px;position:relative}.motto-d figcaption{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.14em;color:#fff;background:var(--p);border-radius:99px;padding:2px 14px;margin-bottom:14px}.motto-d blockquote{margin:0;font-family:var(--ft);font-size:clamp(23px,3vw,32px);line-height:1.6}.motto-d cite{display:block;margin-top:12px;font-style:normal;color:var(--soft);font-size:14.5px}
 .bio p{margin:0 0 1em;font-size:17.5px;line-height:2}.bio .from2{font-size:14px;color:var(--soft)}
 .about{margin-top:34px;max-width:820px;border-top:1px solid var(--rule);padding-top:16px}.about summary{cursor:pointer;font-weight:700;color:var(--g);font-size:16px;min-height:44px;display:flex;align-items:center}.about p{margin:0 0 1em}
+.who2{margin:0;max-width:820px;display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px 18px}.who2 dt{font-weight:700;color:var(--o);letter-spacing:.1em}.who2 dd{margin:0}
 .who{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:start}
 .who blockquote{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(21px,2.3vw,27px);line-height:1.75;border-left:5px solid var(--o);padding-left:22px}
 .who blockquote footer{font-family:var(--fb);font-weight:400;font-size:14px;color:var(--soft);margin-top:12px}
@@ -194,9 +195,9 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 </style></head><body class="f3">
 
 <header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
-<nav aria-label="主選單"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
+<nav aria-label="主選單"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a><a href="about/">子蘇</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
 
-<nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a></nav>
+<nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a><a href="about/">子蘇</a></nav>
 <section class="cover" id="cover">
 <div class="words in"><div class="eyerow"><span class="eyebrow">子蘇的一句話</span><img class="xm-m sway" src="xm1.png" alt="小沐"></div><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
 <div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="https://chaodilemma.github.io/mulin/">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
@@ -247,16 +248,12 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="label"><b>子蘇</b><span>種樹的人</span><img class="guide sway" src="xm2.png" alt=""></div>
 <div class="in">
 <figure class="motto-d"><figcaption>今日座右銘</figcaption><blockquote id="mo-t"></blockquote><cite id="mo-s"></cite></figure>
-<div class="who">
-<div class="bio"><p>這本講義裡的文章，多半是我自己寫的。有些寫在備課的深夜，有些寫在颱風天的機車上，有些是在走廊上遇見一個學生之後，回家才寫下來的。</p>
-<p>知道文字背後站著一個人，讀起來就會不一樣。</p><p class="from2">《讀活果・高中國語文 第一冊》前言</p></div>
-<dl><dt>學歷</dt><dd>國立中山大學中文系</dd>
-<dt>教學</dt><dd>二十餘年，國小、國中、高中都教過；曾任國中生教組長，也教國小語文資優班</dd>
-<dt>編寫</dt><dd>康軒《關鍵講義　國中國文》（共同編寫）</dd>
-<dt>著作</dt><dd>《讀活果》高中、國中國語文第一冊</dd>
-<dt>創作</dt><dd>散文、小說與歌詞；文章一百八十餘篇，歌曲八十餘首</dd>
-<dt>節目</dt><dd>Podcast《筆下晨曦》《Play經典！生活實驗室》，與子謐共同署名「子蘇＆子謐」</dd></dl>
-</div>
+<dl class="who2"><dt>求學</dt><dd>國立中山大學中文系；教育學程該屆榜首</dd>
+<dt>教學</dt><dd>二十餘年，教過公立國中、私立中學與國小資優班；歷任教務主任、教學組長、生教組長</dd>
+<dt>事蹟</dt><dd>教育部均質化計畫「閱讀教育資源中心」主持人；高雄縣語文競賽教師組演說第二名</dd>
+<dt>著作</dt><dd>《讀活果》高中、國中第一冊；康軒《關鍵講義　國中國文》（共同編寫）</dd>
+<dt>創作</dt><dd>文章一百八十餘篇、歌曲八十餘首、小說九部；Podcast《筆下晨曦》</dd></dl>
+<p style="margin:26px 0 0"><a class="btn fill" href="about/">認識子蘇：完整經歷</a></p>
 <details class="about"><summary>沐林是什麼</summary>
 <p>沐於言——浸潤，是閱讀最誠實的樣子。不是瀏覽，不是記誦，是整個人泡進文字裡，晝也讀，夜也想，直到字句不再是字句，而是呼吸的一部分。</p>
 <p>活於心——從知道，到長成。泡在字句裡夠久的人，變化是藏不住的。說話的溫度不一樣了，面對困頓時的姿態也不一樣了，看人的眼神也都不一樣了。</p>
@@ -285,7 +282,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1330</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1345</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
@@ -376,4 +373,4 @@ const secs = [...document.querySelectorAll(".sec")];
 const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { secs.forEach(x => x.classList.remove("here")); e.target.classList.add("here"); } }), { rootMargin: "-30% 0px -60% 0px" });
 secs.forEach(x => gio.observe(x));
 }
-(()=>{const V="1129-1330";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
+(()=>{const V="1129-1345";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script></body></html>
