@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沐林√國語文</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* VOICE  一本翻得開的書：安靜但有精神
+   IDEA   文學刊物的版面＋一本真的能翻頁的作品集
+   PICTURE 水彩葡萄藤（扉頁）；《筆尖上的節拍》翻頁書（主角）
+   COLOUR 紙色底，深墨綠與暖橘撐起對比，葡萄紫作第三色；兩條深色滿版帶
+   TYPE   標題／內文字型可在樣品下方切換比較；LAYOUT 左章名右內容，細線分段 */
+:root{color-scheme:light;--paper:#fdf8ec;--ink:#1c2619;--soft:#5f6b58;--g:#2f5233;--g2:#1f3a24;--o:#d9822b;--p:#7E5499;--rule:#d8cfb6;
+--ft:"LXGW WenKai TC","標楷體",serif;--fb:"Noto Sans TC","微軟正黑體",sans-serif;--tw:700}
+body.f2{--ft:"Noto Serif TC",serif;--fb:"Noto Serif TC",serif;--tw:900}
+body.f3{--ft:"Huninn","Noto Sans TC",sans-serif;--fb:"Noto Sans TC",sans-serif;--tw:400}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16.5px/1.95 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.f2{font-weight:500}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(6vw,22px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 26px;border-radius:99px;font-weight:700;font-size:15.5px;border:2px solid var(--g);color:var(--g);background:none;cursor:pointer;font-family:var(--fb);transition:background .35s,color .35s,transform .35s}
+.btn.fill{background:var(--g);color:#fff}.btn.o{background:var(--o);border-color:var(--o);color:#fff}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+/* 頁首 */
+.top .wrap{display:flex;align-items:center;height:76px}
+.top img{height:40px}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);font-size:15px;font-weight:500}
+.top nav a:not(.btn){padding:8px 0;border-bottom:2px solid transparent;transition:border-color .4s}
+.top nav a:not(.btn):hover,.top nav a:not(.btn):focus-visible{border-color:var(--o);outline:none}
+.top nav .btn{min-height:40px;padding:0 18px;font-size:14.5px}
+/* 扉頁 */
+.cover{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:20px;max-width:1100px;margin:0 auto;padding:10px max(6vw,22px) 50px}
+.cover .eyebrow{display:inline-block;font-size:13.5px;font-weight:700;letter-spacing:.14em;color:#fff;background:var(--o);border-radius:99px;padding:2px 14px;margin-bottom:22px}
+.cover h1{font-size:clamp(27px,3.5vw,42px);line-height:1.6;margin:0;letter-spacing:.02em;position:relative}
+.cover h1::before{display:none;content:"「";position:absolute;left:-.62em;top:-.5em;font-size:2.2em;line-height:1;color:var(--o);opacity:.9}
+.cover .from{display:block;margin:16px 0 30px;color:var(--soft);font-size:15px}
+.cover .from b{color:var(--g)}
+.cover .acts{display:flex;flex-wrap:wrap;gap:12px}
+.cover .art{position:relative}
+.cover .art img.w{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 64%,transparent 100%);filter:saturate(1.25) contrast(1.06)}
+.cover .vtag{position:absolute;right:0;top:12%;writing-mode:vertical-rl;font-size:13px;letter-spacing:.5em;color:var(--g);border-left:2px solid var(--o);padding-left:10px}
+.cover .xm{width:58px;margin-left:6px;align-self:flex-end}
+/* 題辭帶 */
+.motto{background:var(--g2);color:#f6f0df}
+.motto .wrap{display:flex;align-items:center;gap:24px;padding-top:44px;padding-bottom:44px}
+.motto p{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(20px,2.5vw,30px);line-height:1.6;letter-spacing:.04em}
+.motto p em{font-style:normal;color:#ffc46b}
+/* 章節 */
+.sec{border-top:1px solid var(--rule)}
+.sec>.wrap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding-top:clamp(48px,6vw,84px);padding-bottom:clamp(56px,7vw,100px)}
+.label b{display:block;font-family:var(--ft);font-weight:var(--tw);font-size:44px;line-height:1;color:var(--g)}
+.label span{display:inline-block;margin-top:12px;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--o)}
+.lede{margin:0 0 26px;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(21px,2.3vw,27px);line-height:1.5}
+/* 翻：翻頁書 */
+.flipzone{background:linear-gradient(#f4ead0,#efe2c2);border-top:0}
+.stage{perspective:2200px;max-width:780px}
+.bookbox{transition:transform 1s cubic-bezier(.45,.05,.3,1);position:relative;aspect-ratio:1028/725;filter:drop-shadow(0 26px 26px rgba(40,30,10,.28))}
+.pg{position:absolute;top:0;width:50%;height:100%;background:#fffdf6 center/cover no-repeat}
+.pg.l{left:0;border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.35)}
+.pg.r{left:50%;border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.35)}
+.pg.blank{background:none;box-shadow:none}.bookbox.closed{transform:translateX(-25%)}
+.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:left center;transition:transform 1s cubic-bezier(.45,.05,.3,1);z-index:3;pointer-events:none;visibility:hidden}
+.leaf.back{transform:rotateY(-180deg)}
+.leaf i{position:absolute;inset:0;background:#fffdf6 center/cover no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .f{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.35)}
+.leaf .b{transform:rotateY(180deg);border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.35)}
+.hit{position:absolute;top:0;width:50%;height:100%;z-index:4;border:0;background:none;cursor:pointer}
+.hit.pv{left:0;cursor:w-resize}.hit.nx{left:50%;cursor:e-resize}
+.hit:focus-visible{outline:3px solid var(--o);outline-offset:-3px}
+.ctrl{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.ctrl .xm{width:46px}
+.ctrl span{font-size:14.5px;color:var(--soft)}
+.ctrl .btn{min-height:42px;padding:0 18px;font-size:14.5px}
+.ctrl .btn[disabled]{opacity:.35;cursor:default;transform:none}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:44px;max-width:780px}
+.sbook{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center}
+.sbook img{width:100%;box-shadow:0 14px 22px -14px rgba(40,30,10,.6);transition:transform .6s}
+.sbook:hover img{transform:rotate(-3deg) translateY(-4px)}
+.sbook h3{font-size:18px;margin:0}.sbook p{margin:2px 0 0;font-size:14px;color:var(--soft);line-height:1.7}
+/* 讀 */
+.essay{padding:0 0 34px;margin:0 0 34px;border-bottom:1px solid var(--rule);max-width:37em}
+.essay:last-child{border:0;margin:0;padding:0}
+.essay small{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--o)}
+.essay h3{font-size:27px;margin:.2em 0 .6em;line-height:1.4}
+.essay p{margin:0 0 1em}
+.essay .first::first-letter{font-family:var(--ft);font-weight:var(--tw);font-size:3.1em;float:left;line-height:1;margin:.06em .12em 0 0;color:var(--g)}
+.essay .after{display:block;margin-top:12px;font-size:14px;color:var(--soft)}
+.essay .btn{min-height:40px;padding:0 18px;font-size:14.5px}
+/* 聽 */
+.listen{background:#fbeed2}
+.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto;align-items:center;gap:8px 18px;padding:16px 0;border-bottom:1px solid var(--rule);position:relative}
+.row:first-of-type{border-top:2px solid var(--ink)}
+.row .no{font-family:var(--ft);font-weight:var(--tw);font-size:19px;color:var(--o)}
+.row .t{font-family:var(--ft);font-weight:var(--tw);font-size:21px;line-height:1.5}
+.row .t small{display:block;font-family:var(--fb);font-weight:400;font-size:13.5px;color:var(--soft)}
+.row .go{font-size:14px;font-weight:700;color:var(--g);transition:transform .4s}
+a.row .t{transition:color .4s}a.row:hover .t{color:var(--g)}a.row:hover .go{transform:translateX(6px)}a.row:focus-visible{outline:2px solid var(--o);outline-offset:4px}
+.dur{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--g);cursor:pointer;display:grid;place-items:center;transition:background .4s,transform .4s}
+.play:hover{transform:scale(1.06)}
+.play i{border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.play.on{background:var(--p)}.play.on i{border:0;width:11px;height:13px;border-left:4px solid #fff;border-right:4px solid #fff;margin:0}
+.play:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.prog{position:absolute;left:0;right:0;bottom:-2px;height:3px}.prog i{display:block;height:100%;width:0;background:var(--p)}
+.fine{margin-top:14px;font-size:13.5px;color:var(--soft)}
+/* 年輪 */
+.ringband{background:var(--g2);color:#f6f0df;border:0}
+.ringband .label b{color:#fff}.ringband .label span{color:#ffc46b}
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.rings b{display:block;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(40px,4.6vw,56px);line-height:1.15;color:#ffc46b;white-space:nowrap}
+.rings b small{font-size:15px;margin-left:5px;color:#f6f0df}
+.rings p{margin:8px 0 0;font-size:14.5px;line-height:1.8;opacity:.9}
+/* 子蘇 */
+.who{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:start}
+.who blockquote{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(21px,2.3vw,27px);line-height:1.75;border-left:5px solid var(--o);padding-left:22px}
+.who blockquote footer{font-family:var(--fb);font-weight:400;font-size:14px;color:var(--soft);margin-top:12px}
+.who dl{margin:0}.who dt{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--o);margin-top:14px}.who dt:first-child{margin-top:0}.who dd{margin:0}
+/* 詩 */
+.poem{background:#33264a;color:#f3ecdf;text-align:center;padding:clamp(60px,8vw,100px) 22px}
+.poem p{font-family:var(--ft);font-weight:var(--tw);font-size:clamp(18px,2.1vw,23px);line-height:2.1;margin:0 0 1.2em;letter-spacing:.06em}
+.poem p:last-of-type{margin:0}.poem em{font-style:normal;color:#ffc46b}
+/* 聯絡、頁尾 */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:30px;align-items:center}
+.contact img{width:100%;background:#fff;border-radius:14px;padding:8px}
+.contact p{margin:0 0 18px;color:var(--soft)}
+footer{border-top:1px solid var(--rule);font-size:13.5px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:24px;padding-bottom:60px}
+footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;width:max-content}footer p{max-width:40em;margin:6px 0 0}
+.totop{position:fixed;right:14px;bottom:18px;z-index:20;width:54px;border:0;background:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,transform .4s}
+.totop.show{opacity:1;pointer-events:auto}.totop:hover{transform:translateY(-5px)}.totop img{width:100%}
+/* 樣品用：字型比較 */
+.fontbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;background:#1c2619;color:#fff;border-radius:99px;padding:6px 8px 6px 16px;font:500 13.5px "Noto Sans TC",sans-serif;box-shadow:0 10px 30px -10px #0008;white-space:nowrap}
+.fontbar button{font:inherit;color:#fff;background:none;border:1px solid #fff5;border-radius:99px;min-height:36px;padding:0 14px;cursor:pointer}
+.fontbar button[aria-pressed=true]{background:#ffc46b;color:#1c2619;border-color:#ffc46b;font-weight:700}
+
+.song audio{display:none}.song.native audio{display:block;grid-column:1/-1;width:100%;margin-top:6px}
+.wave{position:absolute;right:76px;top:50%;height:22px;display:flex;gap:3px;align-items:flex-end;transform:translateY(-50%);opacity:0;transition:opacity .4s}
+.wave i{width:3px;height:100%;background:var(--p);border-radius:2px;transform-origin:bottom;transform:scaleY(.25)}
+.playing .wave{opacity:1}.playing .dur{opacity:0}.playing .wave i{animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s!important}.wave i:nth-child(3){animation-delay:.3s!important}.wave i:nth-child(4){animation-delay:.45s!important}.wave i:nth-child(5){animation-delay:.6s!important}
+@keyframes wv{50%{transform:scaleY(1)}}
+.sway{animation:sway 3.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cover .art{clip-path:inset(100% 0 0 0);transition:clip-path 3.2s cubic-bezier(.3,.1,.2,1)}.cover .art.grown{clip-path:inset(0)}
+.cover .art.in{opacity:1;transform:none}
+#line .ch{opacity:0;transition:opacity .5s}#line .ch.v{opacity:1}
+.label{position:relative}.label .guide{position:absolute;left:0;top:104px;width:52px;opacity:0;transition:opacity .7s}
+.sec.here .label .guide{opacity:1}
+.vine9{display:block;margin:0 auto 26px;width:110px}
+.vine9 circle{fill:#b98ad6;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.vine9 circle:nth-child(odd){fill:#9a6fc0}.vine9 path{fill:#7fae7c;opacity:0;transition:opacity 1s}
+.poem .on .vine9 circle{transform:scale(1)}.poem .on .vine9 path{opacity:1}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(20,26,18,.94);overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom img{display:block;width:180%;max-width:none}.zoom button{position:fixed;right:14px;top:14px;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#fff;font:700 15px var(--fb);cursor:pointer}
+.tip{display:none}.hit.mid{display:none;left:28%;width:44%;cursor:zoom-in}
+@media(max-width:760px){.bookbox{aspect-ratio:514/725}.bookbox.closed{transform:none}.pg.l{display:none}.pg.r{left:0;width:100%;border-radius:6px;box-shadow:none}.leaf{left:0;width:100%}.leaf .f{border-radius:6px;box-shadow:none}.hit.pv{width:28%}.hit.nx{left:72%;width:28%}.hit.mid{display:block}.tip{display:inline}.label .guide{left:auto;right:0;top:-8px;width:40px}.wave{right:66px}}
+@media(prefers-reduced-motion:reduce){.cover .art{clip-path:none}#line .ch{opacity:1}.sway,.playing .wave i{animation:none}}
+.in{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}.in.on{opacity:1;transform:none}
+@media(max-width:760px){
+.top nav a:not(.btn){display:none}
+.cover{grid-template-columns:minmax(0,1fr);padding-top:26px}.cover h1::before{left:-.1em;top:-.85em}.cover .words{padding-top:20px}
+.cover .art{max-width:360px;margin:0 auto}
+.motto .wrap{gap:14px}
+.sec>.wrap{grid-template-columns:minmax(0,1fr);gap:18px}.label{display:flex;align-items:baseline;gap:14px}.label span{margin:0}.label b{font-size:38px}
+.rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.who,.contact,.shelf{grid-template-columns:minmax(0,1fr)}.contact img{max-width:160px}
+.row{grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:6px 10px}.row .t{font-size:18.5px}.row .go{display:none}
+.fontbar{font-size:12.5px;padding-left:12px}.fontbar button{padding:0 10px}.fontbar span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.in{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style></head><body class="f3">
+
+<header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
+<nav aria-label="主選單"><a href="#flip">翻</a><a href="#read">讀</a><a href="#listen">聽</a><a href="#who">子蘇</a><a href="#weekly">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
+
+<section class="cover" id="cover">
+<div class="words in"><span class="eyebrow">子蘇的一句話</span><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
+<div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="#weekly">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
+<div class="art in"><img class="w" src="art.jpg" alt="水彩：攤開的書長出根與葡萄藤"><span class="vtag">沐於言　活於心　結為果</span></div>
+</section>
+
+<section class="motto"><div class="wrap in"><p>讀透文字，扎根成<em>有故事的人</em>，種出一片林。</p></div></section>
+
+<section class="sec flipzone" id="flip"><div class="wrap">
+<div class="label"><b>翻</b><span>書</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><p class="lede">《筆尖上的節拍》：小學班的第一本作品集</p>
+<div class="stage"><div class="bookbox" id="book">
+<div class="pg l" id="pl"></div><div class="pg r" id="pr"></div>
+<div class="leaf" id="leaf"><i class="f"></i><i class="b"></i></div>
+<button class="hit pv" id="hp" aria-label="上一頁"></button><button class="hit mid" id="hm" aria-label="放大這一頁"></button><button class="hit nx" id="hn" aria-label="下一頁"></button>
+</div></div>
+<div class="ctrl"><img class="xm" src="xm3.png" alt="小沐"><button class="btn" id="bp" disabled>← 上一頁</button><button class="btn fill" id="bn">翻下一頁 →</button><span id="pno">封面</span><span class="tip">左右滑動翻頁，點中間放大</span></div>
+<div class="shelf">
+<div class="sbook"><img src="c_hs-1.jpg" alt="《讀活果・高中國語文 第一冊》封面"><div><h3>讀活果・高中第一冊</h3><p>子蘇著。十二單元，國綜與國寫交錯。</p></div></div>
+<div class="sbook"><img src="c_jh-1.jpg" alt="《讀活果・國中國語文 第一冊》封面"><div><h3>讀活果・國中第一冊</h3><p>子蘇著。十二站，小沐帶路。</p></div></div>
+</div></div>
+</div></section>
+
+<section class="sec" id="read"><div class="wrap">
+<div class="label"><b>讀</b><span>文章</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div>
+<article class="essay in"><small>子蘇・散文</small><h3>那一刻，我感到真正的富足</h3><p>「我也要試試。」</p><p class="first">忙碌的生活，沒有任何漣漪，不料，那句話像是被清涼的泳池環繞，放下正在做的事，開始看著那兩雙小手，刷―—刷―—刷―—寫起了好幾行字，他們滿盈的笑容，沒有停下筆，直到歌詞完成。</p><div class="more" hidden><p>滿意地對我說：「爸，幫我們用AI譜曲。」這樣一首歌，就形成了，現在我每天聽著，唱著，無比滿足。</p><p>那天，或許我的工作進度落後了，得要用睡眠時間來補上，但有了那首歌的陪伴，似乎滿意，工作仍然緊湊，卻心裡暢快。</p><p>它並非使我賺進了好幾十萬，而是短暫的停留，與孩子的互動。那一刻，我明白了一件事：真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。</p></div><button class="btn" data-more>讀下去</button></article>
+<article class="essay in"><small>小學班・共同創作</small><h3>倉鼠大逃亡</h3><p class="first">倉鼠在主人設計的假監獄裡亂竄，先遇到警報聲，牠就趕緊跑，遇到岩漿快速跑過，過程中還遇見兩隻蛇，屁股差點被咬到，此外被電擊，但仍然繼續往前衝。</p><div class="more" hidden><p>最後，搭乘熱氣球飛到另一個迷宮，遇到蜘蛛逃過一劫，到了一個房間搭乘電梯，沒想到上方有壓扁器，不得不趕緊咬旁邊繩子逃脫。接下來，走過獨木舟有藍色小球攻擊，快速跑過。</p><p>最終，出了監獄，拿到牠所喜愛的瓜子、栗子、杏仁片、花生，我相信牠一定很興奮又開心。</p></div><button class="btn" data-more>讀下去</button><span class="after">收錄於《筆尖上的節拍》，後來寫成了歌。</span></article>
+</div></div></section>
+
+<section class="sec listen" id="listen"><div class="wrap">
+<div class="label"><b>聽</b><span>歌</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><p class="lede">寫好的文章，唱出來。</p>
+<div class="row song"><span class="no">01</span><span class="t">先停一下<small>詞　子蘇</small></span><span class="dur">3:02</span><audio preload="none" playsinline src="stop.mp3"></audio><button class="play" data-a="stop.mp3" aria-label="播放〈先停一下〉"><i></i></button><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="prog"><i></i></span></div><div class="row song"><span class="no">02</span><span class="t">倉鼠大逃亡<small>詞　小學班共同創作</small></span><span class="dur">1:37</span><audio preload="none" playsinline src="hamster.mp3"></audio><button class="play" data-a="hamster.mp3" aria-label="播放〈倉鼠大逃亡〉"><i></i></button><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="prog"><i></i></span></div><div class="row song"><span class="no">03</span><span class="t">iPhone 17<small>詞　小學班共同創作</small></span><span class="dur">1:28</span><audio preload="none" playsinline src="iphone.mp3"></audio><button class="play" data-a="iphone.mp3" aria-label="播放〈iPhone 17〉"><i></i></button><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="prog"><i></i></span></div>
+<p class="fine">樂曲以 AI 譜曲工具製作。</p></div>
+</div></section>
+
+<section class="sec ringband"><div class="wrap">
+<div class="label"><b>年輪</b><span>紀錄</span></div>
+<div class="rings in">
+<div><b>20<small>年以上</small></b><p>子蘇的教學年資，國小、國中、高中都教過。</p></div>
+<div><b>180<small>篇以上</small></b><p>子蘇寫下的文章：散文、評論、讀書與教學筆記。</p></div>
+<div><b>80<small>首以上</small></b><p>子蘇寫詞的歌，有些寫給課堂，有些寫給生活。</p></div>
+<div><b>2<small>期／週</small></b><p>每週三、六早上出刊的每週選題。</p></div>
+</div></div></section>
+
+<section class="sec" id="who" style="border:0"><div class="wrap">
+<div class="label"><b>子蘇</b><span>種樹的人</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="who in">
+<blockquote>許多事情不能只看外表或外在行為，而是應該真正去感受、去了解、去明白其本質是什麼。<footer>〈混亂中開花〉</footer></blockquote>
+<dl><dt>學歷</dt><dd>國立中山大學中文系</dd><dt>教學</dt><dd>二十餘年，國小至高中</dd><dt>編寫</dt><dd>康軒《關鍵講義　國中國文》（共同編寫）</dd><dt>著作</dt><dd>《讀活果》高中、國中國語文第一冊</dd></dl>
+</div></div></section>
+
+<section class="sec" id="weekly"><div class="wrap">
+<div class="label"><b>新葉</b><span>每週選題</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><p class="lede">給家長一分鐘，給孩子一篇晨讀。</p><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c0" target="_blank" rel="noopener"><span class="no">01</span><span class="t">孩子寫作文，第一個動作是打開 AI？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c1" target="_blank" rel="noopener"><span class="no">02</span><span class="t">叫孩子去讀書，一開口就吵架？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c2" target="_blank" rel="noopener"><span class="no">03</span><span class="t">下課說方言，罰寫五百字？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c3" target="_blank" rel="noopener"><span class="no">04</span><span class="t">股市大起大落，安全感放在哪裡？</span><span class="go">閱讀 →</span></a>
+<p style="margin:26px 0 0"><a class="btn fill" href="https://chaodilemma.github.io/mulin/" target="_blank" rel="noopener">進入每週選題</a></p></div>
+</div></section>
+
+<section class="poem"><div class="in"><svg class="vine9" viewBox="0 0 120 130" aria-hidden="true"><g><circle cx="34" cy="44" r="15" style="transition-delay:0.30s"/><circle cx="60" cy="38" r="15" style="transition-delay:0.58s"/><circle cx="86" cy="44" r="15" style="transition-delay:0.86s"/><circle cx="24" cy="70" r="15" style="transition-delay:1.14s"/><circle cx="50" cy="68" r="15" style="transition-delay:1.42s"/><circle cx="76" cy="68" r="15" style="transition-delay:1.70s"/><circle cx="98" cy="72" r="15" style="transition-delay:1.98s"/><circle cx="46" cy="96" r="15" style="transition-delay:2.26s"/><circle cx="72" cy="98" r="15" style="transition-delay:2.54s"/></g><path d="M60 22c-10-14-24-14-30-6 10 4 20 8 30 6zM62 22c8-16 24-18 32-10-10 4-20 10-32 10z"/></svg>
+<p>翻開書頁，字句自然浸潤<br>悄悄地，根已探出小小的尾巴<br>再抬頭，<em>九顆果實</em>早已飽滿頁間</p>
+<p>√ 下，國語文是什麼<br>是詩，是遠方，是你還沒想到的自己</p>
+<p><em>沐於言，活於心，結為果</em><br>林間有路，走進來吧<br>清澈的眼，創造的手<br>都在這裡，等你找回</p>
+</div></section>
+
+<section class="sec" id="contact" style="border:0"><div class="wrap">
+<div class="label"><b>聯絡</b><span>LINE</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
+</div></section>
+
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開</span>
+<details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
+<details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
+<button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
+
+
+<script>{
+const LINES = [["三年多來，於它而言，我是握繩之人。", "當AI替我寫"], ["真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。", "那一刻，我感到真正的富足"], ["這愛書成痴的觀念，便是父親從小重複著「趕緊去讀書」無限次的結果。", "父親教會我的一些事"], ["許多事情不能只看外表或外在行為，而是應該真正去感受、去了解、去明白其本質是什麼。", "混亂中開花"]];
+const pick = LINES[Math.floor(Math.random() * LINES.length)];
+document.getElementById("line").textContent = pick[0]; document.getElementById("src").textContent = "〈" + pick[1] + "〉";
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .1 });
+document.querySelectorAll(".in").forEach(x => io.observe(x));
+document.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { const m = b.previousElementSibling; m.hidden = !m.hidden; b.textContent = m.hidden ? "讀下去" : "收起來"; });
+const tt = document.querySelector(".totop"); addEventListener("scroll", () => tt.classList.toggle("show", scrollY > innerHeight), { passive: true }); tt.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+/* 歌 */
+let cur = null;
+document.querySelectorAll(".song").forEach(row => {
+  const a = row.querySelector("audio"), d = row.querySelector(".play"), bar = row.querySelector(".prog i");
+  a.ontimeupdate = () => bar.style.width = (a.currentTime / (a.duration || 1) * 100) + "%";
+  a.onplay = () => { if (cur && cur !== a) cur.pause(); cur = a; d.classList.add("on"); row.classList.add("playing"); };
+  a.onended = a.onpause = () => { d.classList.remove("on"); row.classList.remove("playing"); };
+  d.onclick = () => { if (a.paused) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => { a.controls = true; row.classList.add("native"); }); } else a.pause(); };
+});
+/* 翻頁書：電腦兩頁攤開，手機一次一頁 */
+const PG = ["fp1.jpg", "fp3.jpg", "fp5.jpg", "fp6.jpg", "fp9.jpg", "fp10.jpg", "fp11.jpg", "fp21.jpg", "fp22.jpg", "fp23.jpg"]; PG.forEach(x => { const im = new Image(); im.src = x; });
+const mq = matchMedia("(max-width: 760px)"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id), book = $("book"), leaf = $("leaf"), lf = leaf.querySelector(".f"), lb = leaf.querySelector(".b");
+let sp = 0, busy = false;
+const one = () => mq.matches, N = () => one() ? PG.length : Math.ceil((PG.length + 1) / 2);
+const L = k => one() ? null : (k > 0 ? PG[2 * k - 1] : null), R = k => one() ? PG[k] : (PG[2 * k] || null);
+const set = (el, src) => { el.style.backgroundImage = src ? `url(${src})` : "none"; el.classList.toggle("blank", !src); };
+const paint = () => { book.classList.toggle("closed", sp === 0); set($("pl"), L(sp)); set($("pr"), R(sp)); $("bp").disabled = sp === 0; $("bn").disabled = sp === N() - 1; $("pno").textContent = sp === 0 ? "封面" : (one() ? `第 ${sp + 1}／${N()} 頁` : `第 ${sp}／${N() - 1} 翻`); };
+const turn = d => {
+  if (busy || sp + d < 0 || sp + d > N() - 1) return; const to = sp + d;
+  if (quick) { sp = to; paint(); return; }
+  busy = true; leaf.style.transition = "none"; book.classList.toggle("closed", to === 0);
+  const img = x => x ? `url(${x})` : "none";
+  if (d > 0) { lf.style.backgroundImage = img(R(sp)); lb.style.backgroundImage = img(L(to)); leaf.classList.remove("back"); set($("pr"), R(to)); }
+  else { lf.style.backgroundImage = img(R(to)); lb.style.backgroundImage = img(L(sp)); leaf.classList.add("back"); if (!one()) set($("pl"), L(to)); }
+  leaf.style.visibility = "visible"; void leaf.offsetWidth; leaf.style.transition = "";
+  leaf.classList.toggle("back", d > 0);
+  setTimeout(() => { sp = to; paint(); leaf.style.visibility = "hidden"; busy = false; }, 1020);
+};
+$("bn").onclick = $("hn").onclick = () => turn(1); $("bp").onclick = $("hp").onclick = () => turn(-1);
+book.addEventListener("keydown", e => { if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); });
+let tx = null; book.addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+book.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); }, { passive: true });
+$("hm").onclick = () => { const z = document.createElement("div"); z.className = "zoom"; const im = document.createElement("img"); im.src = R(sp); im.alt = "放大的書頁"; const c = document.createElement("button"); c.textContent = "關閉"; c.onclick = () => z.remove(); z.append(im, c); document.body.appendChild(z); };
+mq.addEventListener("change", () => { sp = 0; paint(); });
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (sp === 0) turn(1); }, 900); } }), { threshold: .6 }).observe(book);
+/* 水彩長出來、句子寫出來、小沐帶路 */
+requestAnimationFrame(() => document.querySelector(".cover .art").classList.add("grown"));
+{ const h = $("line"), t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; [...t].forEach((c, i) => { const s2 = document.createElement("span"); s2.className = "ch"; s2.textContent = c; s2.setAttribute("aria-hidden", "true"); h.appendChild(s2); setTimeout(() => s2.classList.add("v"), 500 + i * 85); }); }
+const secs = [...document.querySelectorAll(".sec")];
+const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { secs.forEach(x => x.classList.remove("here")); e.target.classList.add("here"); } }), { rootMargin: "-30% 0px -60% 0px" });
+secs.forEach(x => gio.observe(x));
+paint();
+}</script></body></html>
