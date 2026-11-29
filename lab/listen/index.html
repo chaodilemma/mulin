@@ -12,12 +12,12 @@
 </div></main>
 <div class="deck" id="deck"><div class="scr"><div id="yt"></div></div><div><b id="dn"></b><small id="ds">YouTube</small></div><div><button id="pv" aria-label="上一首">◀</button> <button id="nx" aria-label="下一首">▶</button></div></div>
 <script src="https://www.youtube.com/iframe_api"></script>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　版本 1129-1010</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　版本 1129-1013</div></footer>
 <script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
-const rows=[...document.querySelectorAll(".row.song")];let cur=-1,player=null,ready=false,want=null;
-window.onYouTubeIframeAPIReady=()=>{ready=true;if(want!==null)play(want)};
+const rows=[...document.querySelectorAll(".row.song")];let cur=-1,player=null,pready=false,want=null;
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{videoId:rows[0].dataset.v,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{pready=true;if(want!==null){const w=want;want=null;play(w)}},onStateChange:e=>{if(e.data===0)play(cur+1)}}})};
 function play(i){i=(i+rows.length)%rows.length;cur=i;const r=rows[i];rows.forEach(x=>x.classList.toggle("now",x===r));document.getElementById("dn").textContent=r.dataset.n;document.getElementById("deck").classList.add("up");
-if(!ready){want=i;return}
-if(!player){player=new YT.Player("yt",{videoId:r.dataset.v,playerVars:{autoplay:1,playsinline:1,rel:0},events:{onStateChange:e=>{if(e.data===0)play(cur+1)}}})}else player.loadVideoById(r.dataset.v)}
+if(!pready){want=i;document.getElementById("ds").textContent="載入中……";return}
+document.getElementById("ds").textContent="YouTube";player.loadVideoById(r.dataset.v);player.playVideo()}
 rows.forEach((r,i)=>r.onclick=()=>play(i));document.getElementById("nx").onclick=()=>play(cur+1);document.getElementById("pv").onclick=()=>play(cur-1);}
-(()=>{const V="1129-1010";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
+(()=>{const V="1129-1013";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
