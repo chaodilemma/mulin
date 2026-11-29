@@ -102,9 +102,29 @@ footer .plate{background:#fff;border-radius:12px;padding:8px;display:inline-bloc
 .btop img{height:40px;display:block}
 .btop nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);font-size:15px;font-weight:500}
 .btop nav a{color:#1c2619;text-decoration:none}
-.btop nav a:not(.bline){padding:8px 0;border-bottom:2px solid transparent}.btop nav a[aria-current],.btop nav a:not(.bline):hover{border-color:#d9822b}
+.btop nav a:not(.bline){padding:8px 0;border-bottom:2px solid transparent}.btop nav a[aria-current]{border-color:#d9822b}
 .bline{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:99px;background:#2f5233;color:#fff!important;font-weight:700;font-size:14.5px}
 .bmnav{display:none;background:#fdf8ec}
 .issuebar{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-size:13.5px;color:var(--mute)}
 .issuebar .wrap{display:flex;align-items:center;gap:12px;height:44px}.issuebar a:first-child{font-weight:700;color:var(--g);text-decoration:none}.issuebar .pastlink{margin-left:auto}
 @media(max-width:760px){.btop nav a:not(.bline){display:none}.bmnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 14px}.bmnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #2f5233;color:#2f5233;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none}.bmnav a[aria-current]{background:#2f5233;color:#fff}}
+/* 每週選題首頁 */
+.issue-cover{background:#1f3a24;color:#f6f0df;border-radius:22px;padding:22px 24px 20px;margin:16px 0 18px;position:relative;overflow:hidden}
+.issue-cover::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:22px solid #ffffff10;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05}
+.ic-top,.ic-foot{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.14em;color:#ffc46b;font-weight:700}
+.ic-quote{font-family:"Huninn","Noto Sans TC",sans-serif;font-size:clamp(26px,6vw,40px);line-height:1.5;margin:26px 0 30px;position:relative;z-index:1}
+.ic-quote .ln{background:none;border-bottom:3px solid #ffc46b;font-weight:inherit}
+.ic-foot{color:#f6f0dfaa;font-weight:400}
+.issue-part{background:#fff;border-radius:20px;padding:20px 20px 14px;margin:0 0 16px;border:1px solid var(--line)}
+.issue-part h2{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.5}
+.issue-part h2 span{display:inline-block;font-family:"Noto Sans TC",sans-serif;font-size:12.5px;font-weight:700;color:#fff;background:var(--g);border-radius:99px;padding:1px 12px;margin-right:10px;vertical-align:middle}
+.issue-part.s h2 span{background:var(--o)}
+.ip-sub{margin:2px 0 10px;color:var(--mute);font-size:14px}
+.qrow,.lvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.qrow .qno{font-family:"Huninn",sans-serif;font-size:24px;color:var(--o);width:1.2em;text-align:center}
+.qrow .tx{font-size:17px;font-weight:700;line-height:1.5}.qrow .ar,.lvrow .ar{color:var(--o);font-size:22px}
+.lvrow .mini{width:46px;height:46px;border-radius:10px;overflow:hidden;display:block}.lvrow .mini svg{width:100%;height:100%;display:block}
+.lvrow .tx em{font-style:normal;display:block;font-size:12.5px;color:var(--o);font-weight:700}.lvrow .tx b{font-size:17px}
+.ip-all{display:inline-block;margin:10px 0 4px;font-weight:700;color:var(--g);text-decoration:none;border-bottom:2px solid var(--o)}
+
+/*hoverfix*/@media(hover:hover){.btop nav a:not(.bline):hover{border-color:#d9822b}}

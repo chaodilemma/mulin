@@ -21,15 +21,13 @@ a{color:inherit;text-decoration:none}
 h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(6vw,22px)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 26px;border-radius:99px;font-weight:700;font-size:15.5px;border:2px solid var(--g);color:var(--g);background:none;cursor:pointer;font-family:var(--fb);transition:background .35s,color .35s,transform .35s}
-.btn.fill{background:var(--g);color:#fff}.btn.o{background:var(--o);border-color:var(--o);color:#fff}
-.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.btn.fill{background:var(--g);color:#fff}.btn.o{background:var(--o);border-color:var(--o);color:#fff}.btn:focus-visible{outline:3px solid var(--o);outline-offset:3px}
 /* 頁首 */
 .top .wrap{display:flex;align-items:center;height:76px}
 .top img{height:40px}
 .top nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);font-size:15px;font-weight:500}
 .top nav a:not(.btn){padding:8px 0;border-bottom:2px solid transparent;transition:border-color .4s}
-.top nav a[aria-current]{border-color:var(--o)}
-.top nav a:not(.btn):hover,.top nav a:not(.btn):focus-visible{border-color:var(--o);outline:none}
+.top nav a[aria-current]{border-color:var(--o)}.top nav a:not(.btn):focus-visible{border-color:var(--o);outline:none}
 .top nav .btn{min-height:40px;padding:0 18px;font-size:14.5px}
 /* 扉頁 */
 .cover{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:20px;max-width:1100px;margin:0 auto;padding:10px max(6vw,22px) 50px}
@@ -42,7 +40,8 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .cover .art{position:relative}
 .cover .art img.w{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 64%,transparent 100%);filter:saturate(1.25) contrast(1.06)}
 .cover .vtag{position:absolute;right:0;top:12%;writing-mode:vertical-rl;font-size:13px;letter-spacing:.5em;color:var(--g);border-left:2px solid var(--o);padding-left:10px}
-.cover .xm{width:58px;margin-left:6px;align-self:flex-end}
+.cover .xm{width:58px;margin-left:6px;align-self:flex-end}.eyerow{display:flex;align-items:flex-end;justify-content:space-between}.xm-m{display:none;width:52px;margin-bottom:14px}
+@media(max-width:760px){.cover .acts .xm{display:none}.xm-m{display:block}}
 /* 題辭帶 */
 .motto{background:var(--g2);color:#f6f0df}
 .motto .wrap{display:flex;align-items:center;gap:24px;padding-top:44px;padding-bottom:44px}
@@ -81,9 +80,14 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:44px;max-width:780px}
 .sbook{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center}
 .sbook img{width:100%;box-shadow:0 14px 22px -14px rgba(40,30,10,.6);transition:transform .6s}
-.sbook:hover img{transform:rotate(-3deg) translateY(-4px)}
 .sbook h3{font-size:18px;margin:0}.sbook p{margin:2px 0 0;font-size:14px;color:var(--soft);line-height:1.7}
 /* 讀 */
+.issue{display:block;max-width:560px;background:var(--g2);color:#f6f0df;border-radius:22px;padding:22px 24px 20px;position:relative;overflow:hidden;transition:transform .5s}
+.issue::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:22px solid #ffffff10;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05}
+.iss-top,.iss-foot{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.14em;color:#ffc46b;font-weight:700;position:relative;z-index:1}
+.iss-q{display:block;font-family:var(--ft);font-size:clamp(24px,3.4vw,34px);line-height:1.5;margin:24px 0 28px;position:relative;z-index:1}.iss-q u{text-decoration:none;border-bottom:3px solid #ffc46b}
+.today{max-width:36em}.today small{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--o)}.today h3{font-size:clamp(26px,3.4vw,34px);line-height:1.4;margin:.2em 0 .5em}.today p{margin:0 0 1.3em;font-size:17.5px;line-height:2;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.today-more{margin:26px 0 0;color:var(--soft);font-size:15px}.today-more a{color:var(--g);font-weight:700;border-bottom:2px solid var(--o)}
 .essay{padding:0 0 34px;margin:0 0 34px;border-bottom:1px solid var(--rule);max-width:37em}
 .essay:last-child{border:0;margin:0;padding:0}
 .essay small{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--o)}
@@ -100,10 +104,9 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .row .t{font-family:var(--ft);font-weight:var(--tw);font-size:21px;line-height:1.5}
 .row .t small{display:block;font-family:var(--fb);font-weight:400;font-size:13.5px;color:var(--soft)}
 .row .go{font-size:14px;font-weight:700;color:var(--g);transition:transform .4s}
-a.row .t{transition:color .4s}a.row:hover .t{color:var(--g)}a.row:hover .go{transform:translateX(6px)}a.row:focus-visible{outline:2px solid var(--o);outline-offset:4px}
+a.row .t{transition:color .4s}a.row:focus-visible{outline:2px solid var(--o);outline-offset:4px}
 .dur{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--g);cursor:pointer;display:grid;place-items:center;transition:background .4s,transform .4s}
-.play:hover{transform:scale(1.06)}
 .play i{border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
 .play.on{background:var(--p)}.play.on i{border:0;width:11px;height:13px;border-left:4px solid #fff;border-right:4px solid #fff;margin:0}
 .play:focus-visible{outline:3px solid var(--o);outline-offset:3px}
@@ -133,7 +136,7 @@ footer{border-top:1px solid var(--rule);font-size:13.5px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:24px;padding-bottom:60px}
 footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;width:max-content}footer p{max-width:40em;margin:6px 0 0}
 .totop{position:fixed;right:14px;bottom:18px;z-index:20;width:54px;border:0;background:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,transform .4s}
-.totop.show{opacity:1;pointer-events:auto}.totop:hover{transform:translateY(-5px)}.totop img{width:100%}
+.totop.show{opacity:1;pointer-events:auto}.totop img{width:100%}
 /* 樣品用：字型比較 */
 .fontbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;background:#1c2619;color:#fff;border-radius:99px;padding:6px 8px 6px 16px;font:500 13.5px "Noto Sans TC",sans-serif;box-shadow:0 10px 30px -10px #0008;white-space:nowrap}
 .fontbar button{font:inherit;color:#fff;background:none;border:1px solid #fff5;border-radius:99px;min-height:36px;padding:0 14px;cursor:pointer}
@@ -178,15 +181,17 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 .fontbar{font-size:12.5px;padding-left:12px}.fontbar button{padding:0 10px}.fontbar span{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.in{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/*hoverfix*/@media(hover:hover){.btn:hover{transform:translateY(-2px)}.top nav a:not(.btn):hover{border-color:var(--o);outline:none}.sbook:hover img{transform:rotate(-3deg) translateY(-4px)}.issue:hover{transform:translateY(-4px) rotate(-.6deg)}a.row:hover .t{color:var(--g)}a.row:hover .go{transform:translateX(6px)}.play:hover{transform:scale(1.06)}.totop:hover{transform:translateY(-5px)}}
 </style></head><body class="f3">
 
 <header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
-<nav aria-label="主選單"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
+<nav aria-label="主選單"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
 
-<nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a></nav>
+<nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="https://chaodilemma.github.io/mulin/">每週選題</a></nav>
 <section class="cover" id="cover">
-<div class="words in"><span class="eyebrow">子蘇的一句話</span><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
-<div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="#weekly">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
+<div class="words in"><div class="eyerow"><span class="eyebrow">子蘇的一句話</span><img class="xm-m sway" src="xm1.png" alt="小沐"></div><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
+<div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="https://chaodilemma.github.io/mulin/">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
 <div class="art in"><img class="w" src="art.jpg" alt="水彩：攤開的書長出根與葡萄藤"></div>
 </section>
 
@@ -202,6 +207,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 </div></div>
 <div class="mbook" id="mbook" tabindex="0" aria-label="《筆尖上的節拍》書頁，可左右滑動"><div class="slide"><img src="fp1.jpg" alt="《筆尖上的節拍》第 1 張" ></div><div class="slide"><img src="fp3.jpg" alt="《筆尖上的節拍》第 2 張" ></div><div class="slide"><img src="fp5.jpg" alt="《筆尖上的節拍》第 3 張" loading="lazy"></div><div class="slide"><img src="fp6.jpg" alt="《筆尖上的節拍》第 4 張" loading="lazy"></div><div class="slide"><img src="fp9.jpg" alt="《筆尖上的節拍》第 5 張" loading="lazy"></div><div class="slide"><img src="fp10.jpg" alt="《筆尖上的節拍》第 6 張" loading="lazy"></div><div class="slide"><img src="fp11.jpg" alt="《筆尖上的節拍》第 7 張" loading="lazy"></div><div class="slide"><img src="fp21.jpg" alt="《筆尖上的節拍》第 8 張" loading="lazy"></div><div class="slide"><img src="fp22.jpg" alt="《筆尖上的節拍》第 9 張" loading="lazy"></div><div class="slide"><img src="fp23.jpg" alt="《筆尖上的節拍》第 10 張" loading="lazy"></div></div>
 <div class="ctrl"><img class="xm" src="xm3.png" alt="小沐"><button class="btn" id="bp" disabled>← 上一頁</button><button class="btn fill" id="bn">翻下一頁 →</button><span id="pno">封面</span><span class="tip">左右滑動翻頁；點一下放大，再點一下縮回</span></div>
+<p class="today-more" style="margin-top:18px"><a href="students/">學生館還有更多作品 →</a></p>
 <div class="shelf">
 <div class="sbook"><img src="c_hs-1.jpg" alt="《讀活果・高中國語文 第一冊》封面"><div><h3>讀活果・高中第一冊</h3><p>子蘇著。十二單元，國綜與國寫交錯。</p></div></div>
 <div class="sbook"><img src="c_jh-1.jpg" alt="《讀活果・國中國語文 第一冊》封面"><div><h3>讀活果・國中第一冊</h3><p>子蘇著。十二站，小沐帶路。</p></div></div>
@@ -209,11 +215,11 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 </div></section>
 
 <section class="sec" id="read"><div class="wrap">
-<div class="label"><b>讀</b><span>文章</span><img class="guide sway" src="xm2.png" alt=""></div>
-<div>
-<article class="essay in"><small>子蘇・散文</small><h3>那一刻，我感到真正的富足</h3><p>「我也要試試。」</p><p class="first">忙碌的生活，沒有任何漣漪，不料，那句話像是被清涼的泳池環繞，放下正在做的事，開始看著那兩雙小手，刷―—刷―—刷―—寫起了好幾行字，他們滿盈的笑容，沒有停下筆，直到歌詞完成。</p><div class="more" hidden><p>滿意地對我說：「爸，幫我們用AI譜曲。」這樣一首歌，就形成了，現在我每天聽著，唱著，無比滿足。</p><p>那天，或許我的工作進度落後了，得要用睡眠時間來補上，但有了那首歌的陪伴，似乎滿意，工作仍然緊湊，卻心裡暢快。</p><p>它並非使我賺進了好幾十萬，而是短暫的停留，與孩子的互動。那一刻，我明白了一件事：真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。</p></div><button class="btn" data-more>讀下去</button></article>
-<article class="essay in"><small>小學班・共同創作</small><h3>倉鼠大逃亡</h3><p class="first">倉鼠在主人設計的假監獄裡亂竄，先遇到警報聲，牠就趕緊跑，遇到岩漿快速跑過，過程中還遇見兩隻蛇，屁股差點被咬到，此外被電擊，但仍然繼續往前衝。</p><div class="more" hidden><p>最後，搭乘熱氣球飛到另一個迷宮，遇到蜘蛛逃過一劫，到了一個房間搭乘電梯，沒想到上方有壓扁器，不得不趕緊咬旁邊繩子逃脫。接下來，走過獨木舟有藍色小球攻擊，快速跑過。</p><p>最終，出了監獄，拿到牠所喜愛的瓜子、栗子、杏仁片、花生，我相信牠一定很興奮又開心。</p></div><button class="btn" data-more>讀下去</button><span class="after">收錄於《筆尖上的節拍》，後來寫成了歌。</span></article>
-</div><p style="margin:30px 0 0"><a class="btn fill" href="read/">進文章館，讀全部文章 →</a>　<a class="btn" href="students/">學生館 →</a></p></div></section>
+<div class="label"><b>讀</b><span>今日一篇</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><article class="today"><small id="td-k"></small><h3 id="td-t"></h3><p id="td-x"></p>
+<a class="btn fill" id="td-a" href="read/">讀完整版</a></article>
+<p class="today-more">每天換一篇。<a href="read/">文章館還有全部文章 →</a></p></div>
+</div></section>
 
 <section class="sec listen" id="listen"><div class="wrap">
 <div class="label"><b>聽</b><span>歌</span><img class="guide sway" src="xm2.png" alt=""></div>
@@ -240,8 +246,11 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 
 <section class="sec" id="weekly"><div class="wrap">
 <div class="label"><b>新葉</b><span>每週選題</span><img class="guide sway" src="xm2.png" alt=""></div>
-<div class="in"><p class="lede">給家長一分鐘，給孩子一篇晨讀。</p><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c0"><span class="no">01</span><span class="t">孩子寫作文，第一個動作是打開 AI？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c1"><span class="no">02</span><span class="t">叫孩子去讀書，一開口就吵架？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c2"><span class="no">03</span><span class="t">下課說方言，罰寫五百字？</span><span class="go">閱讀 →</span></a><a class="row" href="https://chaodilemma.github.io/mulin/1128/parent.html#c3"><span class="no">04</span><span class="t">股市大起大落，安全感放在哪裡？</span><span class="go">閱讀 →</span></a>
-<p style="margin:26px 0 0"><a class="btn fill" href="https://chaodilemma.github.io/mulin/">進入每週選題</a></p></div>
+<div class="in"><p class="lede">給家長一分鐘，給孩子一篇晨讀。</p>
+<a class="issue" id="iss" href="https://chaodilemma.github.io/mulin/"><span class="iss-top"><span>每週選題</span><span id="iss-no">最新一期</span></span>
+<span class="iss-q" id="iss-q">每週三、六早上出刊</span>
+<span class="iss-foot"><span id="iss-d"></span><span>翻開這一期 →</span></span></a>
+<p class="today-more"><a href="https://chaodilemma.github.io/mulin/past.html">看往期 →</a></p></div>
 </div></section>
 
 <section class="poem"><div class="in"><svg class="vine9" viewBox="0 0 120 130" aria-hidden="true"><g><circle cx="34" cy="44" r="15" style="transition-delay:0.30s"/><circle cx="60" cy="38" r="15" style="transition-delay:0.58s"/><circle cx="86" cy="44" r="15" style="transition-delay:0.86s"/><circle cx="24" cy="70" r="15" style="transition-delay:1.14s"/><circle cx="50" cy="68" r="15" style="transition-delay:1.42s"/><circle cx="76" cy="68" r="15" style="transition-delay:1.70s"/><circle cx="98" cy="72" r="15" style="transition-delay:1.98s"/><circle cx="46" cy="96" r="15" style="transition-delay:2.26s"/><circle cx="72" cy="98" r="15" style="transition-delay:2.54s"/></g><path d="M60 22c-10-14-24-14-30-6 10 4 20 8 30 6zM62 22c8-16 24-18 32-10-10 4-20 10-32 10z"/></svg>
@@ -255,7 +264,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1024</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1125</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
@@ -269,7 +278,12 @@ document.getElementById("line").textContent = pick[0];
 { const sr = document.getElementById("src"); sr.textContent = ""; if (pick[2]) { const a = document.createElement("a"); a.href = "read/" + pick[2] + "/"; a.textContent = "〈" + pick[1] + "〉"; a.style.borderBottom = "2px solid var(--o)"; sr.appendChild(a); } else sr.textContent = "〈" + pick[1] + "〉"; }
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .1 });
 document.querySelectorAll(".in").forEach(x => io.observe(x));
-document.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { const m = b.previousElementSibling; m.hidden = !m.hidden; b.textContent = m.hidden ? "讀下去" : "收起來"; });
+{ const D = [["j08", "父親教會我的一些事", "家與陪伴", "讀了關於富蘭克林的故事，編寫了一篇講義：〈解剖混世魔王—―富蘭克林〉，講義內容包含奠定富蘭克林日後成就的基石―從小與父親互動下形塑的價值觀。由此，延伸要同學們寫一篇以〈父親教會我的一些事〉為題的作文。", 2], ["w36", "痛著也要給你驚喜：那些為愛奔波的32000步", "家與陪伴", "6月25日清晨，我睜開雙眼的第一個動作，是試著晃動昨天走了32000步的雙腿。那種酸痛感像潮水般湧來，提醒著我昨天的瘋狂。但心中有個聲音更響亮——今天是大女兒17歲生日，她正在畢業旅行，而我要給她一個驚喜。", 4], ["k13", "隱藏於聲音中的日常景色", "家與陪伴", "好多年前，國高中那幾年，天還沒亮透，房門外就傳來父親的聲音：「起床──。」尾音拉得長長的，穿過門板，鑽進棉被。我翻個身，把頭悶進被窩，隔一會兒，那聲音又來了，這回從樓梯口一字一字往上爬。", 3], ["c17", "沉澱", "家與陪伴", "日復一日，我心中熱血沸騰，用盡全力，連喘息的機會都沒有，只願女兒能把那節節敗退的學科，乾坤大挪移般地扭轉回來。這裡頭，是日日苦瓜般的對看，是廝殺，是狂吼，血與淚早已混雜難分。", 2], ["j14", "七日，幸福之旅", "家與陪伴", "半年前，一得知能放長假，我內心就好似一道江流澎湃不已。心想，要好好休息，充電一番，當然，更重要的是與家人七日恩愛。如今，等待三日，三日過後，踏上與家人相愛之途。", 2], ["j18", "如果我能搭乘那座電梯", "家與陪伴", "夜已深，歸心似箭。此刻，手控制著方向盤，右腳踩踏著油門，特別賣力，煞車總輕踏便又踩下油門，不多久，見一片鐵門，右手拿起遙控器，拇指處有顆按鈕，按下，門開了，車子左旋右旋倒退入庫。漫卷「書包」", 2], ["j02", "累累的甜葡萄", "家與陪伴", "愛情是一段用心經營的歷程，從酸至甜，甚至結實累累的葡萄。葡萄成長過程，若為成熟，就得有各種養分供給，這便是愛情中的經營。若是不經營，只想著順其自然，最終果實酸了，爛了，甚而長不出果實。", 1], ["j13", "原來遊戲也有意義", "家與陪伴", "一場又一場，似乎無盡頭。寫了就改，改了更是讓我心情跌宕。那段拚搏打敗堆積如泥的草稿，得不斷挖掘腦力的日子，整整一年。那年風風雨雨，爹娘的謾罵聲，凝聚成不斷震動的細微聲波，穿透關上的房門。", 2], ["w25", "混亂中開花：給生命注入陽光、水分與土壤", "教室裡", "在城市某個不起眼的角落，野草、花朵無聲卻恣意地舒展著，彷彿自成一個被遺忘的世界。路旁遭棄的盆栽，依然以飽滿的姿態綻放著生命力；校園斑駁的外牆，任由藤蔓與綠葉攀附，交織出雜亂而充滿野趣的畫面。就在這看似失序的「混亂」", 9], ["c12", "校園驚魂記", "教室裡", "那日午後，我正於教室專注教著《論語選》。「學而時習之，不亦說乎……」粉筆與黑板輕觸的聲響，如常迴盪在這方小小天地。忽然，餘光瞥見一道身影自座位竄起。", 2], ["j06", "有你們真好", "教室裡", "我最不能忘記的就是和他們的一段對話。我說：「你們好用心！如果到學期末繼續保持，我一定請你們吃牛排。」他們說：「拼了，我們一定要繼續保持，一定要吃到牛排。」", 3], ["w09", "當我打開課本", "教室裡", "毒氣嗎？怎麼令我窒息，一堂頭昏腦脹的數學課，幸好終於下課。下堂課就是國文，滿心期待，那鐘響想起好似金玉飄盪空中，這門學科正是塑造我高中精彩生涯的利器，課本中的知識總能讓我回味無窮，愈咀嚼愈有味道。", 3], ["j11", "平凡生活中的不平凡", "教室裡", "那天過後，年齡四捨五入會進入知命之年。一如往常忙碌，家人愛我，那天就會選擇提早過，因為只有週日有空檔。", 2], ["w14", "〈豫讓論〉之我思", "讀經典", "「士君子立身事主，既名知己」，由此可知，「事主」的基石是「知己」，值得深思。曾經以為那位七旬多的老人是我的知己，明白我對教育的熱忱，渴望創造一所有別於高雄市的私校，然我錯了，我視他為知己，他卻非以「知己」", 5], ["w38", "一封未拆的信：方孝孺的最後一局", "讀經典", "在明朝歷史中，有一場戰爭，不只是兵馬對決，更是筆墨交鋒。那是一場「文人出牌，將軍收場」的國運之戰。時間是公元1401年，建文帝朱允炆正值年少氣盛，剛剛登基，決意要整頓祖父朱元璋留下來的藩王勢力。", 3], ["w18", "愛是動詞，不是名詞：〈呂氏春秋〉教我們的關係學分", "讀經典", "從淘寶買了一堆古籍，坐在床頭看著其中一本《呂氏春秋》，翻到〈勸學〉篇。「先王之教，莫榮於孝，莫顯於忠」這行字映入眼簾，我不禁苦笑——這些兩千多年前的話語，對生活在智慧型手機時代的我們，還有什麼意義呢？", 14], ["w24", "揮棒的人不怕AI：從微軟看見轉型的勇氣", "看時代", "有些問題，得花一輩子回答。而有些答案，一旦說出，就足以改變一整個時代的走向。如今是劇變的年代。誠如《易經》有云：「窮則變，變則通，通則久。」變動，本是宇宙運行的常道。", 11], ["j01", "我對網路社群的看法", "看時代", "在李白〈與韓荊州書〉裡提及「生不用封萬戶侯，但願一識韓荊州」，如今「生不用得萬貫財，但願一按天下聞」，無論是氾濫空浮寒暄或是瘋狂轉貼分享，目的都是要眾人目光聚集。", 2], ["w17", "傾聽行道樹的低語", "看時代", "行道樹，以其蓬勃的生命力，在為都市帶來綠蔭與生機的同時，其根系有時亦會悄然隆起堅硬的地磚，挑戰著人造環境的秩序。像是某些歷史悠久的老街，老榕樹粗壯的根系將人行道的水泥或石板擠壓得高低不平，形成步行者不得不小心跨越的障礙。", 7], ["j03", "歡喜人生的秘訣", "看時代", "那天，天氣異常炎熱，天空艷陽高照，我的眼睛定睛一看車上的溫度計：38度。這數字，在平常似乎會聯想到三八婦女。還真得天氣已經瘋了，成了三八氣溫，把我全身照射得發燙，甚至要發瘋。此時的我只想關在在冷氣房裡躺平，以防腦中浮現想撞牆的念頭。", 2], ["j15", "那件事，我學會……", "看時代", "這是我等待已久的一通電話，看著手機上的顯示，接起來後，開心又興奮，立馬下樓準備騎著機車前往鳳山文淵。機車一發動，只覺得車與身體相連，心無旁鶩的我，腦中所想的只有目的地。", 2], ["w16", "傳統市場裡的千年重逢", "生活小事", "傳統市場，匯聚一群人，更顯眼的是一條人龍，要買粽子。心中不免產生疑問：真有這麼好吃嗎？但對我這種熱愛粽子的人而言，這份懷疑很快就被「人龍激素」所中和。身體裡的某種欲望已悄然分泌，一種渴望參與、走入、品味的念想——像是一場朝聖「古早味」", 10], ["w26", "是景，亦是情", "生活小事", "細雨綿綿，絲縷隨風輕柔拂面，斜斜墜落。這一幕，彷彿帶著一種召喚，引人下意識地回望。那雨絲在昏黃燈光暈染下，編織出一幅暖色調的傍晚光景，恰如心頭最溫軟的一角。", 5], ["j05", "點心的滋味", "生活小事", "遠處便能聞到其濃郁氣味，本來飢腸轆的我被那濃厚氣味攪動了食欲，食指大動，但得等個十來分鐘。都是現場炸的，要美味可口，就得等。它的名氣，你一定聽過。這小吃名字不好聽，甚至有點像在謾罵，一字「臭」卻讓許多人愛得不得了。", 2], ["j10", "影響生活的一項發明", "生活小事", "憶起曾經偏頭痛，各種處方、名醫，超音波，全身檢查，無法找出病因。一天與三五好友圍爐聊天，暖意正濃，我分享著苦楚。", 2], ["j12", "古裝劇讓我更有力量", "生活小事", "恍如昨日，一張全開的報紙遮著後腦杓壯碩、一張臉面變化多端的透明玻璃，我的情緒早已壓抑不住，一陣尖叫，亂吼，只能坐在沙發上哭泣著，聽著父親虛偽的言語：都要段考了，還再看，今天絕不讓你看。", 2], ["j16", "愛在五月天", "生活小事", "一段留言讓我晴天霹靂，過去四年多來的眷顧，難道是虛情假意嗎？當下，只覺得林先生所留之言只不過是藉口，您就是鐵了心要收回租給我的房子。但無論如何，我知您已想盡辦法。多年前五月天的今日，我想起。", 2], ["j17", "我從動物身上學到的事", "生活小事", "一張讓我心花怒放的照片，使我在朋友熱情邀約之下，驅車前往他自蓋的農場。到了現場，仍無法下車，得等待主人出現，因為那三隻壯碩的藏獒如同羅馬兵丁正守衛著，主人出現後，只說：「來！」那三隻藏獒便開始在我身上磨蹭。", 2], ["j07", "阿科，你是我心中的人物", "生活小事", "我有一位好朋友，名叫阿科，我倆都喜歡自然這科目，不過他的表現比我好，成績在我前頭，每次上課老師提問，他總是能回答。他常告訴我：「長大後，一定要當一位有名的科學家。」我內心以他為榜樣，但嘴上常嘲諷地說：「你以為當科學家用說的，就能當了嗎？」", 3]];
+  const t = new Date(), day = Math.floor((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5), a = D[day % D.length];
+  document.getElementById("td-k").textContent = a[2] + "・約 " + a[4] + " 分鐘"; document.getElementById("td-t").textContent = a[1]; document.getElementById("td-x").textContent = a[3]; document.getElementById("td-a").href = "read/" + a[0] + "/"; }
+fetch("https://chaodilemma.github.io/mulin/issues.json", { cache: "no-store" }).then(r => r.json()).then(L => { const e = L[0]; if (!e) return;
+  document.getElementById("iss-no").textContent = "第 " + e.issue + " 期"; document.getElementById("iss-d").textContent = e.label;
+  const q = document.getElementById("iss-q"); q.textContent = ""; String(e.quote).split(/\*\*(.+?)\*\*/).forEach((x, i) => { if (!x) return; if (i % 2) { const u = document.createElement("u"); u.textContent = x; q.appendChild(u); } else q.appendChild(document.createTextNode(x)); }); }).catch(() => {});
 const tt = document.querySelector(".totop"); addEventListener("scroll", () => tt.classList.toggle("show", scrollY > innerHeight), { passive: true }); tt.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 /* 歌 */
 let cur = null;
@@ -328,4 +342,4 @@ const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 secs.forEach(x => gio.observe(x));
 paint();
 }
-(()=>{const V="1129-1024";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
+(()=>{const V="1129-1125";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script></body></html>
