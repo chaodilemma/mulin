@@ -96,3 +96,15 @@ footer .plate{background:#fff;border-radius:12px;padding:8px;display:inline-bloc
 .ih{margin:1.4em 0 .5em;font-size:1.05rem;color:#3A5A3C}.ih a{font-size:.85em;margin-left:.5em}
 .pi .pq{font-weight:700;margin:.4em 0 .6em}.ph{list-style:none;padding:0;margin:0}.ph li a{display:flex;gap:.6em;align-items:center;padding:.45em 0;border-top:1px solid #eee;color:inherit;text-decoration:none}
 .ph .mini{width:36px;height:36px;flex:none}.ph .mini svg{width:100%;height:100%;border-radius:8px}.pl{display:flex;gap:1em;margin-top:.7em}.pl a{font-weight:700;color:#C77F22}
+
+/* 品牌官網統一頁首 */
+.btop{background:#fdf8ec}.btop .wrap{display:flex;align-items:center;height:76px;max-width:1100px;padding:0 max(6vw,22px)}
+.btop img{height:40px;display:block}
+.btop nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);font-size:15px;font-weight:500}
+.btop nav a{color:#1c2619;text-decoration:none}
+.btop nav a:not(.bline){padding:8px 0;border-bottom:2px solid transparent}.btop nav a[aria-current],.btop nav a:not(.bline):hover{border-color:#d9822b}
+.bline{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:99px;background:#2f5233;color:#fff!important;font-weight:700;font-size:14.5px}
+.bmnav{display:none;background:#fdf8ec}
+.issuebar{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;font-size:13.5px;color:var(--mute)}
+.issuebar .wrap{display:flex;align-items:center;gap:12px;height:44px}.issuebar a:first-child{font-weight:700;color:var(--g);text-decoration:none}.issuebar .pastlink{margin-left:auto}
+@media(max-width:760px){.btop nav a:not(.bline){display:none}.bmnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 14px}.bmnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #2f5233;color:#2f5233;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none}.bmnav a[aria-current]{background:#2f5233;color:#fff}}
