@@ -28,6 +28,7 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .top img{height:40px}
 .top nav{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);font-size:15px;font-weight:500}
 .top nav a:not(.btn){padding:8px 0;border-bottom:2px solid transparent;transition:border-color .4s}
+.top nav a[aria-current]{border-color:var(--o)}
 .top nav a:not(.btn):hover,.top nav a:not(.btn):focus-visible{border-color:var(--o);outline:none}
 .top nav .btn{min-height:40px;padding:0 18px;font-size:14.5px}
 /* 扉頁 */
@@ -48,7 +49,7 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .motto p{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(20px,2.5vw,30px);line-height:1.6;letter-spacing:.04em}
 .motto .wrap{flex-wrap:wrap;justify-content:space-between}.motto .three{font-size:15px;letter-spacing:.3em;color:#ffc46b;border:1px solid #ffc46b88;border-radius:99px;padding:4px 18px;white-space:nowrap}
 .mnav{display:none}
-@media(max-width:760px){.mnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 22px 6px}.mnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:14.5px;white-space:nowrap}}
+@media(max-width:760px){.mnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 6px}.mnav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:13.5px;white-space:nowrap}.mnav a[aria-current]{background:var(--g);color:#fff}}
 .motto p em{font-style:normal;color:#ffc46b}
 /* 章節 */
 .sec{border-top:1px solid var(--rule)}
@@ -180,9 +181,9 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 </style></head><body class="f3">
 
 <header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
-<nav aria-label="主選單"><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
+<nav aria-label="主選單"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a><a class="btn fill" href="#contact">加 LINE</a></nav></div></header>
 
-<nav class="mnav" aria-label="館別"><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a></nav>
+<nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="#weekly">每週選題</a></nav>
 <section class="cover" id="cover">
 <div class="words in"><span class="eyebrow">子蘇的一句話</span><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
 <div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="#weekly">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
@@ -254,7 +255,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-0957</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　版本 1129-1000</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
