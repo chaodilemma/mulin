@@ -195,6 +195,8 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 #lockbox{display:none}.flipzone.locked #lockbox{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center;max-width:760px}.flipzone.locked .stage,.flipzone.locked .mbook,.flipzone.locked .ctrl{display:none!important}
 #lockbox img{width:100%;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.2)}#lockf b{font-family:var(--ft);font-size:24px;color:var(--g)}#lockf p{margin:8px 0 14px;color:var(--soft);font-size:15px}#lockf label{font-weight:700;font-size:14px}.lockrow{display:flex;gap:10px;margin-top:6px}.lockrow input{flex:1;min-width:0;min-height:46px;border:2px solid var(--g);border-radius:12px;padding:0 14px;font:16px var(--fb);background:#fff}#lockm{min-height:1.4em;color:#b3401f;font-weight:700}
 @media(max-width:760px){.flipzone.locked #lockbox{grid-template-columns:minmax(0,1fr)}#lockbox img{max-width:200px;margin:0 auto}}
+.pzhome{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(22px,5vw,52px);align-items:center;max-width:820px}.pzhome img{width:100%;border-radius:10px;box-shadow:0 16px 32px rgba(0,0,0,.3);display:block}.pzhome small{color:var(--o);font-weight:700;letter-spacing:.12em}.pzhome h3{font-family:var(--ft);font-weight:var(--tw);font-size:clamp(30px,4vw,44px);margin:6px 0 10px;color:var(--g)}.pzhome p{margin:0 0 10px;font-size:18px}.pzhome .pzs{font-size:15px;color:var(--soft);margin-bottom:20px}
+@media(max-width:760px){.pzhome{grid-template-columns:minmax(0,1fr)}.pzhome img{max-width:220px;margin:0 auto}}
 </style></head><body class="f3">
 
 <header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
@@ -266,6 +268,11 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <p>沐林看起來是教國語文，但我們真正想做的，是陪一個人在字句裡，找回自己原本的美好。</p></details>
 </div></div></section>
 
+<section class="sec" id="prism"><div class="wrap">
+<div class="label"><b>稜鏡</b><span>子橦</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><div class="pzhome"><a href="prism/"><img src="c_prism.jpg" alt="《歌的稜鏡》封面，子蘇＆子橦" loading="lazy"></a><div><small>子蘇＆子橦</small><h3>歌的稜鏡</h3><p>父親寫了六十首歌，女兒聽見六十件他沒說的事。</p><p class="pzs">這一章收著《歌的稜鏡》和子橦的文章，要密碼才能讀。</p><a class="btn fill" href="prism/">輸入密碼進入 🔒</a></div></div></div>
+</div></section>
+
 <section class="sec" id="weekly"><div class="wrap">
 <div class="label"><b>新葉</b><span>每週選題</span><img class="guide sway" src="xm2.png" alt=""></div>
 <div class="in"><p class="lede">給家長一分鐘，給孩子一篇晨讀。</p>
@@ -286,7 +293,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1420</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1440</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
@@ -400,4 +407,4 @@ const secs = [...document.querySelectorAll(".sec")];
 const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { secs.forEach(x => x.classList.remove("here")); e.target.classList.add("here"); } }), { rootMargin: "-30% 0px -60% 0px" });
 secs.forEach(x => gio.observe(x));
 }
-(()=>{const V="1129-1420";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
+(()=>{const V="1129-1440";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
