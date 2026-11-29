@@ -192,6 +192,9 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.in{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 /*hoverfix*/@media(hover:hover){.btn:hover{transform:translateY(-2px)}.top nav a:not(.btn):hover{border-color:var(--o);outline:none}.sbook:hover img{transform:rotate(-3deg) translateY(-4px)}.issue:hover{transform:translateY(-4px) rotate(-.6deg)}a.row:hover .t{color:var(--g)}a.row:hover .go{transform:translateX(6px)}.play:hover{transform:scale(1.06)}.totop:hover{transform:translateY(-5px)}}
+#lockbox{display:none}.flipzone.locked #lockbox{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center;max-width:760px}.flipzone.locked .stage,.flipzone.locked .mbook,.flipzone.locked .ctrl{display:none!important}
+#lockbox img{width:100%;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.2)}#lockf b{font-family:var(--ft);font-size:24px;color:var(--g)}#lockf p{margin:8px 0 14px;color:var(--soft);font-size:15px}#lockf label{font-weight:700;font-size:14px}.lockrow{display:flex;gap:10px;margin-top:6px}.lockrow input{flex:1;min-width:0;min-height:46px;border:2px solid var(--g);border-radius:12px;padding:0 14px;font:16px var(--fb);background:#fff}#lockm{min-height:1.4em;color:#b3401f;font-weight:700}
+@media(max-width:760px){.flipzone.locked #lockbox{grid-template-columns:minmax(0,1fr)}#lockbox img{max-width:200px;margin:0 auto}}
 </style></head><body class="f3">
 
 <header class="top"><div class="wrap"><a href="#cover"><img src="h.png" alt="沐林√國語文"></a>
@@ -208,8 +211,9 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 
 <section class="sec flipzone" id="flip"><div class="wrap">
 <div class="label"><b>翻</b><span>書</span><img class="guide sway" src="xm2.png" alt=""></div>
-<div class="in"><div class="btabs" role="tablist" aria-label="選一本書"><button role="tab" aria-selected="true" data-b="hs">讀活果・高中</button><button role="tab" aria-selected="false" data-b="jh">讀活果・國中</button><button role="tab" aria-selected="false" data-b="bj">筆尖上的節拍</button></div>
+<div class="in"><div class="btabs" role="tablist" aria-label="選一本書"><button role="tab" aria-selected="true" data-b="hs">讀活果・高中</button><button role="tab" aria-selected="false" data-b="jh">讀活果・國中</button><button role="tab" aria-selected="false" data-b="wy">文言文聖經 🔒</button><button role="tab" aria-selected="false" data-b="bj">筆尖上的節拍</button></div>
 <p class="bdesc" id="bdesc"></p>
+<div id="lockbox"><img src="c_wy.jpg" alt="《咻──咚！一顆石頭打倒巨人》封面"><form id="lockf"><b>這本書要密碼</b><p>《咻──咚！一顆石頭打倒巨人》學生本樣書，封面到第一回，共 18 頁。密碼提供給購買教材的人和教會主日學老師；想索取，請加 LINE。</p><label for="lockp">密碼</label><div class="lockrow"><input id="lockp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn fill" type="submit">打開</button></div><p id="lockm" role="status"></p></form></div>
 <div class="stage"><div class="bookbox" id="book">
 <div class="pg l" id="pl"></div><div class="pg r" id="pr"></div>
 <div class="leaf" id="leaf"><i class="f"></i><i class="b"></i></div>
@@ -282,7 +286,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><a class="btn o" href="https://line.me/ti/p/k5OZ6AKE9f" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1400</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span>樣品頁，尚未公開　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1420</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
@@ -318,6 +322,7 @@ document.querySelectorAll(".song").forEach(row => {
 });
 /* 翻頁書：三本書；電腦兩頁攤開，手機一次一頁 */
 const BOOKS = {"hs": {"n": "讀活果・高中第一冊", "d": "子蘇著。十二單元，國綜與國寫交錯。試閱：前言、學習法、目錄與第一單元。", "p": ["hs1.jpg", "hs2.jpg", "hs3.jpg", "hs4.jpg", "hs5.jpg", "hs6.jpg", "hs7.jpg", "hs8.jpg", "hs9.jpg", "hs10.jpg", "hs11.jpg", "hs12.jpg", "hs13.jpg"]}, "jh": {"n": "讀活果・國中第一冊", "d": "子蘇著。十二站，小沐帶路。試閱：前言、闖關說明、目錄與第一站。", "p": ["jh1.jpg", "jh3.jpg", "jh4.jpg", "jh5.jpg", "jh6.jpg", "jh7.jpg", "jh8.jpg", "jh9.jpg", "jh10.jpg", "jh11.jpg", "jh12.jpg"]}, "bj": {"n": "筆尖上的節拍", "d": "小學班的第一本作品集。左邊寫字，右邊唱歌。", "p": ["fp1.jpg", "fp3.jpg", "fp5.jpg", "fp6.jpg", "fp9.jpg", "fp10.jpg", "fp11.jpg", "fp21.jpg", "fp22.jpg", "fp23.jpg"]}};
+BOOKS.wy = {n: "咻──咚！一顆石頭打倒巨人", d: "子蘇著。國小文言文聖經，學生本樣書：封面到第一回。", p: null, lock: "bible/"};
 let PG = BOOKS.hs.p;
 const mq = matchMedia("(max-width: 760px)"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id), book = $("book"), leaf = $("leaf"), lf = leaf.querySelector(".f"), lb = leaf.querySelector(".b");
@@ -353,14 +358,36 @@ const zoom = (x, e) => {
   if (!quick) { im.style.transformOrigin = ox + "px " + oy + "px"; im.style.transform = "scale(" + k + ")"; void im.offsetWidth; im.style.transition = "transform .35s cubic-bezier(.2,.7,.2,1)"; im.style.transform = "none"; }
 };
 const setBook = k => {
-  const B = BOOKS[k]; PG = B.p; sp = 0; mi = 0; busy = false; leaf.style.visibility = "hidden";
+  const B = BOOKS[k]; const fz = document.getElementById("flip");
+  document.querySelectorAll(".btabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.b === k));
+  $("bdesc").textContent = "《" + B.n + "》" + B.d;
+  if (B.lock && !B.p) { fz.classList.add("locked"); let pw = null; try { pw = sessionStorage.getItem("mulin-" + k) } catch (e) {} if (pw) unlock(k, pw); return; }
+  fz.classList.remove("locked");
+  PG = B.p; sp = 0; mi = 0; busy = false; leaf.style.visibility = "hidden";
   $("bdesc").textContent = "《" + B.n + "》" + B.d;
   document.querySelectorAll(".btabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.b === k));
   mb.textContent = ""; slides = PG.map((src, i) => { const d = document.createElement("div"); d.className = "slide"; const im = document.createElement("img"); im.src = src; im.alt = "《" + B.n + "》第 " + (i + 1) + " 張"; if (i > 1) im.loading = "lazy"; d.appendChild(im); d.addEventListener("click", e => zoom(d, e)); mb.appendChild(d); return d; });
   mb.scrollLeft = 0; if (!mq.matches) PG.slice(0, 5).forEach(x => { const im = new Image(); im.src = x; });
   if (mq.matches) mpaint(); else paint();
 };
+let unlocking = false;
+async function unlock(k, pw) {
+  if (unlocking) return; unlocking = true; const B = BOOKS[k], m = $("lockm"); m.style.color = ""; m.textContent = "開鎖中……";
+  try {
+    const meta = await (await fetch(B.lock + "meta.json")).json();
+    const hex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: hex(meta.salt), iterations: meta.it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const dec = async f => { const b = new Uint8Array(await (await fetch(B.lock + f)).arrayBuffer()); return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12)); };
+    try { await dec("check.bin"); } catch (e) { m.textContent = "密碼不對，再試一次。"; try { sessionStorage.removeItem("mulin-" + k) } catch (e) {} unlocking = false; return; }
+    const out = []; for (let i = 1; i <= meta.n; i++) { m.textContent = "開鎖中……" + i + "／" + meta.n; out.push(URL.createObjectURL(new Blob([await dec("p" + String(i).padStart(2, "0") + ".bin")], { type: "image/jpeg" }))); }
+    B.p = out; try { sessionStorage.setItem("mulin-" + k, pw) } catch (e) {}
+    m.textContent = ""; unlocking = false; setBook(k);
+  } catch (e) { m.textContent = "打不開，請檢查網路後再試。"; unlocking = false; }
+}
+$("lockf").onsubmit = e => { e.preventDefault(); const v = $("lockp").value.trim(); if (v) unlock("wy", v); };
 document.querySelectorAll(".btabs button").forEach(b => b.onclick = () => setBook(b.dataset.b));
+if (new URLSearchParams(location.search).get("book") === "wy") { setTimeout(() => { setBook("wy"); document.getElementById("flip").scrollIntoView(); }, 400); }
 $("bn").onclick = () => mq.matches ? mgo(mi + 1) : turn(1); $("bp").onclick = () => mq.matches ? mgo(mi - 1) : turn(-1);
 mq.addEventListener("change", () => { if (mq.matches) mpaint(); else paint(); });
 setBook("hs");
@@ -373,4 +400,4 @@ const secs = [...document.querySelectorAll(".sec")];
 const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { secs.forEach(x => x.classList.remove("here")); e.target.classList.add("here"); } }), { rootMargin: "-30% 0px -60% 0px" });
 secs.forEach(x => gio.observe(x));
 }
-(()=>{const V="1129-1400";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
+(()=>{const V="1129-1420";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
