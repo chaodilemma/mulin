@@ -2,7 +2,7 @@
 <title>學生館｜沐林√國語文</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../hall.css?v=11"></head><body>
+<link rel="stylesheet" href="../hall.css?v=12"></head><body>
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/" aria-current="page">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/" aria-current="page">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a></nav>
 <section class="hall p"><div class="wrap"><div><small>學生館</small><h1>孩子寫的字，孩子唱的歌</h1><p>小學班的作品，收錄於《筆尖上的節拍》。先寫成文章，再改成歌詞，最後唱出來。目前 9 件。</p></div><img class="xm" src="../xm1.png" alt="小沐"></div></section><main><div class="wrap"><input class="find" id="find" type="search" placeholder="找作品：輸入篇名或作品裡的字句" aria-label="搜尋學生作品"><p id="none" hidden style="color:var(--soft);margin:18px 0">沒有找到。換個詞試試。</p><div class="cards"><article class="card in"><small>小學班共同創作</small><h3>倉鼠大逃亡</h3><p>倉鼠在主人設計的假監獄裡亂竄，先遇到警報聲，牠就趕緊跑，遇到岩漿快速跑過，過程中還遇見兩隻蛇，屁股差點被咬到，此外被電擊，但仍然繼續往前衝。</p>
@@ -218,7 +218,7 @@
 歡樂學習中文知識</p></div></details>
 <audio controls preload="none" playsinline src="audio/神采奕奕.mp3"></audio>
 </article></div><p class="soon">國中、高中的作品整理中。樂曲以 AI 譜曲工具製作。學生作品僅標示名字。</p></div></main>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1700</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1720</div></footer>
 <script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
 document.querySelectorAll("audio").forEach(a=>a.onplay=()=>document.querySelectorAll("audio").forEach(b=>{if(b!==a)b.pause()}));function hallSearch(sel,key){const f=document.getElementById("find"),items=[...document.querySelectorAll(sel)],none=document.getElementById("none");
 const clear=el=>{el.querySelectorAll("mark.hl").forEach(m=>m.replaceWith(m.textContent));el.normalize();el.querySelectorAll("details[data-so]").forEach(d=>{d.open=false;d.removeAttribute("data-so")})};
@@ -229,4 +229,4 @@ const ap=q=>{let n=0;items.forEach(el=>{clear(el);const ok=!q||el.textContent.to
 document.querySelectorAll("[data-grp]").forEach(g=>g.hidden=!!q&&![...g.querySelectorAll(sel)].some(x=>!x.hidden));none.hidden=!q||n>0};
 f.oninput=()=>{const q=f.value.trim();try{sessionStorage.setItem(key,q)}catch(e){}ap(q)};try{const s0=sessionStorage.getItem(key);if(s0){f.value=s0;ap(s0)}}catch(e){}}
 hallSearch(".card","mulin-qw");}
-(()=>{const V="1129-1700";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
+(()=>{const V="1129-1720";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>

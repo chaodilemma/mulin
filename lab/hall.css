@@ -63,6 +63,7 @@ main{padding:clamp(30px,5vw,56px) 0 120px}
 .card p{margin:0 0 .8em}.card .more p:last-child{margin:0}
 .card audio{width:100%;margin-top:10px}
 .card details{margin-top:8px}.card summary{cursor:pointer;color:var(--g);font-weight:700}
+.sly{margin:0 0 6px;padding:0 0 4px 4px}.sly summary{cursor:pointer;color:var(--o);font-weight:700;font-size:14px;padding:6px 0;width:max-content}.sly .ly{white-space:pre-line;font-size:15.5px;line-height:1.95;color:#4a5246;padding:6px 0 14px 14px;border-left:3px solid var(--rule);margin:4px 0 8px 6px}
 .card .ly{white-space:pre-line;font-size:15px;color:#4a5246;line-height:1.8;margin-top:6px}
 /* 子蘇頁 */
 .abwrap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:40px;align-items:start}

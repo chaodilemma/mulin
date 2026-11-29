@@ -2,14 +2,14 @@
 <title>稜鏡｜沐林√國語文</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../hall.css?v=11"></head><body>
+<link rel="stylesheet" href="../hall.css?v=12"></head><body>
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../../">每週選題</a><a href="../about/">子蘇</a></nav>
 <section class="hall p"><div class="wrap"><div><small>稜鏡</small><h1>子瞳</h1><p>《歌的稜鏡》和子瞳的文章。這一章要密碼。</p></div><img class="xm" src="../xm3.png" alt="小沐"></div></section><main><div class="wrap">
 <div class="pzgate" id="gate"><img src="../c_prism.jpg" alt="《歌的稜鏡》封面，子蘇＆子瞳"><form id="pzf"><h2>這一章要密碼</h2><p>父親寫了六十首歌，女兒聽見六十件他沒說的事。</p><label for="pzp">密碼</label><div class="lockrow"><input id="pzp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">打開</button></div><p id="pzm" role="status"></p></form></div>
 <div id="pzin" hidden><nav class="pztoc" aria-label="本頁目錄"><a href="#prism">歌的稜鏡</a><a href="#essays">子瞳的文章</a></nav><div id="pzbody"></div></div>
 </div></main>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1700</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　樣品頁，尚未公開　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1129-1720</div></footer>
 <script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
 const $=i=>document.getElementById(i);let KEY=null;
 const dec=async f=>{const b=new Uint8Array(await(await fetch(f)).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))};
@@ -23,4 +23,4 @@ document.querySelectorAll("details[data-img]").forEach(d=>d.addEventListener("to
 }catch(e){m.textContent="打不開，請檢查網路後再試。"}}
 $("pzf").onsubmit=e=>{e.preventDefault();const v=$("pzp").value.trim();if(v)unlock(v)};
 try{const s=sessionStorage.getItem("mulin-prism");if(s)unlock(s)}catch(e){}}
-(()=>{const V="1129-1700";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
+(()=>{const V="1129-1720";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/lab/guide.js?v=1"></script></body></html>
