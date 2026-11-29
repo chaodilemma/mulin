@@ -64,6 +64,8 @@ main{padding:clamp(30px,5vw,56px) 0 120px}
 .card audio{width:100%;margin-top:10px}
 .card details{margin-top:8px}.card summary{cursor:pointer;color:var(--g);font-weight:700}
 .sly{margin:0 0 6px;padding:0 0 4px 4px}.sly summary{cursor:pointer;color:var(--o);font-weight:700;font-size:14px;padding:6px 0;width:max-content}.sly .ly{white-space:pre-line;font-size:15.5px;line-height:1.95;color:#4a5246;padding:6px 0 14px 14px;border-left:3px solid var(--rule);margin:4px 0 8px 6px}
+.lyp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 14px;margin:6px 0 12px}.lyp>div{white-space:pre-line;font-size:15.5px;line-height:1.95;color:#4a5246;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 16px 14px}.lyp i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--o);letter-spacing:.1em;margin-bottom:4px}.lyh{display:none}
+@media(max-width:760px){.lyp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;padding-bottom:8px;margin-right:-20px;padding-right:20px}.lyp>div{flex:0 0 80%;scroll-snap-align:start}.lyp>div:only-child{flex-basis:100%}.lyh{display:block;font-size:13px;color:var(--soft);margin:0 0 10px;text-align:center}}
 .card .ly{white-space:pre-line;font-size:15px;color:#4a5246;line-height:1.8;margin-top:6px}
 /* 子蘇頁 */
 .abwrap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:40px;align-items:start}
