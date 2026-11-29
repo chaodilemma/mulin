@@ -46,6 +46,7 @@ h1,h2,h3,.tt{font-family:var(--ft);font-weight:var(--tw)}
 .motto{background:var(--g2);color:#f6f0df}
 .motto .wrap{display:flex;align-items:center;gap:24px;padding-top:44px;padding-bottom:44px}
 .motto p{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(20px,2.5vw,30px);line-height:1.6;letter-spacing:.04em}
+.motto .wrap{flex-wrap:wrap;justify-content:space-between}.motto .three{font-size:15px;letter-spacing:.3em;color:#ffc46b;border:1px solid #ffc46b88;border-radius:99px;padding:4px 18px;white-space:nowrap}
 .motto p em{font-style:normal;color:#ffc46b}
 /* 章節 */
 .sec{border-top:1px solid var(--rule)}
@@ -158,7 +159,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 .mbook{display:none}
 @media(max-width:760px){.stage{display:none}.mbook{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -22px;padding:6px 22px 26px}.mbook::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:911/1287;overflow:hidden;border-radius:6px;background:#fffdf6;box-shadow:0 18px 24px -16px rgba(40,30,10,.5);cursor:zoom-in}
-.slide img{display:block;width:100%;height:auto;transition:width .35s ease}.slide.z{overflow:auto;cursor:zoom-out;-webkit-overflow-scrolling:touch}.slide.z img{width:230%}
+.slide img{display:block;width:100%;height:auto}.slide.z{overflow:auto;cursor:zoom-out;-webkit-overflow-scrolling:touch}.slide.z img{width:230%}
 .tip{display:block;width:100%}.label .guide{left:auto;right:0;top:-8px;width:40px}.wave{right:66px}}
 @media(prefers-reduced-motion:reduce){.cover .art{clip-path:none}#line .ch{opacity:1}.sway,.playing .wave i{animation:none}}
 .in{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}.in.on{opacity:1;transform:none}
@@ -182,10 +183,10 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <section class="cover" id="cover">
 <div class="words in"><span class="eyebrow">子蘇的一句話</span><h1 id="line">三年多來，於它而言，我是握繩之人。</h1><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
 <div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn" href="#weekly">本週選題</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
-<div class="art in"><img class="w" src="art.jpg" alt="水彩：攤開的書長出根與葡萄藤"><span class="vtag">沐於言　活於心　結為果</span></div>
+<div class="art in"><img class="w" src="art.jpg" alt="水彩：攤開的書長出根與葡萄藤"></div>
 </section>
 
-<section class="motto"><div class="wrap in"><p>讀透文字，扎根成<em>有故事的人</em>，種出一片林。</p></div></section>
+<section class="motto"><div class="wrap in"><p>讀透文字，扎根成<em>有故事的人</em>，種出一片林。</p><span class="three">沐於言・活於心・結為果</span></div></section>
 
 <section class="sec flipzone" id="flip"><div class="wrap">
 <div class="label"><b>翻</b><span>書</span><img class="guide sway" src="xm2.png" alt=""></div>
@@ -302,9 +303,11 @@ mb.addEventListener("scroll", () => { const c = mb.scrollLeft + mb.clientWidth /
 slides.forEach(x => x.addEventListener("click", e => {
   if (x.classList.contains("z")) { x.classList.remove("z"); x.scrollTo(0, 0); return; }
   const r = x.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-  x.classList.add("z"); const im = x.querySelector("img");
-  const put = () => { x.scrollLeft = fx * im.clientWidth - r.width / 2; x.scrollTop = fy * im.clientHeight - r.height / 2; };
-  put(); setTimeout(put, 380);
+  const im = x.querySelector("img"); x.classList.add("z"); im.style.transition = "none"; im.style.transform = "none";
+  const W = im.clientWidth, H = im.clientHeight, k = r.width / W;
+  x.scrollLeft = fx * W - (e.clientX - r.left); x.scrollTop = fy * H - (e.clientY - r.top);
+  const ox = x.scrollLeft + (e.clientX - r.left), oy = x.scrollTop + (e.clientY - r.top);
+  if (!quick) { im.style.transformOrigin = ox + "px " + oy + "px"; im.style.transform = "scale(" + k + ")"; void im.offsetWidth; im.style.transition = "transform .35s cubic-bezier(.2,.7,.2,1)"; im.style.transform = "none"; }
 }));
 const wrapBtn = (id, d) => { const old = $(id).onclick; $(id).onclick = () => mq.matches ? mgo(mi + d) : old(); };
 wrapBtn("bn", 1); wrapBtn("bp", -1);
