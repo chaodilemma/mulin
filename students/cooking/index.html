@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/mulin/assets/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/mulin/assets/icon-192.png"><link rel="apple-touch-icon" href="/mulin/assets/icon-180.png"><meta name="robots" content="noindex"><title>煮食課專區｜沐林√國語文</title>
+<meta name="description" content="小學班煮食課：四個孩子從規劃圖、改步驟到下鍋，合作完成一盤炒泡麵。"><meta property="og:type" content="website"><meta property="og:site_name" content="沐林√國語文"><meta property="og:title" content="煮食課專區｜沐林√國語文"><meta property="og:description" content="小學班煮食課：四個孩子合作完成一盤炒泡麵。專區需密碼。"><meta property="og:image" content="https://chaodilemma.github.io/mulin/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../hall.css?v=16">
+<style>
+.ck{max-width:980px}
+.gate{max-width:440px;margin:10px 0 0}.gate p{color:var(--soft);margin:0 0 12px}
+.vmsg{min-height:1.6em;color:#b03a2e;margin:8px 0 0!important}
+.blk{margin:0 0 64px;scroll-margin-top:16px}
+.blk h2{font-size:clamp(24px,3.4vw,30px);color:var(--g);margin:0 0 6px;display:flex;align-items:center;gap:12px;line-height:1.3}
+.blk h2 span{flex:none;width:40px;height:40px;border-radius:50%;background:var(--o);color:#fff;display:grid;place-items:center;font-size:20px}
+.lead{color:var(--soft);margin:0 0 18px}
+.pans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pan{position:relative;display:block;padding:0;border:3px solid #fff;border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;box-shadow:0 14px 26px -20px rgba(40,30,10,.6);font:inherit;text-align:left;transition:transform .3s,border-color .3s}
+.pan img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pan i{position:absolute;left:8px;top:8px;width:34px;height:34px;border-radius:50%;background:var(--o);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:17px}
+.pan em{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--g);font-style:normal;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px}
+.pan .cap{position:absolute;inset:0;background:rgba(31,58,36,.94);color:#f6f0df;padding:14px 14px 12px;font-size:15px;line-height:1.7;opacity:0;transition:opacity .35s;overflow:auto}
+.pan .cap b{display:block;font-family:var(--ft);font-weight:400;font-size:20px;color:#ffc46b;margin-bottom:4px}
+.pan.on{border-color:var(--o)}.pan.on .cap{opacity:1}.pan.on em{display:none}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{position:relative;padding:0;border:4px solid #fff;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;box-shadow:0 12px 22px -18px rgba(40,30,10,.6);transition:transform .25s,border-color .25s}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
+.tile b{position:absolute;left:6px;top:6px;min-width:28px;height:28px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;display:grid;place-items:center;padding:0 6px}
+.tile.sel{border-color:var(--o);transform:scale(1.04)}
+.tile.ok{border-color:#2e8b57}.tile.bad{border-color:#c0392b}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.res{min-height:1.8em;margin:14px 0 0;font-weight:700;color:var(--g);display:flex;align-items:center;gap:12px}
+.res img{width:64px;height:76px;object-fit:contain}
+.spot{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.spot>img{width:100%;border-radius:16px;border:3px solid #fff;box-shadow:0 14px 26px -20px rgba(40,30,10,.6)}
+.opts{display:grid;gap:12px}
+.opts button{min-height:56px;text-align:left;padding:10px 18px;border-radius:14px;border:2px solid var(--g);background:#fff;color:var(--ink);font:500 17px var(--fb);cursor:pointer;transition:.3s}
+.opts button.ok{background:#e3f4e8;border-color:#2e8b57}
+.opts button.no{background:#fdecea;border-color:#c0392b;animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.role{display:flex;gap:14px;background:#fffdf6;border-radius:6px 22px 22px 6px;border-left:8px solid var(--o);padding:16px;box-shadow:0 16px 30px -24px rgba(40,30,10,.5)}
+.role:nth-child(2){border-left-color:var(--g)}.role:nth-child(3){border-left-color:var(--p)}.role:nth-child(4){border-left-color:#2e86c1}
+.role img{flex:none;width:96px;height:120px;object-fit:cover;object-position:top;border-radius:10px;background:#fff;border:1px solid var(--rule)}
+.role small{font-size:12.5px;color:var(--soft)}
+.role h3{font-size:21px;margin:.1em 0 .3em;color:var(--g)}
+.role p{margin:0;font-size:15.5px;line-height:1.8}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.rules div{background:#fdf0e2;border:2px solid var(--o);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7}
+.rules b{display:block;color:#b9661a;font-size:17px}
+.wbox{background:#fffdf6;border-radius:22px;padding:22px 26px;border:2px dashed var(--o)}
+.wbox small{font-weight:700;color:var(--o);letter-spacing:.12em}
+.wbox h3{font-size:clamp(26px,3.6vw,34px);margin:.1em 0 .4em;color:var(--g)}
+.wbox ul{margin:0 0 10px;padding-left:22px}.wbox li{margin:4px 0}
+.wbox .note{color:var(--soft);margin:0}
+@media(max-width:760px){.pans,.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.spot,.roles,.rules{grid-template-columns:1fr}.pan .cap{font-size:13.5px;padding:10px;line-height:1.6}.pan .cap b{font-size:17px}.role img{width:80px;height:100px}}
+</style></head><body>
+<header class="top"><div class="wrap"><a href="../../"><img src="../../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a><a class="btn fill" href="../../#contact">加 LINE</a></nav></div></header>
+<nav class="mnav" aria-label="館別"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a></nav>
+<section class="hall o"><div class="wrap"><div><small>學生館・小學班煮食課</small><h1>一盤炒泡麵的誕生</h1><p>四個孩子各自畫了料理規劃，選出大廚，一起把步驟改好。12 月 8 日下鍋，吃完再寫成文章。</p></div><img class="xm" src="../../xm1.png" alt="小沐"></div></section>
+<main><div class="wrap ck" id="box">
+<form class="gate" id="gate"><h2 class="theme">煮食課專區 🔒</h2><p>給班上的學生和家長看。密碼和學生館的學生・家長專區相同，請向子蘇老師索取。</p><label>密碼<div class="lockrow"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">打開</button></div></label><p class="vmsg" role="status"></p></form>
+</div></main>
+<aside class="cta"><div class="wrap"><img src="../../xm2.png" alt=""><div><b>想收到每週選題？</b><p>每週三、六出刊。有學習上的問題，也在這裡問。</p></div><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 好友</a></div></aside>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1201-2030</div></footer>
+<script>
+(()=>{const K="mulin-v-class",base="/mulin/vault/",box=document.getElementById("box"),form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
+const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1201")).json();
+const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
+const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1201")).arrayBuffer());let html;
+try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){msg.textContent=quiet?"":"密碼不對，再試一次。";return}
+try{sessionStorage.setItem(K,pw)}catch(e){}box.innerHTML=html;init()}catch(e){msg.textContent="打不開，請檢查網路後再試。"}};
+form.onsubmit=e=>{e.preventDefault();const v=form.querySelector("input").value.trim();if(v)unlock(v)};
+try{const s=sessionStorage.getItem(K);if(s)unlock(s,true)}catch(e){}
+function init(){
+ const pans=[...box.querySelectorAll(".pan")];let cur=null;
+ pans.forEach(p=>p.onclick=()=>{if(cur&&cur!==p){cur.classList.remove("on");cur.setAttribute("aria-expanded","false")}const on=p.classList.toggle("on");p.setAttribute("aria-expanded",on);cur=on?p:null});
+ const srcs=pans.map(p=>p.querySelector("img").src),board=document.getElementById("board"),res=document.getElementById("res");let order=[],sel=null;
+ const draw=()=>{board.innerHTML="";order.forEach((n,i)=>{const t=document.createElement("button");t.type="button";t.className="tile";t.setAttribute("aria-label","位置 "+(i+1));t.innerHTML='<img alt="" src="'+srcs[n]+'"><b>'+(i+1)+'</b>';t.onclick=()=>{res.textContent="";board.querySelectorAll(".tile").forEach(x=>x.classList.remove("ok","bad"));if(sel===null){sel=i;t.classList.add("sel")}else{const a=sel;sel=null;if(a!==i){[order[a],order[i]]=[order[i],order[a]]}draw()}};board.appendChild(t)})};
+ const mix=()=>{order=[0,1,2,3,4,5,6,7];do{for(let i=7;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.filter((n,i)=>n===i).length>2);sel=null;res.textContent="";draw()};
+ mix();document.getElementById("mix").onclick=mix;
+ document.getElementById("chk").onclick=()=>{const ts=board.querySelectorAll(".tile");let ok=0;order.forEach((n,i)=>{const r=n===i;ts[i].classList.add(r?"ok":"bad");if(r)ok++});
+  res.innerHTML=ok===8?'<img src="/mulin/assets/xm_cheer.png" alt="小沐">全部排對了！你已經記住整盤炒泡麵的順序。':'對了 '+ok+' 格。紅框的位置再想一想：生鮮要先炒熟，麵最後才下鍋。'};
+ const ops=[...document.querySelectorAll("#opts button")],sp=document.getElementById("spres");
+ ops.forEach(o=>o.onclick=()=>{ops.forEach(x=>x.classList.remove("no"));if(o.dataset.ok){o.classList.add("ok");sp.innerHTML='<img src="/mulin/assets/xm_happy.png" alt="小沐">找到了！擦鍋子要在放油之前做。鍋子已經熱了、裡面又有油，這時候拿布去擦，手很容易被燙到。'}else{o.classList.add("no");sp.textContent="這個動作沒有問題，再看看畫裡那隻拿著布的手。"}});
+}})();
+(()=>{const V="1201-2030";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script></body></html>
