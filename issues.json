@@ -1,5 +1,60 @@
 [
  {
+  "issue": "1202",
+  "date": "2026-12-02",
+  "label": "2026年12月2日（三）",
+  "quote": "愛，本來就是一場**甘願的長征**。",
+  "posts": [
+   {
+    "hook": "國文課本裡的一句話，孩子用得出來嗎？",
+    "title": "一句話，帶出課本",
+    "src": "當我打開課本",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M8 66 L46 60 L46 84 L8 88z\" fill=\"#3A5A3C\"/><path d=\"M84 66 L46 60 L46 84 L84 88z\" fill=\"#5e7d60\"/>\n<path d=\"M12 64 L46 58 L46 80 L12 84z\" fill=\"#fffdf8\"/><path d=\"M80 64 L46 58 L46 80 L80 84z\" fill=\"#fffdf8\"/>\n<path d=\"M18 68h20M18 73h20M54 68h20M54 73h14\" stroke=\"#b9ad9c\" stroke-width=\"2\"/>\n<path d=\"M46 56 C40 34 54 20 66 24\" fill=\"none\" stroke=\"#C77F22\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M60 18 L68 24 L60 30\" fill=\"none\" stroke=\"#C77F22\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<rect x=\"68\" y=\"10\" width=\"22\" height=\"16\" rx=\"5\" fill=\"#3A5A3C\"/><path d=\"M74 26 l-2 6 l7 -6z\" fill=\"#3A5A3C\"/><circle cx=\"74\" cy=\"18\" r=\"1.8\" fill=\"#fffdf8\"/><circle cx=\"79\" cy=\"18\" r=\"1.8\" fill=\"#fffdf8\"/><circle cx=\"84\" cy=\"18\" r=\"1.8\" fill=\"#fffdf8\"/></svg>"
+   },
+   {
+    "hook": "孩子不想上學，父母撐得住嗎？",
+    "title": "甘願的長征",
+    "src": "痛著也要給你驚喜",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"0\" y=\"52\" width=\"96\" height=\"44\" fill=\"#9cc3b0\"/><path d=\"M0 62 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0M0 76 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0\" fill=\"none\" stroke=\"#fffdf8\" stroke-width=\"3\"/>\n<rect x=\"0\" y=\"44\" width=\"96\" height=\"8\" fill=\"#ddd3c3\"/>\n<path d=\"M14 42 v-12 h10 l4 6 h14 q4 0 4 6z\" fill=\"#C77F22\" stroke=\"#8c5a16\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M14 42 h32\" stroke=\"#fffdf8\" stroke-width=\"3\"/>\n<path d=\"M50 42 v-12 h10 l4 6 h14 q4 0 4 6z\" fill=\"#C77F22\" stroke=\"#8c5a16\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M50 42 h32\" stroke=\"#fffdf8\" stroke-width=\"3\"/>\n<path d=\"M22 34 l3 -3M58 34 l3 -3\" stroke=\"#fffdf8\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+   },
+   {
+    "hook": "作業交得出，本事長出了嗎？",
+    "title": "場場揮棒",
+    "src": "揮棒的人不怕AI",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M20 78 A44 44 0 0 1 74 22\" fill=\"none\" stroke=\"#e2c79f\" stroke-width=\"5\" stroke-dasharray=\"4 6\" stroke-linecap=\"round\"/>\n<g transform=\"rotate(-40 40 60)\"><rect x=\"18\" y=\"56\" width=\"56\" height=\"9\" rx=\"4.5\" fill=\"#C77F22\" stroke=\"#8c5a16\" stroke-width=\"2\"/><rect x=\"14\" y=\"57.5\" width=\"10\" height=\"6\" rx=\"3\" fill=\"#3A5A3C\"/></g>\n<circle cx=\"74\" cy=\"22\" r=\"9\" fill=\"#fffdf8\" stroke=\"#b9ad9c\" stroke-width=\"2\"/><path d=\"M68 17 q6 5 0 11M80 17 q-6 5 0 11\" fill=\"none\" stroke=\"#c0392b\" stroke-width=\"1.6\"/>\n<rect x=\"56\" y=\"74\" width=\"34\" height=\"6\" rx=\"3\" fill=\"#3A5A3C\"/><rect x=\"58\" y=\"70\" width=\"30\" height=\"5\" rx=\"1.5\" fill=\"#5e7d60\"/></svg>"
+   },
+   {
+    "hook": "長大以後，你嘴裡喊出誰的聲音？",
+    "title": "門外那一聲「起床──」",
+    "src": "隱藏於聲音中的日常景色",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"22\" y=\"10\" width=\"40\" height=\"76\" rx=\"2\" fill=\"#8c6a4a\" stroke=\"#5a4532\" stroke-width=\"3\"/><rect x=\"28\" y=\"16\" width=\"28\" height=\"26\" rx=\"2\" fill=\"#a8774f\"/><rect x=\"28\" y=\"48\" width=\"28\" height=\"30\" rx=\"2\" fill=\"#a8774f\"/>\n<circle cx=\"56\" cy=\"52\" r=\"3\" fill=\"#C77F22\"/><rect x=\"18\" y=\"86\" width=\"48\" height=\"4\" fill=\"#C77F22\"/>\n<path d=\"M70 34 q6 8 0 16M76 28 q10 14 0 28M82 22 q14 20 0 40\" fill=\"none\" stroke=\"#3A5A3C\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>"
+   }
+  ],
+  "reads": [
+   {
+    "level": "國小",
+    "title": "市場裡的千年重逢",
+    "src": "傳統市場裡的千年重逢",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"0\" y=\"70\" width=\"96\" height=\"26\" fill=\"#d9b88f\"/>\n<ellipse cx=\"34\" cy=\"74\" rx=\"20\" ry=\"6\" fill=\"#a8742a\"/><rect x=\"14\" y=\"62\" width=\"40\" height=\"12\" fill=\"#C77F22\"/><ellipse cx=\"34\" cy=\"62\" rx=\"20\" ry=\"6\" fill=\"#e0a24a\" stroke=\"#8c5a16\" stroke-width=\"2\"/>\n<rect x=\"30\" y=\"59\" width=\"8\" height=\"6\" fill=\"#8c5a16\"/><ellipse cx=\"30\" cy=\"48\" rx=\"13\" ry=\"13\" fill=\"#e0a24a\" stroke=\"#8c5a16\" stroke-width=\"2.5\"/><rect x=\"26\" y=\"44\" width=\"8\" height=\"8\" fill=\"#8c5a16\"/>\n<path d=\"M66 86 L72 20 M72 86 L80 24 M78 86 L88 30\" stroke=\"#3A5A3C\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"M64 86 h18\" stroke=\"#fffdf8\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M66 90 l-2 4M71 90 l0 5M76 90 l2 4\" stroke=\"#c7b9a5\" stroke-width=\"1.6\"/></svg>"
+   },
+   {
+    "level": "國中",
+    "title": "雨中的那聲呼喊",
+    "src": "是景，亦是情",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"0\" y=\"0\" width=\"96\" height=\"96\" fill=\"#cfd6d4\"/><path d=\"M8 4 l-6 14M24 0 l-6 14M44 6 l-6 14M70 2 l-6 14M88 10 l-6 14M14 30 l-6 14M90 40 l-6 14M6 60 l-6 14\" stroke=\"#8fa3a3\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<rect x=\"56\" y=\"44\" width=\"34\" height=\"40\" fill=\"#8c6a4a\"/><path d=\"M52 46 L73 28 L94 46z\" fill=\"#3A5A3C\"/><rect x=\"66\" y=\"58\" width=\"14\" height=\"26\" fill=\"#ffd38a\"/><path d=\"M60 84 h32\" stroke=\"#C77F22\" stroke-width=\"4\"/>\n<path d=\"M10 52 q20 -26 40 0z\" fill=\"#C77F22\" stroke=\"#8c5a16\" stroke-width=\"2\"/><path d=\"M30 52 v26 q0 5 -5 5\" fill=\"none\" stroke=\"#3b3b3b\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"0\" y=\"86\" width=\"96\" height=\"10\" fill=\"#9aa8a6\"/></svg>"
+   },
+   {
+    "level": "高中",
+    "title": "傾聽行道樹的低語",
+    "src": "傾聽行道樹的低語",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><circle cx=\"48\" cy=\"26\" r=\"22\" fill=\"#3A5A3C\"/><circle cx=\"30\" cy=\"34\" r=\"12\" fill=\"#5e7d60\"/><circle cx=\"66\" cy=\"34\" r=\"12\" fill=\"#5e7d60\"/>\n<rect x=\"43\" y=\"40\" width=\"10\" height=\"34\" fill=\"#7a5a3a\"/>\n<rect x=\"0\" y=\"74\" width=\"96\" height=\"22\" fill=\"#cdbfa8\"/>\n<path d=\"M4 76 h16 v8 h-16z M22 76 h16 v8 h-16z M58 76 h16 v8 h-16z M76 76 h16 v8 h-16z\" fill=\"#e6dccb\" stroke=\"#b9ad9c\" stroke-width=\"1.5\"/>\n<g transform=\"rotate(-14 40 72)\"><rect x=\"30\" y=\"66\" width=\"16\" height=\"8\" fill=\"#e6dccb\" stroke=\"#b9ad9c\" stroke-width=\"1.5\"/></g>\n<g transform=\"rotate(12 58 72)\"><rect x=\"50\" y=\"66\" width=\"16\" height=\"8\" fill=\"#e6dccb\" stroke=\"#b9ad9c\" stroke-width=\"1.5\"/></g>\n<path d=\"M44 74 q-10 4 -16 14M52 74 q10 4 18 12M48 74 v16\" fill=\"none\" stroke=\"#7a5a3a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<circle cx=\"74\" cy=\"18\" r=\"4\" fill=\"#C77F22\"/></svg>"
+   }
+  ]
+ },
+ {
   "issue": "1128",
   "date": "2026-11-28",
   "label": "2026年11月28日（六）",
