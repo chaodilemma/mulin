@@ -64,10 +64,10 @@
 <script>
 (()=>{const K="mulin-v-class",base="/mulin/vault/",box=document.getElementById("box"),form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
 const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1201")).json();
+const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1202b")).json();
 const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
 const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
-const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1201")).arrayBuffer());let html;
+const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1202b")).arrayBuffer());let html;
 try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){msg.textContent=quiet?"":"密碼不對，再試一次。";return}
 try{sessionStorage.setItem(K,pw)}catch(e){}box.innerHTML=html;init()}catch(e){msg.textContent="打不開，請檢查網路後再試。"}};
 form.onsubmit=e=>{e.preventDefault();const v=form.querySelector("input").value.trim();if(v)unlock(v)};
