@@ -31,8 +31,14 @@
   });
   // 題目
   const IMG = (document.querySelector('.xm img') || {}).src || '';
-  function judge(q) {
-    const d = JSON.parse(q.dataset.ans), fb = q.querySelector('.fb'); fb.hidden = false;
+  // 答案與解析是加密的（見 site.py enc），點選後才解開
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function dec(s) {
+    const b = b64(s), k = await crypto.subtle.importKey('raw', b64(window.MK), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))));
+  }
+  async function judge(q) {
+    const d = q.dataset.enc ? await dec(q.dataset.enc) : JSON.parse(q.dataset.ans), fb = q.querySelector('.fb'); fb.hidden = false;
     if (!d.a) { fb.innerHTML = d.w.map(x => '<p>・' + x.replace(/</g, '&lt;') + '</p>').join(''); return; }
     const sel = [...q.querySelectorAll('.op.sel')].map(b => b.dataset.k).sort().join(''); const ok = sel === d.a;
     q.querySelectorAll('.op').forEach(b => { b.classList.remove('ok', 'no'); if (d.a.includes(b.dataset.k)) b.classList.add('ok'); else if (b.classList.contains('sel')) b.classList.add('no'); });
