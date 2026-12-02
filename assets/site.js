@@ -29,6 +29,9 @@
     $$('.kb.tabs button').forEach(x => x.classList.toggle('on', x === b));
     $$('.lvl').forEach(x => x.hidden = x.dataset.lv !== b.dataset.t);
   });
+  // 從每週選題首頁點「國小／國中／高中」進來（網址帶 #lv-e、#lv-j、#lv-s）時，直接打開那一個年段
+  const lvh = () => { const m = /^#lv-([ejs])$/.exec(location.hash); if (!m) return; const b = document.querySelector('.kb.tabs button[data-t="' + m[1] + '"]'); if (b) { b.click(); scrollTo(0, 0); } };
+  lvh(); addEventListener('hashchange', lvh);
   // 題目
   const IMG = (document.querySelector('.xm img') || {}).src || '';
   // 答案與解析是加密的（見 site.py enc），點選後才解開
