@@ -11,7 +11,7 @@ for k,e in enumerate(plan):
   src=f'/home/user/clips/{i}.mp4'
   if not os.path.exists(src): subprocess.run(['curl','-sfL','-o',src,urls[str(i)]],check=True)
   need=b-a;L=dur(src)-ss;sp=fsp if fsp else min(max(L/need,1.0),1.6)
-  o=f'seg/{k:02d}_{i}_{ss}_{fsp}_{abs(hash(xvf))%9999}.mp4'
+  o=f'seg/{k:02d}_{i}_{ss}_{fsp}_{len(xvf)}.mp4'
   if not os.path.exists(o):
     vf=(xvf+',' if xvf else '')+f'setpts=PTS/{sp:.4f},scale=1280:720,fps=30,tpad=stop_mode=clone:stop_duration={need+1:.2f},format=yuv420p'
     subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-i',src,'-vf',vf,'-t',f'{need:.3f}','-an','-c:v','libx264','-preset','veryfast','-crf','20',o+'.t.mp4'],check=True);os.rename(o+'.t.mp4',o)
