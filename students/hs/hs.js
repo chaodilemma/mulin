@@ -48,7 +48,7 @@ if(s.opts)h+='<div class="choice">'+s.opts.map((o,j)=>'<label><input type="'+(m?
 h+='<div class="res"><p class="sc"></p><p><b style="color:var(--g)">答案：</b>'+(s.opts?"（"+esc(s.ans)+"）":esc(s.ans))+'</p>'+exHtml(s.ex||[],s.opts?s.ans:"",s.rev,s.opts?s.opts.length:0)+(s.note?'<p style="color:var(--soft);font-size:14px">說明：'+esc(s.note)+'</p>':"");
 if(!s.opts)h+='<p style="margin:8px 0 0"><b>對照參考答案，替自己評分：</b></p><div class="self"><button type="button" data-v="1">滿分</button><button type="button" data-v="0.5">一半</button><button type="button" data-v="0">零分</button></div>';
 return h+'</div></div>'}
-function render(d){document.title=d.name+"・段考錯題本｜沐林√國語文";
+function render(d){document.title=d.name+"｜沐林√國語文";
 let h='<div class="intro"><b>'+esc(d.name)+'</b>｜'+esc(d.exam)+'（'+esc(d.full)+'）<br>每一題先看原題和正確答案：綠底是正確答案，紅底是當時選的答案；原文裡的<mark style="cursor:default">黃色螢光</mark>是判讀依據，點一下就跳到下面的說明。看完所有錯題，最後到「練習區」做類題，交卷會算出 100 分制的分數，把成績卡截圖傳給子蘇老師。</div>';
 h+='<nav class="tabs"><a href="#ov">錯題總覽</a><a href="#q'+d.items[0].n+'">從第一題開始</a><a class="go" href="#prac">練習區</a></nav>';
 h+='<table class="ov" id="ov"><tr><th>題</th><th>考點</th><th>狀態</th><th>方法卡</th></tr>'+d.items.map(it=>'<tr><td><a href="#q'+it.n+'">'+it.n+'</a></td><td>'+esc(it.topic)+'</td><td class="'+(it.st==="答錯"||it.st==="記憶錯題"?"st-bad":"")+'">'+esc(it.st)+'</td><td>'+it.cards.map(c=>String(c.n).padStart(2,"0")+" "+esc(c.t)).join("、")+'</td></tr>').join("")+'</table>';
