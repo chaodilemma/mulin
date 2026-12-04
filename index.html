@@ -202,6 +202,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 .film{background:linear-gradient(#f4ead0,#fdf8ec);border-top:0}.film .wrap{max-width:980px;padding-top:clamp(40px,5vw,64px);padding-bottom:clamp(44px,5.5vw,72px)}
 .film-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 18px}.film-h h2{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(26px,3.2vw,36px);letter-spacing:.06em;color:var(--g)}.film-h span{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--o)}.film-h small{margin-left:auto;font-size:14px;color:var(--soft)}
 .film-box{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:22px;overflow:hidden;background:#1f3a24;cursor:pointer;box-shadow:0 18px 40px -22px #1c261988}
+@media(max-width:760px) and (orientation:portrait){.film-box{aspect-ratio:4/5}.film-box img{object-position:50% 85%}.film-box.v{aspect-ratio:9/16;max-height:86vh;margin:0 auto;width:auto;max-width:100%}}
 .film-box img,.film-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .film-box .pl{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:#fffd;display:grid;place-items:center;transition:transform .35s,background .35s}.film-box .pl::after{content:"";margin-left:7px;border-left:26px solid var(--g);border-top:16px solid transparent;border-bottom:16px solid transparent}
 .film-box:hover .pl{transform:scale(1.08);background:#fff}.film-box:focus-visible{outline:3px solid var(--o);outline-offset:4px}
@@ -224,8 +225,8 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <section class="motto"><div class="wrap in"><p>讀透文字，扎根成<em>有故事的人</em>，種出一片林。</p><span class="three">沐於言・活於心・結為果</span></div></section>
 
 <section class="film" id="film"><div class="wrap in"><div class="film-h"><h2>等你找回</h2><span>沐林國語文 形象影片</span><small>3 分 13 秒</small></div>
-<button class="film-box" id="film-box" type="button" aria-label="播放形象影片〈等你找回〉"><img src="film.jpg" alt="水彩：兩個孩子從橘色拱門下跑進葡萄林" loading="lazy" width="1280" height="720"><span class="pl" aria-hidden="true"></span><span class="cap">林間有路</span></button></div></section>
-<script>document.getElementById("film-box").addEventListener("click",function(){var d=document.createElement("div");d.className="film-box";d.style.cursor="auto";d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/9nPObyP1d0g?autoplay=1&rel=0&playsinline=1" title="等你找回｜沐林國語文 形象影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';this.replaceWith(d)});</script>
+<button class="film-box" id="film-box" type="button" aria-label="播放形象影片〈等你找回〉"><picture><source media="(max-width:760px) and (orientation:portrait)" srcset="film-v.jpg"><img src="film.jpg" alt="水彩：兩個孩子從橘色拱門下跑進葡萄林" loading="lazy" width="1280" height="720"></picture><span class="pl" aria-hidden="true"></span><span class="cap">林間有路</span></button></div></section>
+<script>document.getElementById("film-box").addEventListener("click",function(){var v=matchMedia("(max-width:760px) and (orientation:portrait)").matches,d=document.createElement("div");d.className="film-box"+(v?" v":"");d.style.cursor="auto";d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+(v?"Y6qaiskl7II":"9nPObyP1d0g")+'?autoplay=1&rel=0&playsinline=1" title="等你找回｜沐林國語文 形象影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';this.replaceWith(d);if(v)d.scrollIntoView({behavior:"smooth",block:"center"})});</script>
 
 <div class="startbar"><div class="wrap"><span>第一次來？家長、學生、老師，各有三樣先看的東西。</span><a class="btn" href="start/">從這裡開始 →</a></div></div>
 <section class="sec" id="news"><div class="wrap">
@@ -319,7 +320,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><p style="color:var(--soft);font-size:15px">官方帳號 ID：@267ezyvn</p><a class="btn o" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png?v=2" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1204-0240</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1204-0910</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
