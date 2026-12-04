@@ -1,4 +1,4 @@
-(()=>{const box=document.getElementById("box"),slug=box.dataset.slug,K="mulin-v-hs",base="/mulin/vault/",V=box.dataset.v||"1",form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
+(()=>{const box=document.getElementById("box"),slug=box.dataset.slug,K="mulin-v-hs-"+slug,base="/mulin/vault/",V=box.dataset.v||"1",form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
 const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const L="ABCDE";
