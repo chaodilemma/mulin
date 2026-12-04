@@ -1,3 +1,63 @@
+/* 斷行不切詞（子蘇 2026/12/4 要求）：標題、副標、提問、三格、這篇在說、今日一句，先在標點處分段，段內以詞為單位換行 */
+var nobr = (function () {
+  var SEL = '.hook,.head h2,.head h3,.head .sub,.tile b,.tile>span,.core,.quote p,.ic-quote,p.pq';
+  var CLOSE = /^[，。、；：？！…」』）》,.;:?!]+$/, OPEN = /^[「『（《]+$/, END = /[，。、；：？！…」』）》]$/;
+  var seg = null;
+  try { seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' }); } catch (e) {}
+  function words(t) {
+    var raw = [], out = [];
+    for (var s of seg.segment(t)) raw.push(s.segment);
+    for (var i = 0; i < raw.length; i++) {
+      var w = raw[i];
+      if (CLOSE.test(w) && out.length && !/^\s+$/.test(out[out.length - 1])) { out[out.length - 1] += w; continue; }
+      if (OPEN.test(w) && i + 1 < raw.length) { raw[i + 1] = w + raw[i + 1]; continue; }
+      out.push(w);
+    }
+    return out;
+  }
+  function mk(tag, t) { var e = document.createElement(tag); if (t) e.textContent = t; return e; }
+  function inner(n) {
+    [].slice.call(n.childNodes).forEach(function (c) {
+      if (c.nodeType === 3) {
+        var f = document.createDocumentFragment();
+        words(c.data).forEach(function (w) { f.appendChild(/^\s+$/.test(w) || w.length > 4 ? document.createTextNode(w) : mk('n-w', w)); });
+        n.replaceChild(f, c);
+      } else if (c.nodeType === 1) inner(c);
+    });
+  }
+  function group(el) {
+    var kids = [].slice.call(el.childNodes), frag = document.createDocumentFragment(), cl = null, last = null;
+    function open() { if (!cl) { cl = mk('n-c'); frag.appendChild(cl); } }
+    function flush() { cl = null; last = null; }
+    kids.forEach(function (n) {
+      if (n.nodeType === 3) {
+        words(n.data).forEach(function (w) {
+          open();
+          if (/^\s+$/.test(w)) { cl.appendChild(document.createTextNode(w)); return; }
+          if (CLOSE.test(w) && last && last.nodeType === 1 && last.tagName !== 'N-W' && last.textContent.length <= 8) {
+            var g = mk('n-w'); cl.replaceChild(g, last); g.appendChild(last); g.appendChild(document.createTextNode(w)); last = g;
+          } else { last = w.length > 4 ? document.createTextNode(w) : mk('n-w', w); cl.appendChild(last); }
+          if (END.test(w)) flush();
+        });
+      } else if (n.nodeType === 1 && (n.classList.contains('sub') || n.tagName === 'SMALL' || n.tagName === 'BR')) {
+        flush(); frag.appendChild(n);
+      } else if (n.nodeType === 1) {
+        inner(n); open(); cl.appendChild(n); last = n;
+        if (END.test(n.textContent)) flush();
+      } else frag.appendChild(n);
+    });
+    el.textContent = ''; el.appendChild(frag);
+  }
+  return function (root) {
+    if (!seg) return;
+    (root || document).querySelectorAll(SEL).forEach(function (el) {
+      if (el.hasAttribute('data-nb')) return;
+      el.setAttribute('data-nb', '');
+      try { group(el); } catch (e) {}
+    });
+  };
+})();
+nobr(document);
 (function () {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .8 }) : null;

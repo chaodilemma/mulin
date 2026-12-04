@@ -128,3 +128,9 @@ footer .plate{background:#fff;border-radius:12px;padding:8px;display:inline-bloc
 .ip-all{display:inline-block;margin:10px 0 4px;font-weight:700;color:var(--g);text-decoration:none;border-bottom:2px solid var(--o)}
 
 /*hoverfix*/@media(hover:hover){.btop nav a:not(.bline):hover{border-color:#d9822b}}
+
+/* 斷行不切詞（子蘇 2026/12/4 要求） */
+n-c{display:inline-block;max-width:100%}
+n-w{white-space:nowrap}
+.hook,.head h2,.head h3,.head .sub,.tile b,.tile>span{text-wrap:balance}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
