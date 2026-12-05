@@ -10,7 +10,7 @@
 <main><section class="gate" id="gate"><img src="../xm2.png" alt="小沐"><h1>課程說明書</h1><p>這一頁需要密碼。密碼請向子蘇老師索取。</p>
 <form id="wf"><input id="wp" type="password" autocomplete="off" aria-label="密碼" placeholder="輸入密碼"><button class="btn fill" type="submit">打開</button></form><div id="wm" role="status"></div></section>
 <div id="wbody" hidden></div></main>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　版本 1205-2240</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　版本 1205-2250</div></footer>
 <script>{const $=i=>document.getElementById(i);let KEY=null;
 const dec=async f=>{const b=new Uint8Array(await(await fetch(f,{cache:"no-cache"})).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))};
 async function unlock(pw,quiet){const m=$("wm");if(!quiet)m.textContent="開鎖中……";try{const meta=await(await fetch("meta.json",{cache:"no-cache"})).json();const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
@@ -18,7 +18,7 @@ const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBK
 KEY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
 let h;try{h=new TextDecoder().decode(await dec("c.bin"))}catch(e){m.textContent=quiet?"":"密碼不對，再試一次。";try{sessionStorage.removeItem("mulin-winter")}catch(e){}return}
 try{sessionStorage.setItem("mulin-winter",pw)}catch(e){}
-$("wbody").innerHTML=h;$("gate").hidden=true;$("wbody").hidden=false;document.title="國三寒假密集課程說明書｜沐林國語文";
+$("wbody").innerHTML=h;$("gate").hidden=true;$("wbody").hidden=false;document.title=document.querySelector(".wc").dataset.title;
 $("wprint").onclick=()=>{document.body.classList.add("pf");print();setTimeout(()=>document.body.classList.remove("pf"),800)};
 $("wpdf").onclick=async()=>{const n=$("wpdfm");n.textContent="準備檔案中……";try{const u=URL.createObjectURL(new Blob([await dec("pdf.bin")],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download="會考密集課程說明書.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);n.textContent=""}catch(e){n.textContent="檔案沒有下載成功，請再按一次。"}};
 if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}catch(e){m.textContent="網路不穩，請重新整理再試。"}}
