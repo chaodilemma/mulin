@@ -4,24 +4,91 @@
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../hall.css?v=18">
 <style>.gate{max-width:440px;margin:0 auto;padding:clamp(50px,12vh,120px) 22px 90px;text-align:center}.gate img{width:84px}.gate h1{font:400 28px var(--ft);color:var(--g);margin:14px 0 6px}.gate p{color:var(--soft);margin:0 0 22px}
-.gate form{display:flex;gap:10px}.gate input{flex:1;min-width:0;height:50px;padding:0 16px;border:1.5px solid var(--g);border-radius:99px;font:16px var(--fb);background:#fff}.gate input:focus-visible{outline:3px solid var(--o);outline-offset:2px}.gate button{height:50px;cursor:pointer;font-family:var(--fb)}#wm{min-height:1.6em;margin-top:14px;color:#a4421a;font-weight:700}</style></head>
+.gate form{display:flex;gap:10px}.gate input{flex:1;min-width:0;height:50px;padding:0 16px;border:1.5px solid var(--g);border-radius:99px;font:16px var(--fb);background:#fff}.gate input:focus-visible{outline:3px solid var(--o);outline-offset:2px}.gate button{height:50px;cursor:pointer;font-family:var(--fb)}#wm{min-height:1.6em;margin-top:14px;color:#a4421a;font-weight:700}
+#wfab{position:fixed;right:12px;bottom:84px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s}#wfab.show{opacity:1;pointer-events:auto}
+#wfab button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 6px;border-radius:99px;border:1.5px solid var(--g);background:#fff;color:var(--g);font:700 14.5px var(--fb);cursor:pointer;box-shadow:0 6px 16px -8px #1c261988}#wfab img{width:34px;height:34px;object-fit:contain}#wback{padding:0 14px!important;background:var(--g)!important;color:#fff!important}#wback[hidden]{display:none}
+#wbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));background:#fffdf6f5;backdrop-filter:blur(6px);border-top:1px solid var(--rule);box-shadow:0 -8px 20px -16px #1c261988}#wbar[hidden]{display:none}
+#wbl{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;cursor:pointer;font-family:var(--fb);color:var(--ink);display:flex;flex-direction:column;line-height:1.35}#wbn{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wbp{font-size:18px;color:#a45a12}#wbar .btn{flex:none;padding:0 16px;min-height:46px;font-size:15px}
+body.hasbar footer{padding-bottom:96px}</style></head>
 <body>
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <main><section class="gate" id="gate"><img src="../xm2.png" alt="小沐"><h1>課程說明書</h1><p>這一頁需要密碼。密碼請向子蘇老師索取。</p>
 <form id="wf"><input id="wp" type="password" autocomplete="off" aria-label="密碼" placeholder="輸入密碼"><button class="btn fill" type="submit">打開</button></form><div id="wm" role="status"></div></section>
 <div id="wbody" hidden></div></main>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　版本 1205-2255</div></footer>
-<script>{const $=i=>document.getElementById(i);let KEY=null;
+<div id="wfab"><button type="button" id="wback" hidden>回到剛剛讀的地方</button><button type="button" id="wtoc"><img src="../xm1.png" alt="">回目錄</button></div>
+<div id="wbar" hidden><button type="button" id="wbl" aria-label="方案試算"><span id="wbn"></span><b id="wbp"></b></button><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 找子蘇老師</a></div>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　版本 1205-2340</div></footer>
+<script>function winit(dec){
+const W=document.querySelector(".wc"),$=i=>document.getElementById(i),$$=(s,r)=>[...(r||W).querySelectorAll(s)],$1=(s,r)=>(r||W).querySelector(s);
+document.title=W.dataset.title;
+/* 回目錄、回到剛剛讀的地方 */
+let last=null;const bk=$("wback");
+const go=t=>{if(Math.abs(t.getBoundingClientRect().top)>innerHeight*.8){last=scrollY;bk.hidden=false}t.scrollIntoView({behavior:"smooth"})};
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute("href").slice(1));if(!t)return;e.preventDefault();go(t)});
+$("wtoc").onclick=()=>go($("toc"));
+bk.onclick=()=>{if(last!==null)scrollTo({top:last,behavior:"smooth"});last=null;bk.hidden=true};
+/* 章節列：標出目前這一章 */
+const cb=$("cb"),secs=$$("[data-ch]");
+const cur=()=>{let k=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<150)k=s;$$("a",cb).forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+k.id));const on=$1("a.on",cb);if(on)cb.scrollLeft=on.offsetLeft-cb.clientWidth/2+on.clientWidth/2;$("wfab").classList.toggle("show",scrollY>600)};
+addEventListener("scroll",cur,{passive:true});cur();
+/* 八堂課：全部展開／收合 */
+$$("[data-all]").forEach(b=>b.onclick=()=>{const ds=$$("details.ls",b.closest("[data-ch]")),o=ds.some(d=>!d.open);ds.forEach(d=>d.open=o);b.textContent=o?"全部收合":"全部展開"});
+/* 方案試算 */
+const calc=$("calc");let m="1",w="0";
+const plans=$$("#fplan .ck");
+const pick=k=>plans.forEach(x=>x.setAttribute("aria-checked",x.dataset.plan===k));
+const upd=touch=>{$$("[data-m]",calc).forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$$("[data-w]",calc).forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===w));
+$$("[data-k]",calc).forEach(r=>r.hidden=r.dataset.k!==m+w);const r=$1('[data-k="'+m+w+'"]',calc);$("wbn").textContent=r.dataset.n;$("wbp").textContent=r.dataset.p;if(touch)pick(m+w)};
+$$("[data-m]",calc).forEach(b=>b.onclick=()=>{m=b.dataset.m;upd(1)});$$("[data-w]",calc).forEach(b=>b.onclick=()=>{w=b.dataset.w;upd(1)});upd(0);
+$("wbl").onclick=()=>go(calc);$("wbar").hidden=false;document.body.classList.add("hasbar");
+/* 選填表 */
+plans.forEach(x=>x.onclick=()=>pick(x.getAttribute("aria-checked")==="true"?"":x.dataset.plan));
+const fd=$$("#ffd .ck");fd.forEach(x=>x.onclick=()=>{const on=x.getAttribute("aria-checked")==="true";fd.forEach(y=>y.setAttribute("aria-checked","false"));if(!on)x.setAttribute("aria-checked","true")});
+$$(".cell").forEach(c=>c.onclick=()=>c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true"));
+$("wprint").onclick=()=>{document.body.classList.add("pf");print();setTimeout(()=>document.body.classList.remove("pf"),800)};
+const draw=()=>{const F=$("form"),S=2,WD=820,PAD=36,G="#2f5233",O="#d9822b",INK="#1c2619",rows=$$(".grid tbody tr",F);
+const ff=getComputedStyle(document.body).fontFamily,c=document.createElement("canvas"),H=118+4*46+44+4*36+52+52+70+rows.length*46+44;c.width=WD*S;c.height=H*S;
+const x=c.getContext("2d");x.scale(S,S);x.fillStyle="#fdf8ec";x.fillRect(0,0,WD,H);x.textBaseline="middle";
+const font=(px,b)=>x.font=(b?"700 ":"400 ")+px+"px "+ff,txt=(t,X,Y,col)=>{x.fillStyle=col||INK;x.fillText(t,X,Y)},line=(X1,Y,X2)=>{x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.moveTo(X1,Y);x.lineTo(X2,Y);x.stroke()};
+const box=(X,Y,on)=>{x.strokeStyle=G;x.lineWidth=1.6;x.strokeRect(X,Y-9,18,18);if(on){x.strokeStyle=O;x.lineWidth=3;x.beginPath();x.moveTo(X+3,Y);x.lineTo(X+8,Y+5);x.lineTo(X+16,Y-6);x.stroke()}};
+/* 標題 */
+x.fillStyle=G;x.fillRect(0,0,WD,92);x.fillStyle=O;x.fillRect(0,0,74,92);font(26);x.textAlign="center";txt($1(".ch>span",F).textContent,37,46,"#fff");x.textAlign="left";
+font(26);txt($1(".ch h2",F).textContent,96,34,"#fff");font(14);txt($1(".ch p",F).textContent,96,68,"#ffffffd9");
+let y=118;
+$$(".ff label",F).forEach(l=>{font(17,1);const t=l.querySelector("span").textContent;txt(t,PAD,y+22);const X=PAD+x.measureText(t).width+14;font(18);txt(l.querySelector("input").value,X+4,y+20);line(X,y+38,WD-PAD);y+=46});
+y+=8;font(17,1);txt($1("#fplan b",F).textContent,PAD,y+18);y+=36;
+plans.forEach(p=>{box(PAD+4,y+18,p.getAttribute("aria-checked")==="true");font(17);txt(p.textContent,PAD+34,y+18);y+=36});
+y+=8;font(17,1);let t=$1("#fmem b",F).textContent;txt(t,PAD,y+22);let X=PAD+x.measureText(t).width+10;const mw=(WD-PAD-X-28)/3;
+$$("#fmem input",F).forEach(i=>{font(18);txt(i.value,X+4,y+20);line(X,y+38,X+mw);X+=mw+14});y+=52;
+font(17,1);t=$1("#ffd b",F).textContent;txt(t,PAD,y+22);X=PAD+x.measureText(t).width+10;
+fd.forEach(b=>{box(X,y+22,b.getAttribute("aria-checked")==="true");font(17);txt(b.textContent,X+26,y+22);X+=26+x.measureText(b.textContent).width+22});
+const fl=$$("#ffd label",F),fw=(WD-PAD-X)/fl.length;fl.forEach(l=>{font(17);const s=l.querySelector("span").textContent;txt(s,X,y+22);const sw=x.measureText(s).width+6;font(18);txt(l.querySelector("input").value,X+sw+4,y+20);line(X+sw,y+38,X+fw-12);X+=fw});y+=58;
+/* 時段表 */
+const cw=[190,(WD-2*PAD-190)/3],cx=k=>PAD+(k?cw[0]+(k-1)*cw[1]:0),ww=k=>k?cw[1]:cw[0];
+x.fillStyle=G;x.fillRect(PAD,y,WD-2*PAD,58);x.textAlign="center";
+$$(".grid thead th",F).forEach((h,k)=>{const ls=h.innerText.split("\n");font(15,1);ls.forEach((s,n)=>txt(s,cx(k)+ww(k)/2,y+29+(n-(ls.length-1)/2)*20,"#fff"))});y+=58;
+rows.forEach(r=>{x.fillStyle="#edf3e8";x.fillRect(PAD,y,cw[0],46);font(16,1);txt(r.querySelector("th").textContent,PAD+cw[0]/2,y+23,G);
+[...r.querySelectorAll(".cell")].forEach((c2,k)=>{if(c2.getAttribute("aria-pressed")==="true"){x.strokeStyle=O;x.lineWidth=3.5;x.beginPath();x.arc(cx(k+1)+cw[1]/2,y+23,14,0,7);x.stroke()}});
+x.strokeStyle=G;x.lineWidth=1.4;for(let k=0;k<4;k++)x.strokeRect(cx(k),y,ww(k),46);y+=46});
+x.textAlign="left";return c};
+$("wsave").onclick=async()=>{const n=$("wsavem");n.textContent="製作圖片中……";try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const c=draw(),name=W.dataset.form;
+const blob=await new Promise(r=>c.toBlob(r,"image/png"));const file=new File([blob],name,{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});n.textContent="";return}catch(e){if(e&&e.name==="AbortError"){n.textContent="";return}}}
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);n.textContent="圖片已存到下載項目。"}catch(e){n.textContent="圖片沒有做成功，請改用截圖或列印。"}};
+window.__wdraw=draw;
+/* PDF */
+$("wpdf").onclick=async()=>{const n=$("wpdfm");n.textContent="準備檔案中……";try{const u=URL.createObjectURL(new Blob([await dec("pdf.bin")],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download=W.dataset.pdf;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);n.textContent=""}catch(e){n.textContent="檔案沒有下載成功，請再按一次。"}};
+if(location.hash){const t=$(location.hash.slice(1));if(t)t.scrollIntoView()}
+}
+
+{const $=i=>document.getElementById(i);let KEY=null;
 const dec=async f=>{const b=new Uint8Array(await(await fetch(f,{cache:"no-cache"})).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))};
 async function unlock(pw,quiet){const m=$("wm");if(!quiet)m.textContent="開鎖中……";try{const meta=await(await fetch("meta.json",{cache:"no-cache"})).json();const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
 KEY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
 let h;try{h=new TextDecoder().decode(await dec("c.bin"))}catch(e){m.textContent=quiet?"":"密碼不對，再試一次。";try{sessionStorage.removeItem("mulin-winter")}catch(e){}return}
 try{sessionStorage.setItem("mulin-winter",pw)}catch(e){}
-$("wbody").innerHTML=h;$("gate").hidden=true;$("wbody").hidden=false;document.title=document.querySelector(".wc").dataset.title;
-$("wprint").onclick=()=>{document.body.classList.add("pf");print();setTimeout(()=>document.body.classList.remove("pf"),800)};
-$("wpdf").onclick=async()=>{const n=$("wpdfm");n.textContent="準備檔案中……";try{const u=URL.createObjectURL(new Blob([await dec("pdf.bin")],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download=document.querySelector(".wc").dataset.pdf;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);n.textContent=""}catch(e){n.textContent="檔案沒有下載成功，請再按一次。"}};
-if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}catch(e){m.textContent="網路不穩，請重新整理再試。"}}
+$("wbody").innerHTML=h;$("gate").hidden=true;$("wbody").hidden=false;winit(dec);}catch(e){m.textContent="網路不穩，請重新整理再試。"}}
 $("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wp").value.trim();if(v)unlock(v)});
 try{const s=sessionStorage.getItem("mulin-winter");if(s)unlock(s,true)}catch(e){}}</script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script>
