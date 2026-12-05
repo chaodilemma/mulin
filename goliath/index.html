@@ -43,7 +43,8 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 .gba .b{background:#f1ede6;color:var(--soft)}.gba .a{background:#fffdf6;border:2px solid var(--o);font-weight:700}
 .ghero{background:#fef8ea;border-bottom:1px solid var(--rule)}
 .ghw{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr;align-items:center}
-.ghimg img{display:block;width:100%;height:auto;max-height:52vh;object-fit:cover;object-position:left center}
+.ghimg img{display:block;width:100%;height:auto;max-width:560px;margin:0 auto;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+@media(min-width:880px){.ghimg img{max-width:none}}
 .ghtx{padding:6px 22px 30px}
 .ghtag{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.15em;color:#b9661a}
 .gh1{font-family:var(--ft);font-weight:400;font-size:clamp(25px,7vw,50px);line-height:1.45;margin:.25em 0 .5em;color:var(--ink)}
@@ -52,7 +53,7 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 .ghchips li{background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:15px;padding:3px 14px;border-radius:99px;line-height:1.7}
 .ghchips li:first-child{background:#b9661a;border-color:#b9661a;color:#fff}
 .ghbtn{display:flex;flex-wrap:wrap;gap:10px}.ghbtn .btn{font-size:17px}
-@media(min-width:880px){.ghw{grid-template-columns:1.05fr 1fr;gap:20px;padding:30px 30px 20px}.ghimg{order:2}.ghimg img{max-height:none}.ghtx{padding:0 0 0 10px}}
+@media(min-width:880px){.ghw{grid-template-columns:1.05fr 1fr;gap:20px;padding:30px 30px 20px}.ghimg{order:2}.ghtx{padding:0 0 0 10px}}
 .gt{display:grid;grid-template-columns:72px 1fr;gap:6px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:18px 20px;margin-top:2.2em}
 .gt img{width:72px;height:auto}.gt>div{display:contents}.gt h2{margin:0!important}.gt p{grid-column:1/-1;text-indent:2em;text-align:justify;text-wrap:pretty;margin:0}
 .gmid{display:flex;justify-content:center;margin:26px 0 0}
@@ -73,7 +74,7 @@ body{padding-bottom:76px}
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a></nav>
 <section class="ghero"><div class="ghw">
-<div class="ghimg"><img src="hero-b.jpg" alt="戴著銅盔的巨人歌利亞站在籃球框旁，頭頂快碰到籃框，身旁的小男孩抬頭看他" width="960" height="824" fetchpriority="high"></div>
+<div class="ghimg"><img src="hero-b.jpg" alt="戴著銅盔的巨人歌利亞站在籃球框旁，頭頂快碰到籃框，身旁的小男孩抬頭看他" width="960" height="928" fetchpriority="high"></div>
 <div class="ghtx"><span class="ghtag">好康報報．活力勁教會第一期</span>
 <h1 class="gh1"><span>一顆石頭，讓巨人<em>低頭</em>；</span><span>一句文言，讓文字<em>抬頭</em>；</span><span>七個週日，讓孩子<em>出頭</em>。</span></h1>
 <ul class="ghchips"><li>免費課程</li><li>國小三年級以上</li><li>1月3日開課</li><li>只收10位</li></ul>
