@@ -28,7 +28,7 @@
 .gu{padding-left:1.2em}.gu li{margin:4px 0}
 mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 .gsteps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px}
-.gsteps li{counter-increment:s;background:#fffdf6;border:1.5px solid var(--rule);border-radius:16px;padding:12px 16px 12px 58px;position:relative}
+.gsteps li{text-wrap:pretty;counter-increment:s;background:#fffdf6;border:1.5px solid var(--rule);border-radius:16px;padding:12px 16px 12px 58px;position:relative}
 .gsteps li::before{content:counter(s);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font-family:var(--ft);display:flex;align-items:center;justify-content:center}
 .gh1{font-size:clamp(21px,5.6vw,44px)!important;line-height:1.5!important}.gh1 span{display:block;white-space:nowrap}.nw{white-space:nowrap;display:inline-block}
 .gc p{text-indent:2em;text-align:justify;text-wrap:pretty;margin:0 0 1.1em;font-size:17.5px}
@@ -41,14 +41,44 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 .gba{display:grid;gap:8px;margin:0 0 1.4em}.gba div{border-radius:14px;padding:10px 16px;line-height:1.7}
 .gba small{display:block;font-size:13px;font-weight:700;letter-spacing:.1em;color:#8a4a1c}
 .gba .b{background:#f1ede6;color:var(--soft)}.gba .a{background:#fffdf6;border:2px solid var(--o);font-weight:700}
+.ghero{background:#fef8ea;border-bottom:1px solid var(--rule)}
+.ghw{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr;align-items:center}
+.ghimg img{display:block;width:100%;height:auto;max-height:52vh;object-fit:cover;object-position:left center}
+.ghtx{padding:6px 22px 30px}
+.ghtag{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.15em;color:#b9661a}
+.gh1{font-family:var(--ft);font-weight:400;font-size:clamp(25px,7vw,50px);line-height:1.45;margin:.25em 0 .5em;color:var(--ink)}
+.gh1 span{display:block;white-space:nowrap}.gh1 em{font-style:normal;color:#b9661a}
+.ghchips{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}
+.ghchips li{background:#fff;border:1.5px solid var(--g);color:var(--g);font-weight:700;font-size:15px;padding:3px 14px;border-radius:99px;line-height:1.7}
+.ghchips li:first-child{background:#b9661a;border-color:#b9661a;color:#fff}
+.ghbtn{display:flex;flex-wrap:wrap;gap:10px}.ghbtn .btn{font-size:17px}
+@media(min-width:880px){.ghw{grid-template-columns:1.05fr 1fr;gap:20px;padding:30px 30px 20px}.ghimg{order:2}.ghimg img{max-height:none}.ghtx{padding:0 0 0 10px}}
+.gt{display:grid;grid-template-columns:72px 1fr;gap:6px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:18px 20px;margin-top:2.2em}
+.gt img{width:72px;height:auto}.gt>div{display:contents}.gt h2{margin:0!important}.gt p{grid-column:1/-1;text-indent:2em;text-align:justify;text-wrap:pretty;margin:0}
+.gmid{display:flex;justify-content:center;margin:26px 0 0}
+.gq{background:#fffdf6;border:1.5px solid var(--rule);border-radius:16px;margin:10px 0;padding:0 18px}
+.gq summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 28px 14px 0;list-style:none;position:relative;color:var(--g)}
+.gq summary::-webkit-details-marker{display:none}
+.gq summary::after{content:"＋";position:absolute;right:0;top:13px;color:#b9661a}.gq[open] summary::after{content:"－"}
+.gq[open]{padding-bottom:14px}
+.gbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(253,248,236,.94);border-top:1px solid var(--rule);transition:transform .3s}
+.gbar .btn{width:100%;max-width:420px;justify-content:center;font-size:17px}.gbar.hide{transform:translateY(110%)}
+@media(max-width:879px){body.gbar-on .xmfab,body.gbar-on .slip{bottom:84px!important}}
+@media(min-width:880px){.gbar{display:none}}
+body{padding-bottom:76px}
 .gform{width:100%;height:1900px;border:0;border-radius:18px;background:#fff}
 .gsoon{padding:22px;border:2px dashed var(--rule);border-radius:18px;color:var(--soft)}
-.gjump{position:sticky;bottom:14px;display:flex;justify-content:center;margin-top:20px;z-index:5}
 @media(max-width:640px){.gd{grid-template-columns:repeat(4,minmax(0,1fr))}.gxs{grid-template-columns:1fr}.gform{height:2300px}}
 </style></head><body>
 <header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a></nav>
-<section class="hall o"><div class="wrap"><div><small>好康報報</small><h1 class="gh1"><span>一顆石頭，讓巨人低頭；</span><span>一句文言，讓文字抬頭；</span><span>七個週日，讓孩子出頭。</span></h1><p><span class="nw">免費課程，國小三年級以上，</span><span class="nw">1月3日開課，只收10位</span></p></div><img class="xm" src="../xm2.png" alt="小沐"></div></section>
+<section class="ghero"><div class="ghw">
+<div class="ghimg"><img src="hero-b.jpg" alt="戴著銅盔的巨人歌利亞站在籃球框旁，頭頂快碰到籃框，身旁的小男孩抬頭看他" width="960" height="824" fetchpriority="high"></div>
+<div class="ghtx"><span class="ghtag">好康報報．活力勁教會第一期</span>
+<h1 class="gh1"><span>一顆石頭，讓巨人<em>低頭</em>；</span><span>一句文言，讓文字<em>抬頭</em>；</span><span>七個週日，讓孩子<em>出頭</em>。</span></h1>
+<ul class="ghchips"><li>免費課程</li><li>國小三年級以上</li><li>1月3日開課</li><li>只收10位</li></ul>
+<div class="ghbtn"><a class="btn fill" href="#form">我要報名</a><a class="btn" href="#video">▶ 先看80秒預告</a></div></div>
+</div></section>
 <main><div class="wrap gw">
 <section class="gc in"><h2 style="margin-top:1.2em">作文簿上的那一頁</h2>
 <p>作文簿上寫了<span class="q">「巨人很高、很壯」</span>，孩子咬著筆桿，接下來就再也擠不出一個字，這一頁，您是不是也看過？</p>
@@ -57,23 +87,23 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 <p>三千年前，聖經裡的放羊少年大衛彎腰撿起五顆光滑的石頭，走下山谷。這個春天，換您的孩子上場：跳起來量巨人有多高，摸一摸大人的盔甲有多重，再從水盆裡撿起一顆屬於自己的光石。</p>
 <p>招募10位小勇士：要跳高，要動手，還要拿起筆來寫。七個週日以後，巨人一樣高，孩子筆下的巨人，卻從「很高很壯」長成「他只要站著，頭頂就快碰到籃球框」。</p>
 <div class="gba"><div class="b"><small>上課前</small>巨人很高很壯。</div><div class="a"><small>七個週日以後</small>他只要站著，頭頂就快碰到籃球框。</div></div>
-<p>上課的是子蘇老師，國立中山大學中國語文學系畢業，教國文二十餘年，七回故事、動畫和全彩手帳都出自子蘇老師之手。名額依繳交保證金的順序排定，額滿即開放候補。</p></section>
-<section class="gv in"><h2>▶ 80秒預告，先給孩子看</h2><div class="gvt" role="group" aria-label="選影片版本"><button type="button" aria-pressed="true" data-v="5x93GkRp6yg">動畫版</button><button type="button" aria-pressed="false" data-v="h9S7Ptl1hd0">繪本版</button></div><div class="gvf"><iframe id="gvif" src="https://www.youtube-nocookie.com/embed/5x93GkRp6yg?rel=0" title="咻——咚！週日早上來打倒巨人　招生影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>
+</section>
+<section class="gt in"><img src="../xm3.png" alt="小沐" width="178" height="240"><div><h2>上課的老師</h2><p>上課的是子蘇老師，國立中山大學中國語文學系畢業，教國文二十餘年，七回故事、動畫和全彩手帳都出自子蘇老師之手。名額依繳交保證金的順序排定，額滿即開放候補。</p></div></section>
+<section class="gv in" id="video"><h2>▶ 80秒預告，先給孩子看</h2><div class="gvt" role="group" aria-label="選影片版本"><button type="button" aria-pressed="true" data-v="5x93GkRp6yg">動畫版</button><button type="button" aria-pressed="false" data-v="h9S7Ptl1hd0">繪本版</button></div><div class="gvf"><iframe id="gvif" src="https://www.youtube-nocookie.com/embed/5x93GkRp6yg?rel=0" title="咻——咚！週日早上來打倒巨人　招生影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>
 <script>document.querySelectorAll('.gvt button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.gvt button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});document.getElementById('gvif').src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?rel=0'})})</script>
-<img class="gdm in" src="dm.jpg" alt="咻——咚！一顆石頭打倒巨人　招生 DM" width="1000" height="1414">
-<div class="gjump"><a class="btn fill" href="#form">我要報名 ↓</a></div>
+<div class="gmid"><a class="btn fill" href="#form">我要報名</a></div>
 <section class="in"><h2>課程資訊</h2>
 <table class="gi"><tr><th>對象</th><td>國小三年級以上，限額十位，<mark>依繳交保證金的先後排順位</mark>，額滿後開放候補。</td></tr>
 <tr><th>時間</th><td>1月3日起，每週日上午<span class="nw">10:00～11:30</span>，七回課程加上結業式，共八次。</td></tr>
 <tr><th>停課</th><td><span class="nw">2月7日（春節）、</span><span class="nw">2月28日（連假）。</span></td></tr>
 <tr><th>地點</th><td>活力勁教會，高雄市鼓山區博愛一路534號2樓。</td></tr>
 <tr><th>內容</th><td>用大衛打倒巨人的聖經故事，讓孩子從故事裡讀懂文言、學會寫出畫面，每人一本全彩手帳。</td></tr>
-<tr><th>老師</th><td>子蘇老師，國立中山大學中國語文學系畢業，教國文二十餘年。</td></tr>
 <tr><th>費用</th><td>課程與全彩手帳免費，報名時繳交學習保證金1000元，<mark>八次全到，結業式全額退還</mark>。</td></tr></table>
 <div class="gd"><div><b>1/3</b>第一回</div><div><b>1/10</b>第二回</div><div><b>1/17</b>第三回</div><div><b>1/24</b>第四回</div><div><b>1/31</b>第五回</div><div><b>2/14</b>第六回</div><div><b>2/21</b>第七回</div><div class=end><b>預計3/7</b>結業式</div></div></section>
-<section class="in"><h2>為什麼收保證金</h2>
-<p>手帳和教具由弟兄姊妹奉獻印製，名額只有十位，請家長和孩子一起想清楚，願意走完八次再報名。保證金是我們和孩子之間的約定，孩子走完全程，結業式就全額退還。</p></section>
-<section class="in"><h2>怎麼集章</h2>
+<section class="in"><h2>常見問題</h2>
+<details class="gq"><summary>為什麼要收保證金？</summary>
+<p>手帳和教具由弟兄姊妹奉獻印製，名額只有十位，請家長和孩子一起想清楚，願意走完八次再報名。保證金是我們和孩子之間的約定，孩子走完全程，結業式就全額退還。</p></details>
+<details class="gq"><summary>怎麼集章？保證金怎麼退？</summary>
 <p>報名後，孩子會拿到一張「小沐集章卡」，上面有八個格子，每一次蓋一個章：</p>
 <div class="gl"><svg width="52" height="52" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#D9542B" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="50" cy="50" r="45" stroke-width="5"/><circle cx="50" cy="50" r="39" stroke-width="1.5"/>
@@ -303,8 +333,8 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 <path d="M50 22 Q57 12 66 15 Q61 25 50 22Z" fill="#D9542B" stroke-width="1.5"/>
 <path d="M50 34 C35 34 29 48 30 60 C31 72 40 79 50 79 C60 79 69 72 70 60 C71 48 65 34 50 34Z" stroke-width="3.5"/>
 <circle cx="43" cy="56" r="3" fill="#D9542B" stroke="none"/><circle cx="57" cy="56" r="3" fill="#D9542B" stroke="none"/>
-<path d="M44 64 Q50 69 56 64" stroke-width="2.6"/></g></svg></span></div></div></div></section>
-<section class="in"><h2>其他說明</h2><ul class="gu">
+<path d="M44 64 Q50 69 56 64" stroke-width="2.6"/></g></svg></span></div></div></div></details>
+<details class="gq"><summary>請假、補課、退費的其他規定</summary><ul class="gu">
 <li>報名後盡快繳交保證金，交給介紹的朋友或子蘇老師，由活力勁教會開立收據，名額<mark>依繳交先後排順位</mark>。</li>
 <li>補課<mark>全期最多兩次</mark>，第三次請假起，那一格算空格。</li>
 <li>結業式暨成長成果分享預計在3月7日（週日）舉行，確定後用 LINE 通知，請家長陪孩子來看成果。</li>
@@ -315,7 +345,8 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 <li>中途退出，依空格數退還，手帳由孩子保留。</li>
 <li>教會取消課程時，保證金全額退還。</li>
 <li>沒有退還的保證金，依報名時的約定<mark>轉為對活力勁教會的奉獻</mark>，原收據繳回後，由教會<mark>另開奉獻收據</mark>，這份奉獻會用來印製下一位孩子的手帳。</li>
-<li>補課錄影只拍老師講解與投影畫面，不拍孩子正面，只傳給請假的家庭。</li></ul></section>
+<li>補課錄影只拍老師講解與投影畫面，不拍孩子正面，只傳給請假的家庭。</li></ul></details>
+</section>
 <section class="in"><h2>報名之後</h2><ol class="gsteps">
 <li>填好下方報名表，勾選學習約定後送出。</li>
 <li>加入 LINE 官方帳號 @267ezyvn，傳「已報名」三個字，就會收到繳交保證金的說明。</li>
@@ -326,8 +357,10 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 <p>填寫約五分鐘，資料只用於本期課程聯絡，不會提供給他人。線上報名的家長，表單裡勾選的約定就是正式約定，不用再簽紙本；不方便線上報名的家長，可以向老師索取紙本「報名與學習約定」，填好交回即完成報名。</p>
 <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform?embedded=true" title="報名表" loading="lazy">載入中…</iframe><p style="font-size:14.5px;color:var(--soft)">表單顯示不完整時，請<a href="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform" target="_blank" rel="noopener" style="color:var(--g);text-decoration:underline">用新視窗打開報名表</a>。</p></section>
 </div></main>
+<div class="gbar" id="gbar"><a class="btn fill" href="#form">我要報名．只收10位</a></div>
 <aside class="cta"><div class="wrap"><img src="../xm2.png" alt=""><div><b>有問題，先問 LINE</b><p>報名、請假、補課，都用 LINE 官方帳號 @267ezyvn 聯絡子蘇老師。</p></div><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 好友</a></div></aside>
 <footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1130-1420</div></footer>
-<script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
+<script>{const g=document.getElementById("gbar"),v=new Set();if(g){g.classList.add("hide");const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?v.add(e.target):v.delete(e.target));g.classList.toggle("hide",v.size>0);document.body.classList.toggle("gbar-on",v.size==0)});[document.getElementById("form"),document.querySelector(".ghbtn")].forEach(x=>x&&o.observe(x))}}
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".in").forEach(x=>io.observe(x));
 }
 (()=>{const V="1130-1420";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script></body></html>
