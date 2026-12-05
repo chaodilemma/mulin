@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/mulin/assets/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/mulin/assets/icon-192.png"><link rel="apple-touch-icon" href="/mulin/assets/icon-180.png"><title>課程說明書｜沐林國語文</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../hall.css?v=18">
+<style>.gate{max-width:440px;margin:0 auto;padding:clamp(50px,12vh,120px) 22px 90px;text-align:center}.gate img{width:84px}.gate h1{font:400 28px var(--ft);color:var(--g);margin:14px 0 6px}.gate p{color:var(--soft);margin:0 0 22px}
+.gate form{display:flex;gap:10px}.gate input{flex:1;min-width:0;height:50px;padding:0 16px;border:1.5px solid var(--g);border-radius:99px;font:16px var(--fb);background:#fff}.gate input:focus-visible{outline:3px solid var(--o);outline-offset:2px}.gate button{height:50px;cursor:pointer;font-family:var(--fb)}#wm{min-height:1.6em;margin-top:14px;color:#a4421a;font-weight:700}</style></head>
+<body>
+<header class="top"><div class="wrap"><a href="../"><img src="../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../">首頁</a><a href="../read/">文章館</a><a href="../listen/">歌曲館</a><a href="../students/">學生館</a><a href="../weekly/">每週選題</a><a href="../about/">子蘇</a><a class="btn fill" href="../#contact">加 LINE</a></nav></div></header>
+<main><section class="gate" id="gate"><img src="../xm2.png" alt="小沐"><h1>課程說明書</h1><p>這一頁需要密碼。密碼請向子蘇老師索取。</p>
+<form id="wf"><input id="wp" type="password" autocomplete="off" aria-label="密碼" placeholder="輸入密碼"><button class="btn fill" type="submit">打開</button></form><div id="wm" role="status"></div></section>
+<div id="wbody" hidden></div></main>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　版本 1205-2240</div></footer>
+<script>{const $=i=>document.getElementById(i);let KEY=null;
+const dec=async f=>{const b=new Uint8Array(await(await fetch(f,{cache:"no-cache"})).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))};
+async function unlock(pw,quiet){const m=$("wm");if(!quiet)m.textContent="開鎖中……";try{const meta=await(await fetch("meta.json",{cache:"no-cache"})).json();const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+KEY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+let h;try{h=new TextDecoder().decode(await dec("c.bin"))}catch(e){m.textContent=quiet?"":"密碼不對，再試一次。";try{sessionStorage.removeItem("mulin-winter")}catch(e){}return}
+try{sessionStorage.setItem("mulin-winter",pw)}catch(e){}
+$("wbody").innerHTML=h;$("gate").hidden=true;$("wbody").hidden=false;document.title="國三寒假密集課程說明書｜沐林國語文";
+$("wprint").onclick=()=>{document.body.classList.add("pf");print();setTimeout(()=>document.body.classList.remove("pf"),800)};
+$("wpdf").onclick=async()=>{const n=$("wpdfm");n.textContent="準備檔案中……";try{const u=URL.createObjectURL(new Blob([await dec("pdf.bin")],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download="會考密集課程說明書.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);n.textContent=""}catch(e){n.textContent="檔案沒有下載成功，請再按一次。"}};
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}catch(e){m.textContent="網路不穩，請重新整理再試。"}}
+$("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wp").value.trim();if(v)unlock(v)});
+try{const s=sessionStorage.getItem("mulin-winter");if(s)unlock(s,true)}catch(e){}}</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script>
+</body></html>
