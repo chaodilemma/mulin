@@ -90,7 +90,9 @@ nobr(document);
     $$('.lvl').forEach(x => x.hidden = x.dataset.lv !== b.dataset.t);
   });
   // 從每週選題首頁點「國小／國中／高中」進來（網址帶 #lv-e、#lv-j、#lv-s）時，直接打開那一個年段
-  const lvh = () => { const m = /^#lv-([ejs])$/.exec(location.hash); if (!m) return; const b = document.querySelector('.kb.tabs button[data-t="' + m[1] + '"]'); if (b) { b.click(); scrollTo(0, 0); } };
+  /* #lv-e：切到該級；#lv-e-go：從文章館看完影片回來，直接打開文章與後面的題目（子蘇 2026/12/6） */
+  const lvh = () => { const m = /^#lv-([ejs])(-go)?$/.exec(location.hash); if (!m) return; const b = document.querySelector('.kb.tabs button[data-t="' + m[1] + '"]'); if (!b) return; b.click(); scrollTo(0, 0);
+    if (m[2]) { const c = document.querySelector('#lv-' + m[1] + ' .card'); if (c) { const i = c.id.slice(1); unlock(i); const q = $('#q' + i); if (q) setTimeout(() => q.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); } } };
   lvh(); addEventListener('hashchange', lvh);
   // 題目
   const IMG = (document.querySelector('.xm img') || {}).src || '';

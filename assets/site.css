@@ -50,6 +50,14 @@ h2.sec{font-size:19px;color:var(--g);margin:22px 0 10px;border-bottom:2px solid 
 .full{padding:4px 18px 16px;font-size:16.5px}
 .full p{margin:0 0 1em;border-radius:8px;transition:background 1s;scroll-margin-top:80px}
 .full p.hit{background:#fff6e5;box-shadow:0 0 0 6px #fff6e5}.full p strong{font-weight:800}
+/* 影片卡（子蘇 2026/12/6）：晨讀文章在文章館有影片時，猜題答完後出現，連到文章館 */
+.vcard{display:flex;gap:12px;align-items:center;margin:2px 0 16px;padding:10px;border:2px solid var(--g);border-radius:14px;background:#fff;text-decoration:none;color:inherit}
+.vcard .vp{position:relative;flex:none;width:44%;max-width:230px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1f3a24}
+.vcard .vp img{display:block;width:100%;height:100%;object-fit:cover}
+.vcard .vp i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fffe;display:grid;place-items:center}
+.vcard .vp i::after{content:"";margin-left:4px;border-left:14px solid var(--g);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vcard .vt{display:flex;flex-direction:column;gap:6px;min-width:0}.vcard q{quotes:"「" "」";font-weight:700;font-size:16px;line-height:1.5}
+.vcard .vt b{align-self:flex-start;padding:5px 14px;border-radius:99px;background:var(--g);color:#fff;font-size:14.5px;white-space:nowrap}
 .news{font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
 .news a{color:var(--b);display:block;margin:4px 0;word-break:break-all}
 .tabs{display:flex;gap:8px;margin:0 0 12px}.tabs button{flex:1;font:inherit;font-weight:700;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:8px;cursor:pointer}
