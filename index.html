@@ -259,7 +259,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="in"><article class="today"><small id="td-k"></small><h3 id="td-t"></h3><p id="td-x"></p>
 <a class="btn fill" id="td-a" href="read/">讀完整版</a></article>
 <p class="today-more">每天換一篇。<a href="read/">文章館還有全部文章 →</a></p>
-<p class="today-more">想用聽的：<a href="read/g01/">〈一雙高跟鞋〉廣播劇，五分多鐘 →</a></p></div>
+<p class="today-more">想用聽的：<a id="aud-a" href="read/g01/">〈一雙高跟鞋〉廣播劇，5 分 42 秒 →</a></p></div>
 </div></section>
 
 <section class="sec listen" id="listen"><div class="wrap">
@@ -321,12 +321,14 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><p style="color:var(--soft);font-size:15px">官方帳號 ID：@267ezyvn</p><a class="btn o" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png?v=2" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1204-0945</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1206-2335</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
 
 
+<script>/* 「想用聽的」每天換一篇有聲文章；清單在 read/audio.json */
+fetch("read/audio.json").then(r => r.json()).then(A => { if (!A.length) return; const t = new Date(), day = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5), x = A[day % A.length], a = document.getElementById("aud-a"); a.href = "read/" + x[0] + "/"; a.textContent = "〈" + x[1] + "〉廣播劇，" + x[2] + " →"; }).catch(() => {});</script>
 <script>{
 const LINES = [["三年多來，於它而言，我是握繩之人。", "當AI替我寫", ""], ["真正的富足，在於繁忙時，要懂得停留，好好看看周遭，它會帶給我驚奇。", "那一刻，我感到真正的富足", ""], ["這愛書成痴的觀念，便是父親從小重複著「趕緊去讀書」無限次的結果。", "父親教會我的一些事", "j08"], ["許多事情不能只看外表或外在行為，而是應該真正去感受、去了解、去明白其本質是什麼。", "混亂中開花", ""], ["愛，本來就是一場甘願的長征。", "痛著也要給你驚喜", "w36"], ["謀人可以用智，謀天只能靠誠。", "一封未拆的信：方孝孺的最後一局", "w38"], ["走進傳統市場，得要有一點「閒」情，像走入詩的韻腳，像細讀宋詞尾段的一聲歎息。", "傳統市場裡的千年重逢", "w16"], ["忠不是犧牲，而是當責，是在第一時間挺身而出，願意直言，願意得罪人，只為守住正道，守住知遇之恩。", "〈豫讓論〉之我思", "w14"], ["真正的經典，不是讓我們仰望，而是讓我們行走。", "愛是動詞，不是名詞", "w18"], ["你可以不需要成為科技巨頭，但你必須成為一個不停止揮棒的人。", "揮棒的人不怕AI", "w24"], ["沉澱，需要時間，需要靜心思索。", "沉澱", "c17"], ["而那日午後的陽光，依舊靜靜灑落，彷彿什麼都不曾發生。", "校園驚魂記", "c12"], ["真正的長久價值，存在於人與自然相互尊重、彼此成就的平衡之中。", "傾聽行道樹的低語", "w17"]];
 let li = 0; try { let o = JSON.parse(localStorage.getItem("mulin-line") || "null"); if (!o || o.n !== LINES.length || o.i >= LINES.length - 1) { const prev = o && o.n === LINES.length ? o.q[o.i] : -1; let q; do { q = LINES.map((_, i) => i).sort(() => Math.random() - .5); } while (q[0] === prev); o = { n: LINES.length, q, i: -1 }; } o.i++; li = o.q[o.i]; localStorage.setItem("mulin-line", JSON.stringify(o)); } catch (e) { li = Math.floor(Math.random() * LINES.length); }
