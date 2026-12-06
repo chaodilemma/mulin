@@ -9,6 +9,7 @@
 .shr a.ln{background:#06c755;border-color:#06c755;color:#fff}
 .shr a:focus-visible,.shr button:focus-visible{outline:3px solid var(--o,#d9822b);outline-offset:2px}
 .shr[data-mini]{display:inline-flex;margin:0;gap:6px}.shr[data-mini] a,.shr[data-mini] button{min-height:34px;padding:0 12px;font-size:13px}
+.sitem>.shr[data-mini]{float:right;margin:2px 0 0 10px}.sitem::after{content:"";display:block;clear:both}
 .shr[data-mini]>button.sm{border-color:#0000;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500}`;
   document.head.appendChild(st);
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; if (tag === "button") e.type = "button"; return e; };
