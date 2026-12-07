@@ -27,7 +27,7 @@ h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--o);col
 .who button small{display:block;font-weight:400;font-size:15px;color:#666}
 .who button[aria-pressed=true]{background:var(--g);color:#fff}
 .who button[aria-pressed=true] small{color:#e4ecdf}
-.msg{white-space:pre-wrap;background:#fff;border:1px dashed #cdbf9e;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.8;margin:8px 0 12px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px dashed #cdbf9e;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.8;margin:8px 0 12px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btns.one{grid-template-columns:1fr}
 .b{font:inherit;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:8px 12px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;text-align:center}
@@ -40,9 +40,13 @@ h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--o);col
 video,.card{display:block;width:100%;height:auto;border-radius:14px;background:#000;margin:6px 0 12px}
 video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 .card{max-width:320px;max-height:560px;object-fit:cover;object-position:top;margin-left:auto;margin-right:auto;background:#fff;box-shadow:0 10px 24px -18px rgba(40,30,10,.6)}
-.quick{border:2px solid var(--g);background:#eef3ea}
-.quick[hidden]{display:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--g);color:#fff;padding:10px 22px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#s0 h2 .n{display:none}
+.step.now{border:3px solid var(--o);box-shadow:0 10px 26px -18px rgba(185,102,26,.8)}
+.step.done{opacity:.72}
+.step.done h2 .n{display:grid;background:var(--g)}
+.step.done h2::after{content:"已完成";font-family:"Noto Sans TC",sans-serif;font-size:14px;font-weight:700;color:#fff;background:var(--g);border-radius:999px;padding:2px 10px;margin-left:auto}
+#again[hidden]{display:none}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--g);color:#fff;padding:10px 22px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .foot{text-align:center;font-size:14px;color:#777;margin-top:30px}
 .foot a{color:var(--g)}
@@ -51,10 +55,10 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 <div class="top"><a href="../" style="border:0;padding:0"><img src="/mulin/assets/logo_h.png" alt="沐林√國語文"></a><a href="../">看報名網頁</a></div>
 
 <h1>幫忙轉傳小幫手<small>咻——咚！週日早上來打倒巨人</small></h1>
-<p class="lead">謝謝您幫忙邀請孩子！先選好要傳給誰，再照著 <b>①→④</b> 的順序，一則一則傳給朋友，每一步都有按鈕可以直接複製或傳到 LINE。</p>
+<p class="lead">謝謝您幫忙邀請孩子！先選好要傳給誰，再照著 <b>①→④</b> 的順序，一則一則傳給朋友，橘色框就是現在要做的那一步，做完會打勾，畫面也會自動帶到下一步。</p>
 
-<section class="step">
-<h2>先選對象</h2>
+<section class="step now" id="s0">
+<h2><span class="n">✓</span>先選對象</h2>
 <div class="who" role="group" aria-label="選擇對象">
 <button type="button" data-k="a" aria-pressed="true">傳給基督徒朋友<small>請他們幫忙再轉傳</small></button>
 <button type="button" data-k="b" aria-pressed="false">傳給還沒信主的朋友<small>請他們幫忙再轉傳</small></button>
@@ -62,38 +66,35 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 </div>
 </section>
 
-<section class="step quick" id="quick" hidden>
-<h2>手機一次分享影片和圖卡</h2>
-<p class="note" style="margin-top:0">傳完第①則邀約訊息後，按下面的按鈕，在出現的選單裡選 LINE，就能把影片和圖卡一起傳給朋友，再接著傳第④則文字。</p>
-<div class="btns one" style="margin-top:12px"><button type="button" class="b all" id="shareBoth">一次分享影片＋圖卡</button></div>
-</section>
-
-<section class="step">
+<section class="step" id="s1">
 <h2><span class="n">1</span>邀約訊息</h2>
 <p class="note" style="margin-top:0">傳之前，把開頭的「OO」改成朋友的名字。</p>
 <div class="msg" id="m1"></div>
 <div class="btns"><button type="button" class="b copy" data-copy="m1">複製</button><a class="b line" data-line="m1" href="#">傳到 LINE</a></div>
 </section>
 
-<section class="step">
+<section class="step" id="s2">
 <h2><span class="n">2</span>預告影片（二選一）</h2>
 <video controls playsinline preload="none" poster="cover.jpg" src="preview.mp4"></video>
 <div class="btns one"><a class="b save" id="saveVideo" href="preview.mp4" download="打倒巨人_80秒預告.mp4">存影片到手機（約9MB）</a></div>
-<p class="or">想讓朋友在 LINE 裡直接播放，就存下影片再傳過去；覺得麻煩也可以跳過這一步，第④則文字裡有預告連結，LINE 會自動顯示影片畫面。</p>
+<p class="or">影片比較大，傳送要等一下，請等影片在對話裡出現，再傳第③步的圖卡。不想傳影片也可以按「跳過這一步」，第④則文字裡有預告連結，LINE 會自動顯示影片畫面。</p>
+<div class="btns one" style="margin-top:10px"><button type="button" class="b copy" id="skipVideo">跳過這一步</button></div>
 </section>
 
-<section class="step">
+<section class="step" id="s3">
 <h2><span class="n">3</span>課程圖卡</h2>
 <img class="card" src="card.png" alt="課程圖卡：免費課程，國小三到六年級，1月3日開課，只收10位" width="1080" height="3195">
 <div class="btns one"><a class="b save" id="saveCard" href="card.png" download="打倒巨人_課程圖卡.png">存圖卡到手機</a></div>
 <p class="note">上面只顯示圖卡的上半部，存下來的是完整的圖；iPhone 若按了沒反應，可以長按圖卡，選「加入照片」。</p>
 </section>
 
-<section class="step">
+<section class="step" id="s4">
 <h2><span class="n">4</span>宣傳文字</h2>
 <div class="msg" id="m4"></div>
 <div class="btns"><button type="button" class="b copy" data-copy="m4">複製</button><a class="b line" data-line="m4" href="#">傳到 LINE</a></div>
 </section>
+
+<div class="btns one" id="again" hidden style="margin-top:6px"><button type="button" class="b all" id="restart">四步都完成了！傳給下一位朋友</button></div>
 
 <p class="foot">朋友有問題，請他們加 LINE <a href="https://line.me/R/ti/p/@267ezyvn">@267ezyvn</a> 問子蘇老師。<br>© 2026 沐林√國語文・子蘇</p>
 </div>
@@ -111,15 +112,26 @@ m4.textContent=T.p;
 function pick(k){m1.textContent=T[k];document.querySelectorAll('.who button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});try{localStorage.setItem('gsw',k)}catch(e){}}
 var saved='a';try{saved=localStorage.getItem('gsw')||'a'}catch(e){}
 pick(T[saved]?saved:'a');
-document.querySelectorAll('.who button').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.k)})});
+document.querySelectorAll('.who button').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.k);done(0)})});
 var toast=document.getElementById('toast'),tt;
 function say(s){toast.textContent=s;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},1800)}
 function copyText(s){
  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s)}
  return new Promise(function(ok,no){var t=document.createElement('textarea');t.value=s;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='-1000px';document.body.appendChild(t);t.select();try{document.execCommand('copy')?ok():no()}catch(e){no(e)}document.body.removeChild(t)})
 }
-document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){copyText(document.getElementById(b.dataset.copy).textContent).then(function(){say('已複製，到 LINE 貼上就好')},function(){say('複製失敗，請長按文字自行複製')})})});
-document.querySelectorAll('[data-line]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();location.href='https://line.me/R/share?text='+encodeURIComponent(document.getElementById(a.dataset.line).textContent)})});
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){copyText(document.getElementById(b.dataset.copy).textContent).then(function(){say('已複製，到 LINE 貼上就好');done(b.dataset.copy==='m1'?1:4)},function(){say('複製失敗，請長按文字自行複製')})})});
+document.querySelectorAll('[data-line]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();done(a.dataset.line==='m1'?1:4,true);location.href='https://line.me/R/share?text='+encodeURIComponent(document.getElementById(a.dataset.line).textContent)})});
+// 打勾帶路
+function stepEl(i){return document.getElementById('s'+i)}
+function setNow(i){for(var k=0;k<=4;k++){stepEl(k).classList.toggle('now',k===i)}}
+function done(i,noScroll){var el=stepEl(i);el.classList.add('done');
+ var nx=-1;for(var k=i+1;k<=4;k++){if(!stepEl(k).classList.contains('done')){nx=k;break}}
+ if(nx<0){for(var k=1;k<=4;k++){if(!stepEl(k).classList.contains('done')){nx=k;break}}}
+ if(nx<0){setNow(-1);document.getElementById('again').hidden=false;if(!noScroll)setTimeout(function(){document.getElementById('again').scrollIntoView({behavior:'smooth',block:'center'})},700);return}
+ setNow(nx);if(!noScroll)setTimeout(function(){stepEl(nx).scrollIntoView({behavior:'smooth',block:'start'})},700)}
+function reset(){for(var k=0;k<=4;k++)stepEl(k).classList.remove('done');document.getElementById('again').hidden=true;setNow(0)}
+document.getElementById('skipVideo').addEventListener('click',function(){done(2)});
+document.getElementById('restart').addEventListener('click',function(){reset();window.scrollTo({top:0,behavior:'smooth'});say('換下一位朋友，先選對象')});
 // 手機分享檔案
 var cache={};
 function getFile(url,name,type){if(cache[url])return Promise.resolve(cache[url]);return fetch(url).then(function(r){return r.blob()}).then(function(b){return cache[url]=new File([b],name,{type:type})})}
@@ -128,15 +140,19 @@ var canFiles=false;
 try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.png',{type:'image/png'})]}))}catch(e){}
 function shareFiles(list,btn){var old=btn.textContent;btn.textContent='準備中…';
  return Promise.all(list.map(function(f){return getFile(f[0],f[1],f[2])})).then(function(fs){btn.textContent=old;
-  if(navigator.canShare&&!navigator.canShare({files:fs}))throw new Error('no');return navigator.share({files:fs})})
- .catch(function(e){btn.textContent=old;if(e&&e.name==='AbortError')return;say('這支手機不支援，請改用下面的按鈕')})}
+  if(navigator.canShare&&!navigator.canShare({files:fs}))throw new Error('no');return navigator.share({files:fs}).then(function(){return true})})
+ .catch(function(e){btn.textContent=old;if(e&&e.name==='AbortError')return false;say('這支手機無法直接分享，請長按畫面上的影片或圖卡儲存');return false})}
 if(canFiles){
- document.getElementById('quick').hidden=false;
- document.getElementById('shareBoth').addEventListener('click',function(){shareFiles([V,C],this)});
  var sv=document.getElementById('saveVideo'),sc=document.getElementById('saveCard');
  sv.textContent='分享或儲存影片（約9MB）';sc.textContent='分享或儲存圖卡';
- sv.addEventListener('click',function(e){e.preventDefault();shareFiles([V],sv)});
- sc.addEventListener('click',function(e){e.preventDefault();shareFiles([C],sc)});
+ sv.addEventListener('click',function(e){e.preventDefault();shareFiles([V],sv).then(function(ok){if(ok)done(2)})});
+ sc.addEventListener('click',function(e){e.preventDefault();shareFiles([C],sc).then(function(ok){if(ok)done(3)})});
+ // 先在背景把影片和圖卡下載好，按下分享時才能立刻跳出選單
+ setTimeout(function(){getFile(C[0],C[1],C[2]).then(function(){return getFile(V[0],V[1],V[2])}).catch(function(){})},1200);
+}else{
+ document.getElementById('saveVideo').addEventListener('click',function(){done(2)});
+ document.getElementById('saveCard').addEventListener('click',function(){done(3)});
 }
+window.addEventListener('pageshow',function(){var n=document.querySelector('.step.now');if(n&&n.id!=='s0')setTimeout(function(){n.scrollIntoView({behavior:'smooth',block:'start'})},300)});
 </script>
 </body></html>
