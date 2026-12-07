@@ -1,5 +1,9 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<script>
+/* 在 Android 的 LINE 裡打開時，LINE 內建瀏覽器不能分享影片，自動改用手機的 Chrome 打開 */
+(function(){var u=navigator.userAgent;if(/ Line\//i.test(u)&&/Android/i.test(u)&&!/openExternalBrowser=1/.test(location.search)){var q=location.search?location.search+'&':'?';location.replace(location.pathname+q+'openExternalBrowser=1'+location.hash)}})();
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/mulin/assets/icon-32.png"><link rel="apple-touch-icon" href="/mulin/assets/icon-180.png">
 <title>幫忙轉傳：咻——咚！週日早上來打倒巨人</title>
 <meta property="og:title" content="幫忙轉傳：咻——咚！週日早上來打倒巨人">
@@ -47,7 +51,7 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 .step.done{opacity:.72}
 .step.done h2 .n{display:grid;background:var(--g)}
 .step.done h2::after{content:"已完成";font-family:"Noto Sans TC",sans-serif;font-size:14px;font-weight:700;color:#fff;background:var(--g);border-radius:999px;padding:2px 10px;margin-left:auto}
-#again[hidden]{display:none}
+#again[hidden],#noShare[hidden]{display:none}
 .toast{white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--g);color:#fff;padding:10px 22px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .foot{text-align:center;font-size:14px;color:#777;margin-top:30px}
@@ -78,6 +82,7 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 <section class="step" id="s2">
 <h2><span class="n">2</span>預告影片（二選一）</h2>
 <video controls playsinline preload="none" poster="cover.jpg" src="preview.mp4"></video>
+<p class="or" id="noShare" hidden>這個瀏覽器不能直接分享影片。請按右上角的「⋮」，選「用 Chrome 開啟」或「在瀏覽器中開啟」，再回到這一步按分享。</p>
 <div class="btns one"><a class="b save" id="saveVideo" href="preview.mp4" download="打倒巨人_80秒預告.mp4">存影片到手機（約9MB）</a></div>
 <p class="or">影片比較大，傳送要等一下，請等影片在對話裡出現，再傳第③步的圖卡。不想傳影片也可以按「跳過這一步」，第④則文字裡有預告連結，LINE 會自動顯示影片畫面。</p>
 <div class="btns one" style="margin-top:10px"><button type="button" class="b copy" id="skipVideo">跳過這一步</button></div>
@@ -149,12 +154,13 @@ function shareFiles(list,btn){var old=btn.textContent;btn.textContent='準備中
  .catch(function(e){btn.textContent=old;if(e&&e.name==='AbortError')return false;say('這支手機無法直接分享，請長按畫面上的影片或圖卡儲存');return false})}
 if(canFiles){
  var sv=document.getElementById('saveVideo'),sc=document.getElementById('saveCard');
- sv.textContent='分享或儲存影片（約9MB）';sc.textContent='分享或儲存圖卡';
+ sv.textContent='分享影片（約9MB）';sc.textContent='分享圖卡';
  sv.addEventListener('click',function(e){e.preventDefault();shareFiles([V],sv).then(function(ok){if(ok)done(2)})});
  sc.addEventListener('click',function(e){e.preventDefault();shareFiles([C],sc).then(function(ok){if(ok)done(3)})});
  // 先在背景把影片和圖卡下載好，按下分享時才能立刻跳出選單
  setTimeout(function(){getFile(C[0],C[1],C[2]).then(function(){return getFile(V[0],V[1],V[2])}).catch(function(){})},1200);
 }else{
+ if(/Android/i.test(navigator.userAgent))document.getElementById('noShare').hidden=false;
  document.getElementById('saveVideo').addEventListener('click',function(){done(2)});
  document.getElementById('saveCard').addEventListener('click',function(){done(3)});
 }
