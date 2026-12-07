@@ -28,6 +28,8 @@ h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--o);col
 .who button[aria-pressed=true]{background:var(--g);color:#fff}
 .who button[aria-pressed=true] small{color:#e4ecdf}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px dashed #cdbf9e;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.8;margin:8px 0 12px}
+.nm{display:block;font-size:16px;color:#5d5a4e;margin:0 0 4px}
+.nm input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--g);border-radius:12px;background:#fff;color:var(--ink)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btns.one{grid-template-columns:1fr}
 .b{font:inherit;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:8px 12px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;text-align:center}
@@ -68,7 +70,7 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 
 <section class="step" id="s1">
 <h2><span class="n">1</span>邀約訊息</h2>
-<p class="note" style="margin-top:0">傳之前，把開頭的「OO」改成朋友的名字。</p>
+<label class="nm" for="nm">先打朋友的稱呼，訊息開頭會自動換上<input id="nm" type="text" placeholder="例如：惠敏、王媽媽（可以不填）" autocomplete="off" enterkeyhint="done"></label>
 <div class="msg" id="m1"></div>
 <div class="btns"><button type="button" class="b copy" data-copy="m1">複製</button><a class="b line" data-line="m1" href="#">傳到 LINE</a></div>
 </section>
@@ -102,14 +104,17 @@ video{max-width:260px;margin-left:auto;margin-right:auto;aspect-ratio:9/16}
 
 <script>
 var T={
-a:"OO平安：\n\n我們教會有位弟兄多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，以文言文聖經裡的故事當教材，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，如果你身邊有朋友的孩子想學閱讀和寫作，能不能請你幫忙轉傳？孩子們練好讀寫能力的同時，也有機會聽見福音。也請你和我們一起為這門課禱告，感恩！",
-b:"OO你好：\n\n我們教會有位老師多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，如果你身邊有朋友的孩子想學閱讀和寫作，能不能請你幫忙轉傳？因為課程在教會進行，教材也取自聖經，孩子上課時會接觸到一些基督教信仰的內容，所以先跟你說明，謝謝你！",
-c:"OO你好：\n\n想跟你分享一門適合你家孩子的課程：我們教會有位老師多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，可以先讓孩子看影片，孩子有興趣的話歡迎報名，想多了解課程，可以加 LINE @267ezyvn 問子蘇老師。因為課程在教會進行，教材也取自聖經，孩子上課時會接觸到一些基督教信仰的內容，所以先跟你說明。",
+a:"{N}平安：\n\n我們教會有位弟兄多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，以文言文聖經裡的故事當教材，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，如果你身邊有朋友的孩子想學閱讀和寫作，能不能請你幫忙轉傳？孩子們練好讀寫能力的同時，也有機會聽見福音。也請你和我們一起為這門課禱告，感恩！",
+b:"{N}你好：\n\n我們教會有位老師多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，如果你身邊有朋友的孩子想學閱讀和寫作，能不能請你幫忙轉傳？因為課程在教會進行，教材也取自聖經，孩子上課時會接觸到一些基督教信仰的內容，所以先跟你說明，謝謝你！",
+c:"{N}你好：\n\n想跟你分享一門適合你家孩子的課程：我們教會有位老師多年來教孩子閱讀和寫作，明年1月3日起，他要在活力勁教會開一門免費的閱讀寫作課，招收小學三年級到六年級的學生。下面是預告影片、課程圖檔和說明，可以先讓孩子看影片，孩子有興趣的話歡迎報名，想多了解課程，可以加 LINE @267ezyvn 問子蘇老師。因為課程在教會進行，教材也取自聖經，孩子上課時會接觸到一些基督教信仰的內容，所以先跟你說明。",
 p:"一顆石頭，讓巨人低頭；一句文言，讓文字抬頭；七個週日，讓孩子出頭。\n免費課程，國小三到六年級，1月3日開課，只收10位。\n\n孩子在作文簿上寫下「巨人很高、很壯」，接著咬著筆桿，再也擠不出一個字。文言給了解法：「首冠銅冑，身衣銅甲」，八個字就讓巨人站到眼前，換成白話「頭上戴著銅做的頭盔，身上穿著銅做的鎧甲」，卻要十八個字。讀懂文言的孩子回頭寫白話，句子也跟著俐落起來。\n\n三千年前，聖經裡的放羊少年大衛撿起五顆光滑的石頭，走下山谷迎戰巨人。新的一年，換您的孩子上場：跳起來量巨人有多高，摸一摸大人的盔甲有多重，再從水盆裡撿起一顆屬於自己的光石。七個週日以後，孩子筆下的巨人會從「很高很壯」，長成「他站在籃球架旁邊，頭頂快碰到籃框，銅頭盔反射著太陽光，照得我睜不開眼，身上的銅甲一動就嘩啦嘩啦響」。\n\n上課的是子蘇老師，國立中山大學中國文學系畢業，教國文二十餘年。名額依繳交保證金的順序排定，額滿即開放候補。\n\n▶ 80秒預告：https://youtube.com/shorts/5x93GkRp6yg\n報名和詳細說明：https://chaodilemma.github.io/mulin/goliath/"
 };
 var m1=document.getElementById('m1'),m4=document.getElementById('m4');
 m4.textContent=T.p;
-function pick(k){m1.textContent=T[k];document.querySelectorAll('.who button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});try{localStorage.setItem('gsw',k)}catch(e){}}
+var cur='a',nmEl=document.getElementById('nm');
+function fill(){var n=(nmEl.value||'').trim();m1.textContent=T[cur].replace('{N}',n)}
+nmEl.addEventListener('input',fill);
+function pick(k){cur=k;fill();document.querySelectorAll('.who button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});try{localStorage.setItem('gsw',k)}catch(e){}}
 var saved='a';try{saved=localStorage.getItem('gsw')||'a'}catch(e){}
 pick(T[saved]?saved:'a');
 document.querySelectorAll('.who button').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.k);done(0)})});
@@ -131,7 +136,7 @@ function done(i,noScroll){var el=stepEl(i);el.classList.add('done');
  setNow(nx);if(!noScroll)setTimeout(function(){stepEl(nx).scrollIntoView({behavior:'smooth',block:'start'})},700)}
 function reset(){for(var k=0;k<=4;k++)stepEl(k).classList.remove('done');document.getElementById('again').hidden=true;setNow(0)}
 document.getElementById('skipVideo').addEventListener('click',function(){done(2)});
-document.getElementById('restart').addEventListener('click',function(){reset();window.scrollTo({top:0,behavior:'smooth'});say('換下一位朋友，先選對象')});
+document.getElementById('restart').addEventListener('click',function(){reset();window.scrollTo({top:0,behavior:'smooth'});nmEl.value='';fill();say('換下一位朋友，先選對象')});
 // 手機分享檔案
 var cache={};
 function getFile(url,name,type){if(cache[url])return Promise.resolve(cache[url]);return fetch(url).then(function(r){return r.blob()}).then(function(b){return cache[url]=new File([b],name,{type:type})})}
