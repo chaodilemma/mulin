@@ -243,7 +243,7 @@ Promise.all(imgs).then(()=>{if(done)return;clearTimeout(wait);let t0=null;const 
 (()=>{const b=document.getElementById("film-box"),v=document.getElementById("film-tz");if(!b||!v||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 v.addEventListener("playing",()=>v.classList.add("on"));
 new IntersectionObserver(es=>es.forEach(e=>{if(!v.isConnected)return;if(e.isIntersecting){if(!v.src)v.src=matchMedia("(max-width:760px) and (orientation:portrait)").matches?"film-tv.mp4":"film-t.mp4";const p=v.play();if(p&&p.catch)p.catch(()=>{})}else v.pause()}),{threshold:.35}).observe(b)})();</script>
-<script>document.getElementById("film-box").addEventListener("click",function(){var v=matchMedia("(max-width:760px) and (orientation:portrait)").matches,d=document.createElement("div");d.className="film-box"+(v?" v":"");d.style.cursor="auto";d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+(v?"Y6qaiskl7II":"9nPObyP1d0g")+'?autoplay=1&rel=0&playsinline=1" title="等你找回｜沐林國語文 形象影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';this.replaceWith(d);if(v)d.scrollIntoView({behavior:"smooth",block:"center"})});</script>
+<script>document.getElementById("film-box").addEventListener("click",function(){if(window.MulinCount)MulinCount.ev("film");var v=matchMedia("(max-width:760px) and (orientation:portrait)").matches,d=document.createElement("div");d.className="film-box"+(v?" v":"");d.style.cursor="auto";d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+(v?"Y6qaiskl7II":"9nPObyP1d0g")+'?autoplay=1&rel=0&playsinline=1" title="等你找回｜沐林國語文 形象影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';this.replaceWith(d);if(v)d.scrollIntoView({behavior:"smooth",block:"center"})});</script>
 
 <div class="startbar"><div class="wrap"><span>第一次來？家長、學生、老師，各有三樣先看的東西。</span><a class="btn" href="start/">從這裡開始 →</a></div></div>
 <section class="sec" id="news"><div class="wrap">
@@ -338,7 +338,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(!v.isConnected)return;if(e.isInte
 <div class="contact in"><div><p class="lede" style="margin-bottom:8px">學習諮詢，請加 LINE</p><p>每週三、六早上，也會在這裡收到新的一期。</p><p style="color:var(--soft);font-size:15px">官方帳號 ID：@267ezyvn</p><a class="btn o" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加入好友</a></div><img src="qr.png?v=2" alt="沐林 LINE QR code"></div>
 </div></section>
 
-<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1207-0105</span>
+<footer><div class="wrap"><img src="xm2.png" alt="小沐"><span>© 2026 沐林√國語文・子蘇</span><span><a href="start/" style="text-decoration:underline">第一次來</a>　｜　<a href="map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1208-1430</span>
 <details><summary>隱私權政策</summary><p>本網站以 Cloudflare Web Analytics 統計瀏覽人次，不使用追蹤 Cookie，不收集個人資料。學生作品僅標示名字，公開前取得家長同意。</p></details>
 <details><summary>著作權聲明</summary><p>本站文章、教材、插圖與歌詞，著作權屬子蘇與各作品作者所有。歡迎轉傳網址；轉載內容請先聯絡。</p></details></div></footer>
 <button class="totop" aria-label="回到上方"><img src="xm1.png" alt=""></button>
@@ -454,4 +454,5 @@ const secs = [...document.querySelectorAll(".sec")];
 const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { secs.forEach(x => x.classList.remove("here")); e.target.classList.add("here"); } }), { rootMargin: "-30% 0px -60% 0px" });
 secs.forEach(x => gio.observe(x));
 }
-(()=>{const V="1202-1015";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script></body></html>
+(()=>{const V="1202-1015";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script><script src="/mulin/count.js?v=1" defer></script>
+</body></html>

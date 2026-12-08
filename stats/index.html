@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/mulin/assets/icon-32.png">
+<link rel="apple-touch-icon" href="/mulin/assets/icon-180.png">
+<title>瀏覽統計｜沐林國語文</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fdf8ec;--ink:#1c2619;--soft:#5f6b58;--g:#2f5233;--o:#d9822b;--rule:#d8cfb6;--ft:"Huninn","Noto Sans TC",sans-serif;--fb:"Noto Sans TC","微軟正黑體",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fb);line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:99px;border:2px solid var(--g);background:none;color:var(--g);font:700 15px var(--fb);cursor:pointer}.btn.fill{background:var(--g);color:#fff}.btn:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.gate{max-width:440px;margin:0 auto;padding:clamp(50px,12vh,120px) 22px 90px;text-align:center}.gate img{width:84px}.gate h1{font:400 28px var(--ft);color:var(--g);margin:14px 0 6px}.gate p{color:var(--soft);margin:0 0 22px}
+.gate form{display:flex;gap:10px}.gate input{flex:1;min-width:0;height:50px;padding:0 16px;border:1.5px solid var(--g);border-radius:99px;font:16px var(--fb);background:#fff}.gate input:focus-visible{outline:3px solid var(--o);outline-offset:2px}.gate button{height:50px;cursor:pointer;font-family:var(--fb)}#msg{min-height:1.6em;margin-top:14px;color:#a4421a;font-weight:700}
+.st{max-width:960px;margin:0 auto;padding:28px max(4vw,16px) 80px;font-family:var(--fb);color:var(--ink)}
+.st h1{font:400 30px var(--ft);color:var(--g);margin:0}.st .sub{color:var(--soft);font-size:14px;margin:4px 0 0}
+.sthead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin-bottom:18px}
+.sthead .acts{display:flex;flex-wrap:wrap;gap:8px}.sthead .btn{min-height:40px;padding:0 16px;font-size:14px;cursor:pointer;font-family:var(--fb)}
+.sx-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px}.sx-tile{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:14px 16px}
+.sx-tile small{display:block;font-size:13px;color:var(--soft)}.sx-tile b{display:block;font:400 32px/1.2 var(--ft);color:var(--g);margin-top:4px;font-variant-numeric:tabular-nums}.sx-tile span{font-size:12.5px;color:var(--soft)}
+.sx-card{position:relative;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin:0 0 18px}.sx-card h2{font:400 20px var(--ft);color:var(--g);margin:0 0 4px}.sx-card .sx-note{font-size:13px;color:var(--soft);margin:0 0 10px}
+.sx-chart{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px;border-bottom:1px solid var(--rule)}
+.sx-chart .c{flex:1;height:100%;display:flex;align-items:flex-end;position:relative;cursor:default}
+.sx-chart .c i{display:block;width:100%;background:var(--g);border-radius:4px 4px 0 0}.sx-chart .c:hover i,.sx-chart .c.on i{background:var(--o)}
+.sx-chart .c:nth-child(7n+3) em{display:block}
+.sx-chart .c em{display:none;position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--soft);white-space:nowrap}
+.sx-chart .ymax{position:absolute;left:0;top:-2px;font-size:11px;color:var(--soft)}
+.sx-tip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.5;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.sx-tabs button{min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--g);background:none;color:var(--g);font:700 14px var(--fb);cursor:pointer}.sx-tabs button[aria-pressed=true]{background:var(--g);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{font-size:13px;color:var(--soft);font-weight:700;cursor:pointer;white-space:nowrap;user-select:none}thead th.on{color:var(--g)}thead th.on::after{content:" ▼"}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.n b{color:var(--g)}td small{display:block;color:var(--soft);font-size:12px;word-break:break-all}
+td a{color:var(--ink);text-decoration:none}td a:hover{color:var(--o)}tr.grp td{background:#f6f1e3;font-weight:700;color:var(--g);font-size:14px}
+.sx-empty{color:var(--soft);padding:14px 0}
+.sx-dev{font-size:13.5px;color:var(--soft);margin:-6px 0 18px}.sx-dev button{border:0;background:none;color:var(--g);font:700 13.5px var(--fb);text-decoration:underline;cursor:pointer;padding:4px}
+@media(max-width:640px){.sx-tiles{grid-template-columns:1fr 1fr}.sx-tile b{font-size:26px}table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+
+<main>
+<section class="gate" id="gate"><img src="../xm2.png" alt="小沐"><h1>瀏覽統計</h1><p>只給子蘇老師看。請輸入密碼。</p>
+<form id="f"><input id="pw" type="password" autocomplete="current-password" aria-label="密碼" placeholder="輸入密碼"><button class="btn fill" type="submit">打開</button></form><div id="msg" role="status"></div></section>
+<div class="st" id="st" hidden>
+  <div class="sthead"><div><h1>瀏覽統計</h1><p class="sub" id="asof"></p></div><div class="acts"><button class="btn" type="button" id="reload">重新整理數字</button><button class="btn" type="button" id="logout">登出</button></div></div>
+  <p class="sx-dev" id="dev"></p>
+  <div class="sx-tiles" id="tiles"></div>
+  <section class="sx-card"><h2>近 30 天</h2><p class="sx-note">每天的頁面瀏覽次數；把滑鼠移到長條上（手機點一下）看當天的瀏覽與播放。</p><div class="sx-chart" id="chart"></div><div class="sx-tip" id="tip"></div></section>
+  <section class="sx-card"><h2>各頁面</h2><p class="sx-note">同一個人在同一個分頁裡重複開同一頁只算一次。點表頭可以換排序。</p>
+    <div class="sx-tabs" id="tabs"></div>
+    <table><thead><tr><th data-k="name">頁面</th><th class="n" data-k="today">今天</th><th class="n" data-k="d7">近 7 天</th><th class="n" data-k="total">累計</th><th class="n hide-s" data-k="play">播放</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</div>
+</main>
+<script>
+(() => {
+  const EP = "https://mulin-stats.chaodilemma.workers.dev/stats", K = "mulin-stats-pw", $ = i => document.getElementById(i);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = n => Number(n || 0).toLocaleString("zh-TW");
+  let data = null, group = "all", sortK = "total";
+  /* 自己的瀏覽不計入 */
+  const devLine = () => { let off = false; try { off = localStorage.getItem("mulin-nocount") === "1"; } catch (e) {}
+    $("dev").innerHTML = off ? '這台裝置的瀏覽<b>不計入</b>統計。<button type="button" id="devt">改成計入</button>' : '這台裝置的瀏覽<b>會計入</b>統計。<button type="button" id="devt">改成不計入</button>';
+    $("devt").onclick = () => { try { off ? localStorage.removeItem("mulin-nocount") : localStorage.setItem("mulin-nocount", "1"); } catch (e) {} devLine(); }; };
+  /* 分類 */
+  const SITE = "https://chaodilemma.github.io";
+  const kind = p => {
+    if (/#/.test(p)) return /^\/mulin\/listen\//.test(p) ? "song" : "play";
+    if (/^\/mulin\/read\/[^/]+\/$/.test(p)) return "read";
+    if (/^\/mulin\/(\d{4}\/|weekly\/|past\.html|teacher\.html|parent\.html|student\.html)/.test(p)) return "weekly";
+    if (/^\/mulin\/(|read\/|listen\/|students\/|about\/|map\/|start\/|prism\/)$/.test(p)) return "hall";
+    return "other";
+  };
+  const GROUPS = [["all", "全部"], ["hall", "首頁與各館"], ["read", "文章"], ["song", "歌曲播放"], ["weekly", "每週選題"], ["other", "其他頁面"]];
+  const NAMES = { "/mulin/": "首頁", "/mulin/read/": "文章館", "/mulin/listen/": "歌曲館", "/mulin/students/": "學生館", "/mulin/about/": "子蘇", "/mulin/map/": "網站地圖", "/mulin/start/": "第一次來", "/mulin/prism/": "歌的稜鏡" };
+  const clean = (r) => NAMES[r.path] || String(r.title || r.path).replace(/｜沐林國語文.*$/, "").replace(/｜子蘇$/, "").replace(/^〈(.*)〉$/, "$1");
+  function build(d) {
+    const rows = d.rows.map(r => ({ ...r, k: kind(r.path) }));
+    /* 播放（影片、聲音、首頁形象影片）併回所屬頁面那一列 */
+    const pages = new Map(); rows.filter(r => r.k !== "play" && r.k !== "song").forEach(r => pages.set(r.path, { ...r, name: clean(r), play: 0, pt: 0, p7: 0 }));
+    rows.filter(r => r.k === "play").forEach(r => { const base = r.path.split("#")[0]; const t = pages.get(base) || { path: base, title: "", k: kind(base), name: NAMES[base] || base, today: 0, d7: 0, total: 0, play: 0, pt: 0, p7: 0 };
+      t.play += r.total; t.pt += r.today; t.p7 += r.d7; pages.set(base, t); });
+    const songs = rows.filter(r => r.k === "song").map(r => ({ ...r, name: clean(r), play: r.total }));
+    return { list: [...pages.values()], songs };
+  }
+  function render() {
+    const d = data, B = build(d), sum = (a, f) => a.reduce((s, r) => s + Number(r[f] || 0), 0);
+    const pg = d.rows.filter(r => !/#/.test(r.path)), pl = d.rows.filter(r => /#/.test(r.path));
+    $("asof").textContent = "臺灣時間 " + d.today + "，資料從 2026-12-08 開始累積";
+    $("tiles").innerHTML = [["今天瀏覽", sum(pg, "today"), "次"], ["近 7 天瀏覽", sum(pg, "d7"), "次"], ["累計瀏覽", sum(pg, "total"), "次"], ["累計播放", sum(pl, "total"), "影片、聲音、歌曲"]]
+      .map(t => `<div class="sx-tile"><small>${t[0]}</small><b>${fmt(t[1])}</b><span>${t[2]}</span></div>`).join("");
+    /* 30 天長條 */
+    const by = new Map(d.days.map(x => [x.day, x])), days = []; const end = new Date(d.today + "T00:00:00Z");
+    for (let i = 29; i >= 0; i--) { const t = new Date(end - i * 864e5).toISOString().slice(0, 10); const x = by.get(t) || {}; days.push({ day: t, views: x.views || 0, plays: x.plays || 0 }); }
+    const max = Math.max(1, ...days.map(x => x.views));
+    $("chart").innerHTML = `<span class="ymax">${fmt(max)}</span>` + days.map(x => `<div class="c" tabindex="0" data-t="${x.day.slice(5).replace("-", "/")}　瀏覽 ${fmt(x.views)}・播放 ${fmt(x.plays)}"><i style="height:${Math.max(x.views ? 2 : 0, x.views / max * 100)}%"></i><em>${x.day.slice(5).replace("-", "/")}</em></div>`).join("");
+    const tip = $("tip"), ch = $("chart");
+    ch.querySelectorAll(".c").forEach(c => { const show = () => { ch.querySelectorAll(".c.on").forEach(e => e.classList.remove("on")); c.classList.add("on"); const r = c.getBoundingClientRect(), pr = ch.parentElement.getBoundingClientRect(), bar = c.querySelector("i").getBoundingClientRect();
+      tip.textContent = c.dataset.t; tip.style.display = "block"; tip.style.left = Math.min(Math.max(r.left - pr.left + r.width / 2, 90), pr.width - 90) + "px"; tip.style.top = (Math.min(bar.top, r.bottom - 22) - pr.top - 6) + "px"; };
+      c.onmouseenter = show; c.onfocus = show; c.onclick = show; c.onmouseleave = () => { tip.style.display = "none"; c.classList.remove("on"); }; });
+    /* 分頁按鈕 */
+    $("tabs").innerHTML = GROUPS.map(g => `<button type="button" data-g="${g[0]}" aria-pressed="${g[0] === group}">${g[1]}</button>`).join("");
+    $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { group = b.dataset.g; render(); });
+    document.querySelectorAll("thead th").forEach(th => { th.classList.toggle("on", th.dataset.k === sortK); th.onclick = () => { sortK = th.dataset.k; render(); }; });
+    const srt = a => a.sort((x, y) => sortK === "name" ? String(x.name).localeCompare(String(y.name), "zh-Hant") : (Number(y[sortK] || 0) - Number(x[sortK] || 0)) || (y.total - x.total));
+    const row = (r, isSong) => { const href = isSong ? SITE + "/mulin/listen/?s=" + r.path.split("=")[1] : SITE + r.path;
+      return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${esc(r.path.replace(/^\/mulin/, ""))}</small></td><td class="n">${fmt(r.today)}</td><td class="n">${fmt(r.d7)}</td><td class="n"><b>${fmt(r.total)}</b></td><td class="n hide-s">${isSong ? "—" : (r.play ? fmt(r.play) : "")}</td></tr>`; };
+    let html = "";
+    const sect = (g, label) => { const a = g === "song" ? B.songs : B.list.filter(r => r.k === g); if (!a.length) return ""; return (group === "all" ? `<tr class="grp"><td colspan="5">${label}</td></tr>` : "") + srt(a).map(r => row(r, g === "song")).join(""); };
+    if (group === "all") html = GROUPS.slice(1).map(g => sect(g[0], g[1])).join(""); else html = sect(group, "");
+    $("rows").innerHTML = html || '<tr><td colspan="5" class="sx-empty">還沒有資料。網站有人開過頁面之後，這裡就會出現。</td></tr>';
+  }
+  async function load(pw, quiet) {
+    const m = $("msg"); if (!quiet) m.textContent = "讀取中……";
+    try {
+      const r = await fetch(EP, { method: "POST", body: JSON.stringify({ pw }) });
+      if (r.status === 403) { m.textContent = quiet ? "" : "密碼不對，再試一次。"; try { sessionStorage.removeItem(K); } catch (e) {} $("gate").hidden = false; $("st").hidden = true; return; }
+      data = await r.json(); if (!data.ok) throw 0;
+      try { sessionStorage.setItem(K, pw); } catch (e) {}
+      try { if (localStorage.getItem("mulin-nocount-asked") !== "1") { localStorage.setItem("mulin-nocount", "1"); localStorage.setItem("mulin-nocount-asked", "1"); } } catch (e) {}
+      $("gate").hidden = true; $("st").hidden = false; m.textContent = ""; devLine(); render();
+    } catch (e) { m.textContent = "連不上統計伺服器，請稍後再試。"; }
+  }
+  $("f").addEventListener("submit", e => { e.preventDefault(); const v = $("pw").value.trim(); if (v) load(v); });
+  $("reload").onclick = () => { let p = ""; try { p = sessionStorage.getItem(K) || ""; } catch (e) {} if (p) load(p, true); };
+  $("logout").onclick = () => { try { sessionStorage.removeItem(K); } catch (e) {} data = null; $("pw").value = ""; $("st").hidden = true; $("gate").hidden = false; };
+  try { const s = sessionStorage.getItem(K); if (s) load(s, true); } catch (e) {}
+})();
+</script>
+</body>
+</html>
