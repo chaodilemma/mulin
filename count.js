@@ -6,8 +6,10 @@
   if (window.MulinCount) return;
   const EP = "https://mulin-stats.chaodilemma.workers.dev/hit";
   const live = location.hostname === "chaodilemma.github.io" && location.pathname.startsWith("/mulin/");
-  const path = location.pathname.replace(/index\.html$/, "");
-  const title = (document.title || "").replace(/｜沐林國語文(・子蘇老師)?$/, "").slice(0, 120);
+  /* 404 頁（網址不存在）另外記成「網址#404」，不要把「找不到這一頁」當成那一頁的標題 */
+  const nf = /^找不到這一頁/.test(document.title || "");
+  const path = location.pathname.replace(/index\.html$/, "") + (nf ? "#404" : "");
+  const title = nf ? "找不到的網址" : (document.title || "").replace(/｜沐林√?國語文(・子蘇老師)?$/, "").slice(0, 120);
   const off = () => { try { return localStorage.getItem("mulin-nocount") === "1"; } catch (e) { return false; } };
   const first = k => { try { const s = JSON.parse(sessionStorage.getItem("mulin-seen") || "[]"); if (s.includes(k)) return false; s.push(k); sessionStorage.setItem("mulin-seen", JSON.stringify(s.slice(-300))); } catch (e) {} return true; };
   const send = (p, t, k) => {
@@ -16,7 +18,7 @@
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, d)) return; } catch (e) {}
     try { fetch(EP, { method: "POST", body: d, keepalive: true }).catch(() => {}); } catch (e) {}
   };
-  window.MulinCount = { ev: (what, t) => send(path + "#" + String(what).replace(/[^A-Za-z0-9_=\-]/g, "").slice(0, 40), String(t || title).slice(0, 120), "play") };
+  window.MulinCount = { ev: (what, t) => send(path.split("#")[0] + "#" + String(what).replace(/[^A-Za-z0-9_=\-]/g, "").slice(0, 40), String(t || title).slice(0, 120), "play") };
   const go = () => send(path, title, "page");
   if (document.prerendering) document.addEventListener("prerenderingchange", go, { once: true }); else go();
 })();

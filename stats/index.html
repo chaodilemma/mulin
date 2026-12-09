@@ -68,19 +68,20 @@ td a{color:var(--ink);text-decoration:none}td a:hover{color:var(--o)}tr.grp td{b
   /* 分類 */
   const SITE = "https://chaodilemma.github.io";
   const kind = p => {
+    if (/#404$/.test(p)) return "missing";
     if (/#/.test(p)) return /^\/mulin\/listen\//.test(p) ? "song" : "play";
     if (/^\/mulin\/read\/[^/]+\/$/.test(p)) return "read";
     if (/^\/mulin\/(\d{4}\/|weekly\/|past\.html|teacher\.html|parent\.html|student\.html)/.test(p)) return "weekly";
     if (/^\/mulin\/(|read\/|listen\/|students\/|about\/|map\/|start\/|prism\/)$/.test(p)) return "hall";
     return "other";
   };
-  const GROUPS = [["all", "全部"], ["hall", "首頁與各館"], ["read", "文章"], ["song", "歌曲播放"], ["weekly", "每週選題"], ["other", "其他頁面"]];
+  const GROUPS = [["all", "全部"], ["hall", "首頁與各館"], ["read", "文章"], ["song", "歌曲播放"], ["weekly", "每週選題"], ["other", "其他頁面"], ["missing", "找不到的網址"]];
   const NAMES = { "/mulin/": "首頁", "/mulin/read/": "文章館", "/mulin/listen/": "歌曲館", "/mulin/students/": "學生館", "/mulin/about/": "子蘇", "/mulin/map/": "網站地圖", "/mulin/start/": "第一次來", "/mulin/prism/": "歌的稜鏡" };
   const clean = (r) => NAMES[r.path] || String(r.title || r.path).replace(/｜沐林國語文.*$/, "").replace(/｜子蘇$/, "").replace(/^〈(.*)〉$/, "$1");
   function build(d) {
     const rows = d.rows.map(r => ({ ...r, k: kind(r.path) }));
     /* 播放（影片、聲音、首頁形象影片）併回所屬頁面那一列 */
-    const pages = new Map(); rows.filter(r => r.k !== "play" && r.k !== "song").forEach(r => pages.set(r.path, { ...r, name: clean(r), play: 0, pt: 0, p7: 0 }));
+    const pages = new Map(); rows.filter(r => r.k !== "play" && r.k !== "song").forEach(r => pages.set(r.path, { ...r, name: r.k === "missing" ? "（頁面不存在）" : clean(r), play: 0, pt: 0, p7: 0 }));
     rows.filter(r => r.k === "play").forEach(r => { const base = r.path.split("#")[0]; const t = pages.get(base) || { path: base, title: "", k: kind(base), name: NAMES[base] || base, today: 0, d7: 0, total: 0, play: 0, pt: 0, p7: 0 };
       t.play += r.total; t.pt += r.today; t.p7 += r.d7; pages.set(base, t); });
     const songs = rows.filter(r => r.k === "song").map(r => ({ ...r, name: clean(r), play: r.total }));
@@ -88,7 +89,7 @@ td a{color:var(--ink);text-decoration:none}td a:hover{color:var(--o)}tr.grp td{b
   }
   function render() {
     const d = data, B = build(d), sum = (a, f) => a.reduce((s, r) => s + Number(r[f] || 0), 0);
-    const pg = d.rows.filter(r => !/#/.test(r.path)), pl = d.rows.filter(r => /#/.test(r.path));
+    const pg = d.rows.filter(r => !/#/.test(r.path) || /#404$/.test(r.path)), pl = d.rows.filter(r => /#/.test(r.path) && !/#404$/.test(r.path));
     $("asof").textContent = "臺灣時間 " + d.today + "，資料從 2026-12-08 開始累積";
     $("tiles").innerHTML = [["今天瀏覽", sum(pg, "today"), "次"], ["近 7 天瀏覽", sum(pg, "d7"), "次"], ["累計瀏覽", sum(pg, "total"), "次"], ["累計播放", sum(pl, "total"), "影片、聲音、歌曲"]]
       .map(t => `<div class="sx-tile"><small>${t[0]}</small><b>${fmt(t[1])}</b><span>${t[2]}</span></div>`).join("");
@@ -106,10 +107,10 @@ td a{color:var(--ink);text-decoration:none}td a:hover{color:var(--o)}tr.grp td{b
     $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { group = b.dataset.g; render(); });
     document.querySelectorAll("thead th").forEach(th => { th.classList.toggle("on", th.dataset.k === sortK); th.onclick = () => { sortK = th.dataset.k; render(); }; });
     const srt = a => a.sort((x, y) => sortK === "name" ? String(x.name).localeCompare(String(y.name), "zh-Hant") : (Number(y[sortK] || 0) - Number(x[sortK] || 0)) || (y.total - x.total));
-    const row = (r, isSong) => { const href = isSong ? SITE + "/mulin/listen/?s=" + r.path.split("=")[1] : SITE + r.path;
-      return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${esc(r.path.replace(/^\/mulin/, ""))}</small></td><td class="n">${fmt(r.today)}</td><td class="n">${fmt(r.d7)}</td><td class="n"><b>${fmt(r.total)}</b></td><td class="n hide-s">${isSong ? "—" : (r.play ? fmt(r.play) : "")}</td></tr>`; };
+    const row = (r, isSong) => { const href = isSong ? SITE + "/mulin/listen/?s=" + r.path.split("=")[1] : SITE + r.path.replace(/#404$/, "");
+      return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${esc(r.path.replace(/^\/mulin/, "").replace(/#404$/, ""))}</small></td><td class="n">${fmt(r.today)}</td><td class="n">${fmt(r.d7)}</td><td class="n"><b>${fmt(r.total)}</b></td><td class="n hide-s">${isSong ? "—" : (r.play ? fmt(r.play) : "")}</td></tr>`; };
     let html = "";
-    const sect = (g, label) => { const a = g === "song" ? B.songs : B.list.filter(r => r.k === g); if (!a.length) return ""; return (group === "all" ? `<tr class="grp"><td colspan="5">${label}</td></tr>` : "") + srt(a).map(r => row(r, g === "song")).join(""); };
+    const sect = (g, label) => { const a = g === "song" ? B.songs : B.list.filter(r => r.k === g); if (!a.length) return ""; return (group === "all" ? `<tr class="grp"><td colspan="5">${label}</td></tr>` : "") + (g === "missing" ? '<tr><td colspan="5" class="sx-empty">有人開了這些網址，當時網站上沒有這一頁（連結先上線、頁面還沒上架，或網址打錯）。網址後來補上了，就不用處理。</td></tr>' : "") + srt(a).map(r => row(r, g === "song")).join(""); };
     if (group === "all") html = GROUPS.slice(1).map(g => sect(g[0], g[1])).join(""); else html = sect(group, "");
     $("rows").innerHTML = html || '<tr><td colspan="5" class="sx-empty">還沒有資料。網站有人開過頁面之後，這裡就會出現。</td></tr>';
   }
