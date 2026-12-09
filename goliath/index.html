@@ -56,7 +56,10 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 @media(min-width:880px){.ghw{grid-template-columns:1.05fr 1fr;gap:20px;padding:30px 30px 20px}.ghimg{order:2}.ghtx{padding:0 0 0 10px}}
 .gt{display:grid;grid-template-columns:72px 1fr;gap:6px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:18px 20px;margin-top:2.2em}
 .gt img{width:72px;height:auto}.gt>div{display:contents}.gt h2{margin:0!important}.gt p{grid-column:1/-1;text-indent:2em;text-align:justify;text-wrap:pretty;margin:0}
-.gmid{display:flex;justify-content:center;margin:26px 0 0}
+.gmid{display:flex;flex-direction:column;align-items:center;gap:10px;margin:26px 0 0}
+.gseat{margin:0;font-size:15.5px;font-weight:700;color:#b9661a;text-align:center;text-wrap:pretty}
+.gseat b,.gseatchip b{font-size:1.15em}
+.ghchips li.gseatchip{background:#fff6ea;border-color:#b9661a;color:#b9661a}
 .gq{background:#fffdf6;border:1.5px solid var(--rule);border-radius:16px;margin:10px 0;padding:0 18px}
 .gq summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 28px 14px 0;list-style:none;position:relative;color:var(--g)}
 .gq summary::-webkit-details-marker{display:none}
@@ -77,7 +80,7 @@ body{padding-bottom:76px}
 <div class="ghimg"><img src="hero-b.jpg" alt="戴著銅盔的巨人歌利亞站在籃球框旁，頭頂快碰到籃框，身旁的小男孩抬頭看他" width="960" height="928" fetchpriority="high"></div>
 <div class="ghtx"><span class="ghtag">好康報報．活力勁教會第一期</span>
 <h1 class="gh1"><span>一顆石頭，讓巨人<em>低頭</em>；</span><span>一句文言，讓文字<em>抬頭</em>；</span><span>七個週日，讓孩子<em>出頭</em>。</span></h1>
-<ul class="ghchips"><li>免費課程</li><li>國小三到六年級</li><li>1月3日開課</li><li>只收10位</li></ul>
+<ul class="ghchips"><li>免費課程</li><li>國小三到六年級</li><li>1月3日開課</li><li class="gseatchip">只收10位，目前剩<b class="js-left">4</b>位</li></ul>
 <div class="ghbtn"><a class="btn fill" href="#form">我要報名</a><a class="btn" href="#video">▶ 先看80秒預告</a></div></div>
 </div></section>
 <main><div class="wrap gw">
@@ -92,7 +95,7 @@ body{padding-bottom:76px}
 <section class="gt in"><img src="../xm3.png" alt="小沐" width="178" height="240"><div><h2>上課的老師</h2><p>上課的是子蘇老師，國立中山大學中國文學系畢業，教國文二十餘年，七回故事、動畫和全彩手帳都出自子蘇老師之手。名額依繳交保證金的順序排定，額滿即開放候補。</p></div></section>
 <section class="gv in" id="video"><h2>▶ 80秒預告，先給孩子看</h2><div class="gvt" role="group" aria-label="選影片版本"><button type="button" aria-pressed="true" data-v="5x93GkRp6yg">動畫版</button><button type="button" aria-pressed="false" data-v="h9S7Ptl1hd0">繪本版</button></div><div class="gvf"><iframe id="gvif" src="https://www.youtube-nocookie.com/embed/5x93GkRp6yg?rel=0" title="咻——咚！週日早上來打倒巨人　招生影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>
 <script>document.querySelectorAll('.gvt button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.gvt button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});document.getElementById('gvif').src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?rel=0'})})</script>
-<div class="gmid"><a class="btn fill" href="#form">我要報名</a></div>
+<div class="gmid"><a class="btn fill" href="#form">我要報名</a><p class="gseat">只收10位，目前剩<b class="js-left">4</b>位名額</p></div>
 <section class="in"><h2>課程資訊</h2>
 <table class="gi"><tr><th>對象</th><td>國小三到六年級，限額十位，<mark>依繳交保證金的先後排順位</mark>，額滿後開放候補。</td></tr>
 <tr><th>時間</th><td>1月3日起，每週日上午<span class="nw">10:00～11:30</span>，七回課程加上結業式，共八次。</td></tr>
@@ -358,7 +361,9 @@ body{padding-bottom:76px}
 <p>填寫約五分鐘，資料只用於本期課程聯絡，不會提供給他人。線上報名的家長，表單裡勾選的約定就是正式約定，不用再簽紙本；不方便線上報名的家長，可以向老師索取紙本「報名與學習約定」，填好交回即完成報名。</p>
 <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform?embedded=true" title="報名表" loading="lazy">載入中…</iframe><p style="font-size:14.5px;color:var(--soft)">表單顯示不完整時，請<a href="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform" target="_blank" rel="noopener" style="color:var(--g);text-decoration:underline">用新視窗打開報名表</a>。</p></section>
 </div></main>
-<div class="gbar" id="gbar"><a class="btn fill" href="#form">我要報名．只收10位</a></div>
+<!-- 剩餘名額：只改下面 SEATS_LEFT 的數字，頁面三處會一起更新；改成 0 會顯示額滿、登記候補 -->
+<script>const SEATS_LEFT=4;document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".js-left").forEach(e=>e.textContent=SEATS_LEFT);{const b=document.getElementById("gbarbtn");if(b)b.textContent="我要報名．只剩"+SEATS_LEFT+"位"}if(SEATS_LEFT<=0){document.querySelectorAll(".gseatchip").forEach(e=>e.textContent="已額滿，開放候補");document.querySelectorAll(".gseat").forEach(e=>e.textContent="已額滿，現在報名列入候補，有空位依順序通知");const b=document.getElementById("gbarbtn");if(b)b.textContent="額滿，登記候補"}})</script>
+<div class="gbar" id="gbar"><a class="btn fill" href="#form" id="gbarbtn">我要報名．只剩4位</a></div>
 <aside class="cta"><div class="wrap"><img src="../xm2.png" alt=""><div><b>有問題，先問 LINE</b><p>報名、請假、補課，都用 LINE 官方帳號 @267ezyvn 聯絡子蘇老師。</p></div><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 好友</a></div></aside>
 <footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1130-1420</div></footer>
 <script>{const g=document.getElementById("gbar"),v=new Set();if(g){g.classList.add("hide");const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?v.add(e.target):v.delete(e.target));g.classList.toggle("hide",v.size>0);document.body.classList.toggle("gbar-on",v.size==0)});[document.getElementById("form"),document.querySelector(".ghbtn")].forEach(x=>x&&o.observe(x))}}
