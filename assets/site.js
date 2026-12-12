@@ -117,11 +117,34 @@ nobr(document);
     q.querySelectorAll('.op').forEach(b => b.onclick = () => { if (!multi) q.querySelectorAll('.op').forEach(x => x.classList.remove('sel')); b.classList.toggle('sel'); if (!multi) judge(q); });
     const c = q.querySelector('.chk'); if (c) c.onclick = () => judge(q);
   });
-  // 投票（目前存在本機）
+  // 投票（2026/12/12 子蘇要求：投下去就看到目前全站統計）
+  // 後端：mulin-stats Worker 的 POST /vote {k:"期號-級別", v:0|1|null}，回傳 {ok:true, c:[第一項票數, 第二項票數]}；v 為 null 只讀不投。
+  // 連不上時退回本機記錄，選擇不會遺失，下次開頁會補送。
+  const VEP = 'https://mulin-stats.chaodilemma.workers.dev/vote';
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   $$('.vote').forEach(v => {
-    const k = v.dataset.key; let saved = null; try { saved = localStorage.getItem(k); } catch (e) {}
-    const show = n => { v.querySelectorAll('.vb').forEach(b => b.classList.toggle('sel', b.dataset.v === n)); v.querySelector('.vr').hidden = false; };
-    if (saved !== null) show(saved);
-    v.querySelectorAll('.vb').forEach(b => b.onclick = () => { try { localStorage.setItem(k, b.dataset.v); } catch (e) {} show(b.dataset.v); });
+    const key = v.dataset.key, k = key.replace(/^vote-/, ''), bs = [...v.querySelectorAll('.vb')], r = v.querySelector('.vr');
+    const ask = (val) => fetch(VEP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k, v: val }) }).then(x => x.ok ? x.json() : Promise.reject()).then(d => { if (!d || !d.ok || !Array.isArray(d.c)) throw 0; return d.c; });
+    const bars = (mine, c) => {
+      const tot = c.reduce((a, b) => a + (b || 0), 0);
+      v.classList.add('done');
+      bs.forEach((b, i) => {
+        const n = c[i] || 0, pc = tot ? Math.round(n * 100 / tot) : 0;
+        b.disabled = true; b.classList.toggle('sel', String(i) === mine);
+        if (!b.dataset.t) b.dataset.t = b.textContent;
+        b.innerHTML = '<span class="vf" style="width:' + pc + '%"></span><span class="vt">' + b.dataset.t.replace(/</g, '&lt;') + (String(i) === mine ? '<em>你的選擇</em>' : '') + '</span><span class="vp">' + pc + '%<small>' + n + ' 票</small></span>';
+      });
+      r.textContent = '目前共 ' + tot + ' 人投票。'; r.hidden = false;
+    };
+    const wait = (mine, msg) => { v.classList.add('done'); bs.forEach(b => { b.disabled = true; b.classList.toggle('sel', b.dataset.v === mine); }); r.textContent = msg; r.hidden = false; };
+    const go = (mine, send) => {
+      wait(mine, '統計中……');
+      ask(send ? Number(mine) : null).then(c => { if (send) ls.set(key + '-sent', '1'); bars(mine, c); })
+        .catch(() => wait(mine, '已記下你的選擇。統計暫時連不上，晚一點再打開這頁，就能看到大家怎麼選。'));
+    };
+    const saved = ls.get(key);
+    if (saved !== null) go(saved, ls.get(key + '-sent') !== '1');
+    else { r.textContent = '投下去，就能看到大家怎麼選。'; r.hidden = false; }
+    bs.forEach(b => b.onclick = () => { if (ls.get(key) !== null) return; ls.set(key, b.dataset.v); go(b.dataset.v, true); });
   });
 })();
