@@ -11,7 +11,41 @@ const LOCKS = [{k:'match', name:'找一找'}, {k:'verb', name:'動詞配對'}, {
 const LKP = [[.395,.6],[.53,.6],[.655,.6],[.772,.6],[.887,.6]];
 const MASCOTS = ['sheep','lamb_black','sling','harp','horn','torch'];
 /* 影片不顯示「⋮」選單（下載、播放速度、子母畫面） */
-const VA = ' controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback';
+const VA = ' controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"';
+/* 自己的播放列：不用瀏覽器（含 iPhone）內建的控制列，就沒有下載、速度、AirPlay、子母畫面 */
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const VI = {play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  full: '<svg viewBox="0 0 24 24" class="ln"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', exit: '<svg viewBox="0 0 24 24" class="ln"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'};
+function player(v) {
+  v.controls = false; v.removeAttribute('controls'); v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+  const w = document.createElement('div'); w.className = 'vp';
+  v.parentNode.insertBefore(w, v); w.appendChild(v);
+  w.insertAdjacentHTML('beforeend', '<button class="vbig" aria-label="播放">' + VI.play + '</button><div class="vbar"><button class="vpp" aria-label="播放／暫停"></button><div class="vtr"><b></b></div><span class="vt">0:00</span><button class="vfs" aria-label="放大">' + VI.full + '</button></div>');
+  const big = w.querySelector('.vbig'), pp = w.querySelector('.vpp'), tr = w.querySelector('.vtr'), fill = tr.querySelector('b'), tt = w.querySelector('.vt'), fs = w.querySelector('.vfs');
+  const sync = () => { const p = v.paused || v.ended; pp.innerHTML = p ? VI.play : VI.pause; big.hidden = !p; };
+  const toggle = () => { if (v.paused || v.ended) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause(); };
+  big.onclick = toggle; pp.onclick = toggle; v.addEventListener('click', toggle);
+  ['play', 'pause', 'ended'].forEach(t => v.addEventListener(t, sync));
+  const tick = () => { const d = v.duration || 0; fill.style.width = (d ? Math.min(100, v.currentTime / d * 100) : 0) + '%'; tt.textContent = d ? fmt(v.currentTime) + ' / ' + fmt(d) : ''; };
+  v.addEventListener('timeupdate', tick); v.addEventListener('loadedmetadata', tick); v.addEventListener('seeked', tick);
+  v.addEventListener('waiting', () => w.classList.add('wait')); v.addEventListener('playing', () => w.classList.remove('wait')); v.addEventListener('pause', () => w.classList.remove('wait'));
+  const seekAt = e => { const r = tr.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); if (v.duration) v.currentTime = x * v.duration; };
+  tr.addEventListener('pointerdown', e => { e.preventDefault(); seekAt(e); try { tr.setPointerCapture(e.pointerId); } catch (x) {} tr.onpointermove = seekAt; });
+  ['pointerup', 'pointercancel'].forEach(t => tr.addEventListener(t, () => { tr.onpointermove = null; }));
+  const real = () => document.fullscreenElement === w || document.webkitFullscreenElement === w;
+  const isFs = () => real() || w.classList.contains('vfull');
+  const icon = () => { fs.innerHTML = isFs() ? VI.exit : VI.full; };
+  const css = on => { w.classList.toggle('vfull', on); document.body.classList.toggle('vlock', on); icon(); };
+  fs.onclick = () => {
+    if (isFs()) { if (real()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); css(false); return; }
+    const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+    if (!rq) { css(true); return; }
+    try { const r = rq.call(w); if (r && r.catch) r.catch(() => css(true)); } catch (x) { css(true); }
+  };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, icon));
+  sync(); tick();
+  return w;
+}
 
 /* ---------- 進度（存在這台裝置） ---------- */
 const KEY = window.XD && XD.me ? XD.stateKey(XD.me) : 'xd_box_v1';
@@ -231,9 +265,9 @@ function openStory() {
   $('#storyTitle').textContent = '第' + NUM[n - 1] + '回・故事屋';
   $('#sy').innerHTML =
     '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
-    '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video controls playsinline preload="none"' + VA + ' poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
+    '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video playsinline preload="none"' + VA + ' poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
     '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
-    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video controls playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
+    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="syGo"></button></div>';
   const prog = () => {
     const r = stRead(n), ok = r >= cnt;
@@ -244,9 +278,10 @@ function openStory() {
   };
   prog();
   const vids = [...$('#sy').querySelectorAll('video')];
+  vids.forEach(player);
   let warned = 0;
   vids.forEach(v => {
-    const k = v.dataset.k, box = v.parentNode;
+    const k = v.dataset.k, box = v.closest('.vc');
     v.addEventListener('play', () => { stopVoice(); bgm.pause(); vids.forEach(x => { if (x !== v && !x.paused) x.pause(); }); });
     if (k === 'mv') {
       v.addEventListener('ended', () => {
@@ -256,13 +291,20 @@ function openStory() {
       return;
     }
     /* 第一次讀：往前拖會被拉回看到的地方，最快 1.5 倍；往回拖可以 */
-    let maxT = 0;
+    let maxT = 0, lastT = 0, jumped = false;
     const setR = r => { v.defaultPlaybackRate = r; v.playbackRate = r; };
     const mark = () => box.querySelectorAll('.spd button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.r - v.playbackRate) < .01));
     box.querySelectorAll('.spd button').forEach(b => b.onclick = () => { setR(+b.dataset.r); mark(); });
-    v.addEventListener('timeupdate', () => { if (!v.seeking && v.currentTime <= maxT + 2) maxT = Math.max(maxT, v.currentTime); });
+    /* 只有真的在播放、一點一點往前走的時間才算看過；拖拉（不管拖得多慢）都不算 */
+    v.addEventListener('timeupdate', () => {
+      const t = v.currentTime;
+      if (jumped || v.seeking) { jumped = false; lastT = t; return; }
+      if (!v.paused && t >= lastT && t - lastT < 1.6) maxT = Math.max(maxT, t);
+      lastT = t;
+    });
     v.addEventListener('seeking', () => {
-      if (!lim(n, k) || v.currentTime <= maxT + .5) return;
+      jumped = true;
+      if (!lim(n, k) || v.currentTime <= maxT + .3) return;
       v.currentTime = maxT;
       if (Date.now() - warned > 3000) { warned = Date.now(); say(null, '要從頭看到尾，不能直接跳過喔！', 'xm'); }
     });
@@ -272,15 +314,15 @@ function openStory() {
       if (CL.on) return;
       if (lim(n, k) && maxT < (v.duration || 0) - 2.5) return;
       const s = (S.story = S.story || {}), m = (s[n] = s[n] || {}), was = stDone(n);
-      if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = v.parentNode.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; const l = v.parentNode.querySelector('.lim'); if (l) l.textContent = ''; }
+      if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = box.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; const l = box.querySelector('.lim'); if (l) l.textContent = ''; }
       prog();
       if (!was && stDone(n)) { sfx('chime'); say(null, '故事讀完了！去開寶盒吧！', 'xm'); setTimeout(() => $('#syGo').scrollIntoView({behavior: 'smooth', block: 'center'}), 600); }
       else { const nx = $('#syv' + (+k + 1)); if (nx) nx.scrollIntoView({behavior: 'smooth', block: 'start'}); }
     });
   });
-  $('#syGo').onclick = () => { vids.forEach(v => v.pause()); enterCamp(n, () => {}); };
+  $('#syGo').onclick = () => { vids.forEach(v => v.pause()); document.body.classList.remove('vlock'); enterCamp(n, () => {}); };
 }
-$('#storyBack').onclick = () => { $('#sy').querySelectorAll('video').forEach(v => v.pause()); enterCamp(N, () => {}); };
+$('#storyBack').onclick = () => { $('#sy').querySelectorAll('video').forEach(v => v.pause()); document.body.classList.remove('vlock'); enterCamp(N, () => {}); };
 
 /* ---------- 舞台 ---------- */
 const SH = {goliath_hand:.66, goliath_roar:.66, goliath_charge:.62, goliath_fallen:.3, money_bag:.26, wagon:.36, lion_lamb:.34, bear:.46, armor_stand:.52, saul_seated:.52, princess:.5, officer:.56, saul:.62};
@@ -605,8 +647,8 @@ async function openChest() {
 }
 function movie(n, then) {
   stopVoice(); bgm.pause();
-  const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline controls' + VA + '></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
-  const v = d.querySelector('#vid'); v.muted = muted; v.play().catch(() => {});
+  const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline' + VA + '></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
+  const v = d.querySelector('#vid'); player(v); v.muted = muted; v.play().catch(() => {});
   const go = () => { v.pause(); if (!muted) bgm.play().catch(() => {}); then ? then() : ovOff(); };
   d.querySelector('#vn').onclick = go; v.onended = () => setTimeout(go, 400);
 }
