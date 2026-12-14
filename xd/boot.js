@@ -95,6 +95,15 @@ function launch() {
     .catch(() => { gate(); gateMsg('寶盒打不開，請重新整理一次。'); });
 }
 
+/* ---------- 不讓圖片和影片被另存、下載 ---------- */
+const NOSAVE = 'img,video,picture,svg image';
+addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(NOSAVE)) e.preventDefault(); });
+addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(NOSAVE)) e.preventDefault(); });
+addEventListener('loadstart', e => {
+  const v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+  v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+}, true);
+
 /* ---------- 放到主畫面（手機、電腦） ---------- */
 let BIP = null, started = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; a2hs(); });

@@ -30,6 +30,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== base.origin || !u.pathname.startsWith(base.pathname)) return;
   const rel = decodeURIComponent(u.pathname.slice(base.pathname.length));
   if (!ENC.test(rel)) return;
+  if (e.request.mode === 'navigate') return; // 直接打網址開檔案，不解鎖
   e.respondWith(serve(rel, e.request, base));
 });
 

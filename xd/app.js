@@ -10,6 +10,8 @@ const ABCD = 'ＡＢＣＤ';
 const LOCKS = [{k:'match', name:'找一找'}, {k:'verb', name:'動詞配對'}, {k:'zy', name:'唸唸看'}, {k:'quiz', name:'巨人出題'}, {k:'open', name:'答一答'}];
 const LKP = [[.395,.6],[.53,.6],[.655,.6],[.772,.6],[.887,.6]];
 const MASCOTS = ['sheep','lamb_black','sling','harp','horn','torch'];
+/* 影片不顯示「⋮」選單（下載、播放速度、子母畫面） */
+const VA = ' controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback';
 
 /* ---------- 進度（存在這台裝置） ---------- */
 const KEY = window.XD && XD.me ? XD.stateKey(XD.me) : 'xd_box_v1';
@@ -229,9 +231,9 @@ function openStory() {
   $('#storyTitle').textContent = '第' + NUM[n - 1] + '回・故事屋';
   $('#sy').innerHTML =
     '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
-    '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video controls playsinline preload="none" poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
+    '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video controls playsinline preload="none"' + VA + ' poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
     '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
-    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video controls playsinline preload="none" poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
+    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video controls playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="syGo"></button></div>';
   const prog = () => {
     const r = stRead(n), ok = r >= cnt;
@@ -603,7 +605,7 @@ async function openChest() {
 }
 function movie(n, then) {
   stopVoice(); bgm.pause();
-  const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline controls></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
+  const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline controls' + VA + '></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
   const v = d.querySelector('#vid'); v.muted = muted; v.play().catch(() => {});
   const go = () => { v.pause(); if (!muted) bgm.play().catch(() => {}); then ? then() : ovOff(); };
   d.querySelector('#vn').onclick = go; v.onended = () => setTimeout(go, 400);
