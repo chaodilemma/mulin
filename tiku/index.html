@@ -1885,6 +1885,7 @@ $("tkT").addEventListener("submit",async e=>{e.preventDefault();const pw=$("tkTP
 $("tkSw").addEventListener("click",()=>{const t=$("tkT").hidden;$("tkT").hidden=!t;$("tkS").hidden=t;$("tkSw").textContent=t?"學生登入":"老師登入";
   $("tkLede").textContent=t?"老師請輸入老師密碼。":"請輸入子蘇老師給你的 EMAIL、姓名和密碼。";msg("");(t?$("tkTP"):$("tkE")).focus()});
 $("tkLine").href=LINE;
+if(/[?&]t=1\b/.test(location.search)){$("tkT").hidden=false;$("tkS").hidden=true;$("tkSw").textContent="學生登入";$("tkLede").textContent="老師請輸入老師密碼。"}
 boot();
 })();
 </script>
