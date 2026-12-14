@@ -361,6 +361,7 @@ body.web .scanv{display:none!important}
    <button class="tkgo" type="submit">登入</button>
   </form>
   <form id="tkT" hidden novalidate>
+   <label>EMAIL（管理者不用填）<input id="tkTE" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
    <label>老師密碼<input id="tkTP" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
    <button class="tkgo" type="submit">老師登入</button>
   </form>
@@ -1589,8 +1590,8 @@ const tdoc=()=>DBR.doc(`data/users/${UID}/tch`),sdoc=id=>tdoc().collection("stu"
 async function saveTD(){try{await tdoc().set(JSON.parse(JSON.stringify(TD)))}catch(e){alert("儲存失敗："+(e?.message||e?.code||e))}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clsOf=id=>TD.classes.find(c=>c.id===id);
-const NOCLS="nocls",clsOpts=cur=>`${TD.classes.some(c=>c.id===NOCLS)?"":`<option value="${NOCLS}"${cur===NOCLS?" selected":""}>未分班</option>`}${TD.classes.map(c=>`<option value="${esc(c.id)}"${c.id===cur?" selected":""}>${esc(c.name)}</option>`).join("")}`;
-async function ensureCls(cid){if(cid===NOCLS&&!clsOf(NOCLS)){TD.classes.push({id:NOCLS,name:"未分班",cards:[],sync:""});await saveTD()}}
+const noC=()=>window.TK?.role==="t"&&!TK.admin?"nocls-"+TK.tid:"nocls",clsOpts=cur=>`${TD.classes.some(c=>c.id===noC())?"":`<option value="${noC()}"${cur===noC()?" selected":""}>未分班</option>`}${TD.classes.map(c=>`<option value="${esc(c.id)}"${c.id===cur?" selected":""}>${esc(c.name)}${TKA()&&c.owner?`（${esc(tName(c.owner))}）`:""}</option>`).join("")}`;
+async function ensureCls(cid){if(cid===noC()&&!clsOf(cid)){TD.classes.push({id:cid,name:"未分班",cards:[],sync:""});await saveTD()}}
 const progOf=c=>{const s=c?.sync&&clsOf(c.sync);return (s||c)?.cards||[]};
 const stuIn=cid=>Object.entries(STU).filter(([,s])=>s.cid===cid).sort((a,b)=>(a[1].no||0)-(b[1].no||0)||a[1].name.localeCompare(b[1].name,"zh-Hant"));
 const IDX={};const itemById=id=>(IDX.m??=Object.fromEntries(IT.map(x=>[x.id,x])))[id];
@@ -1605,10 +1606,36 @@ function diag(s,cid){const st=cardStat(s),prog=progOf(clsOf(cid));
   const l=Object.entries(st).filter(([,o])=>o.st<2&&o.w>0).sort((a,b)=>b[1].w-a[1].w||a[1].s-b[1].s).map(([c])=>+c);
   for(const c of prog)if(!st[c]&&!l.includes(c))l.push(c);return l}
 /* ── 網站版（GitHub）學生帳號後台：TK 由入口頁提供；Claude 版沒有 TK，這些區塊不會出現 ── */
-const TKT=()=>window.TK?.role==="t";
-let ACC=null,ACCt=0,ACPW=null,ACLOG={},ACMSG="",IMPMSG="";
+const TKT=()=>window.TK?.role==="t",TKA=()=>TKT()&&!!TK.admin;
+let ACC=null,ACCt=0,ACPW=null,ACLOG={},ACMSG="",IMPMSG="",TDEV=null,TLIST=null,TPW=null,TMSG="";
+const tName=id=>!id?"管理者":((TLIST||TK.tchrs||[]).find(t=>t.id===id)?.name||"（已刪除的老師）");
 function accLoad(force){if(!TKT())return;if(!force&&Date.now()-ACCt<15000)return;ACCt=Date.now();
-  TK.api("/t/acct/list",{}).then(r=>{if(r?.ok){ACC=r.list;rerT()}}).catch(()=>{});TK.refresh?.()}
+  TK.api("/t/acct/list",{}).then(r=>{if(r?.ok){ACC=r.list;rerT()}}).catch(()=>{});
+  TK.api("/t/sess/list",{}).then(r=>{if(r?.ok){TDEV=r.list;rerT()}}).catch(()=>{});
+  if(TKA())TK.api("/t/tchr/list",{}).then(r=>{if(r?.ok){TLIST=r.list;rerT()}}).catch(()=>{});
+  TK.refresh?.()}
+const tMsg=p=>`${p.name}老師您好：\n這是沐林會考國文題庫的老師帳號。\n網址：${TIKU_URL}?t=1\nEMAIL：${p.email}\n密碼：${p.pw}\n打開網址後輸入 EMAIL 和密碼就能登入，會看到指派給您的班級和學生。`;
+function tchrSec(){if(!TKA())return "";const iS="min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit";
+  const rows=(TLIST||[]).map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.email)}</td><td>${t.active?(t.sess?"有登入":"沒有登入"):`<b style="color:var(--red)">已停用</b>`}</td><td>${fmtT(t.seen||t.last_login)}</td><td class="n">${TD.classes.filter(c=>(c.owner||0)===t.id).length}</td><td style="white-space:nowrap"><button class="btn sm" data-tc="reset|${t.id}">重設密碼</button> ${t.active?`<button class="btn sm" data-tc="off|${t.id}">停用</button>`:`<button class="btn sm" data-tc="on|${t.id}">啟用</button>`} <button class="btn sm" data-tc="del|${t.id}">刪除</button></td></tr>`).join("");
+  return `<h3>老師帳號（${(TLIST||[]).length} 位）</h3><p class="note">其他老師用 EMAIL 和自己的密碼登入，只看得到指派給他的班級和學生。指派方法：進入班級，在「負責老師」選這位老師。</p>
+  ${TLIST?.length?`<div class="scroll"><table class="mt"><tr><th>姓名</th><th>EMAIL</th><th>狀態</th><th>最後使用</th><th class="n">負責班級</th><th></th></tr>${rows}</table></div>`:""}
+  <form class="bar" id="tcAdd"><input id="tcName" placeholder="老師姓名" autocomplete="off" style="${iS};width:9em"><input id="tcEmail" type="email" placeholder="老師的 EMAIL" autocomplete="off" style="${iS};flex:1;min-width:13em"><button class="btn pri">新增老師</button></form>
+  ${TPW?`<div class="acpw"><p>${TPW.kind==="new"?"老師帳號已建立":"密碼已重設"}。密碼：<b>${esc(TPW.pw)}</b>（只顯示這一次）</p><textarea readonly rows="7" id="tcmsg">${esc(tMsg(TPW))}</textarea><div class="bar"><button class="btn pri" data-tc="copy">複製給老師的訊息</button><button class="btn" data-tc="hide">我記下了，關閉</button></div></div>`:""}${TMSG?`<p class="cmsg">${esc(TMSG)}</p>`:""}`}
+function devSec(){if(!TKT())return "";if(!TDEV)return `<h3>老師登入裝置</h3><p class="note">讀取中……</p>`;const A=TKA();
+  return `<h3>老師登入裝置</h3><p class="note">${A?"所有老師帳號目前登入中的裝置。":"你的帳號目前登入中的裝置。"}看到不認得的裝置，按「登出」把它踢掉。</p>
+  <div class="scroll"><table class="mt"><tr>${A?"<th>老師</th>":""}<th>裝置</th><th>登入時間</th><th>最後使用</th><th></th></tr>${TDEV.map(d=>`<tr>${A?`<td>${esc(d.name)}</td>`:""}<td>${esc(uaLbl(d.ua))}</td><td>${fmtT(d.at)}</td><td>${fmtT(d.seen)}</td><td>${d.me?"這台":`<button class="btn sm" data-sk="${d.id}">登出</button>`}</td></tr>`).join("")}</table></div>
+  ${TDEV.some(d=>!d.me)?`<div class="bar"><button class="btn" data-sk="all">${A?"登出這台以外的所有裝置（包括其他老師）":"登出我的其他裝置"}</button></div>`:""}`}
+document.addEventListener("submit",async e=>{if(e.target.id!=="tcAdd"||!TKA())return;e.preventDefault();const name=$("tcName").value.trim(),email=$("tcEmail").value.trim();TMSG="";TPW=null;
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){TMSG="請填老師姓名和正確的 EMAIL。";keepY();return}
+  const r=await TK.api("/t/tchr/new",{name,email});if(r?.ok)TPW={kind:"new",...r};else TMSG=r?.err==="dup"?"這個 EMAIL 已經是老師帳號。":"沒有建立成功，請再試一次。";accLoad(true);keepY()});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-tc],[data-sk]");if(!t||!TKT())return;e.preventDefault();
+  if(t.dataset.sk){const all=t.dataset.sk==="all";if(all&&!t.dataset.sure){t.dataset.sure=1;t.textContent="再按一次確認登出";return}await TK.api("/t/sess/kick",all?{all:1}:{id:+t.dataset.sk});accLoad(true);keepY();return}
+  const [k,id]=t.dataset.tc.split("|");TMSG="";
+  if(k==="copy"){try{await navigator.clipboard.writeText($("tcmsg").value);t.textContent="已複製"}catch(err){$("tcmsg").select()}return}
+  if(k==="hide"){TPW=null;keepY();return}
+  if((k==="reset"||k==="del"||k==="off")&&!t.dataset.sure){t.dataset.sure=1;t.textContent=k==="reset"?"再按一次確認（舊密碼失效）":k==="del"?"再按一次確認（他負責的班級回到管理者）":"再按一次確認停用";return}
+  const r=await TK.api(k==="reset"?"/t/tchr/reset":k==="del"?"/t/tchr/del":"/t/tchr/set",{id:+id,active:k==="on"?1:0});
+  if(k==="reset"&&r?.ok)TPW={kind:"reset",...r};else if(!r?.ok)TMSG="沒有完成，請再試一次。";accLoad(true);keepY()});
 const accOf=tid=>ACC?.find(a=>a.tid===tid);
 const fmtT=t=>{if(!t)return "—";const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const uaLbl=u=>{u=u||"";const dev=/iPad/.test(u)?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?"Android 手機":/Windows/.test(u)?"Windows 電腦":/Macintosh/.test(u)?"Mac":"其他裝置";const br=/Line\//.test(u)?"LINE":/EdgA?\//.test(u)?"Edge":/CriOS|Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":/Firefox|FxiOS/.test(u)?"Firefox":"";return dev+(br?"・"+br:"")};
@@ -1632,12 +1659,12 @@ function accSec(sid,s){if(!TKT())return "";const a=accOf(sid),msg=ACMSG&&typeof 
   <h4>最近作答</h4>${lg.ans.length?`<div class="scroll"><table class="mt"><tr><th>時間</th><th>題目</th><th>選</th><th>結果</th></tr>${lg.ans.map(r=>{const x=itemById(r.item);return `<tr><td>${fmtT(r.at)}</td><td>${x?`<a href="#q-${x.i}">${esc(label(x))}</a>`:esc(r.item)}</td><td>${esc(r.k)}</td><td>${r.ok?"對":`<span style="color:var(--red)">錯</span>`}</td></tr>`}).join("")}</table></div>`:`<p class="note">還沒有線上作答。</p>`}`:""}`}
 function accAll(){
   if(!TKT())return TDst==="ok"&&!window.TK?`<h3>搬到網站版</h3><p class="note">網站版（chaodilemma.github.io/mulin/tiku/）有自己的紀錄。按下面的按鈕下載這裡的班級、學生與批改紀錄（檔案約 10 MB，也帶著網站版要用的金安圖檔），再到網站版的老師工作台選這個檔案匯入。</p><div class="bar"><button class="btn" data-act="tdexp">匯出紀錄（搬到網站版用）</button><span id="expMsg" class="note"></span></div>`:"";
-  const imp=`<h3>匯入 Claude 版的紀錄</h3><p class="note">在 Claude 版的老師工作台按「匯出紀錄」，再把下載的檔案選進來。已有的班級與學生不會被蓋掉，同一題留較新的作答。</p><div class="bar"><input type="file" id="tdImp" accept=".json,application/json"><span id="impMsg" class="note">${esc(IMPMSG)}</span></div>`;
+  const imp=!TKA()?devSec():tchrSec()+devSec()+`<h3>匯入 Claude 版的紀錄</h3><p class="note">在 Claude 版的老師工作台按「匯出紀錄」，再把下載的檔案選進來。已有的班級與學生不會被蓋掉，同一題留較新的作答。</p><div class="bar"><input type="file" id="tdImp" accept=".json,application/json"><span id="impMsg" class="note">${esc(IMPMSG)}</span></div>`;
   if(!ACC)return `<h3>學生帳號</h3><p class="note">讀取中……</p>`+imp;
   const rows=ACC.map(a=>{const s=STU[a.tid],c=s&&clsOf(s.cid);return `<tr><td>${s?`<a href="#stu-${esc(a.tid)}">${esc(a.name)}</a>`:esc(a.name)}</td><td>${esc(c?.name||"")}</td><td>${esc(a.email)}</td><td>${accState(a)}</td><td>${fmtT(a.seen||a.last_login)}</td><td class="n">${mins(a.use7)}</td><td class="n">${a.n7}</td><td class="n">${a.n?Math.round(a.c/a.n*100)+"%":"—"}</td></tr>`}).join("");
   const iS="min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit";
   return `<h3>新增學生帳號</h3><p class="note">填姓名、EMAIL、班級，按「建立」就同時建好學生和帳號。還沒分班就選「未分班」，之後到學生頁換班。</p>
-  <form class="bar" id="acQuick"><input id="aqName" placeholder="學生姓名" autocomplete="off" style="${iS};width:9em"><input id="aqEmail" type="email" placeholder="學生的 EMAIL" autocomplete="off" style="${iS};flex:1;min-width:13em"><select id="aqCls" style="${iS}">${clsOpts(NOCLS)}</select><button class="btn pri">建立</button></form>
+  <form class="bar" id="acQuick"><input id="aqName" placeholder="學生姓名" autocomplete="off" style="${iS};width:9em"><input id="aqEmail" type="email" placeholder="學生的 EMAIL" autocomplete="off" style="${iS};flex:1;min-width:13em"><select id="aqCls" style="${iS}">${clsOpts(noC())}</select><button class="btn pri">建立</button></form>
   ${ACPW?.home?pwBox():""}${ACMSG&&ACMSG.home?`<p class="cmsg">${esc(ACMSG.t)}</p>`:""}
   <h3>學生帳號（${ACC.length} 個）</h3><p class="note">「使用中」是 3 分鐘內有操作；連續 60 分鐘沒有操作會自動登出。使用時間只算有操作的分鐘。</p>${ACC.length?`<div class="scroll"><table class="mt"><tr><th>姓名</th><th>班級</th><th>EMAIL</th><th>狀態</th><th>最後活動</th><th class="n">近 7 天使用</th><th class="n">近 7 天作答</th><th class="n">答對率</th></tr>${rows}</table></div>`:""}`+imp}
 document.addEventListener("submit",async e=>{if(e.target.id!=="acQuick"||!TKT())return;e.preventDefault();
@@ -1672,13 +1699,13 @@ document.addEventListener("change",async e=>{if(e.target.id!=="tdImp"||!TKT())re
 V.teach=()=>{crumb([["老師工作台"]]);
   if(TDst!=="ok")return `<h2>老師工作台</h2><p class="empty">${TDst==="off"?"這個檢視無法存取資料庫。請登入後在 Claude 裡開啟題庫。":TDst==="slow"?"資料庫一直沒有回應，請稍後再試。":"讀取資料中……"}</p>`;
   return `<h2>老師工作台</h2><p class="lede">班級、學生與作答紀錄存在${window.TK?"雲端後台":"你的帳號裡"}，只有你看得到，換電腦也在。流程：建立班級與學生 → 批改試卷 → 看診斷 → 印學習單 → 批改學習單，直到每張方法卡都熟練。</p>
-  <h3>班級</h3>${TD.classes.length?`<div class="qg">${TD.classes.map(c=>{const n=stuIn(c.id).length;return `<div class="qc"><b>${esc(c.name)}</b><small>學生 ${n} 人${c.sync?`・進度同 ${esc(clsOf(c.sync)?.name||"")}`:""}・進度 ${progOf(c).length} 張卡</small><a class="btn" href="#cls-${c.id}">進入班級</a></div>`}).join("")}</div>`:`<p class="note">還沒有班級。</p>`}
+  <h3>班級</h3>${TD.classes.length?`<div class="qg">${TD.classes.map(c=>{const n=stuIn(c.id).length;return `<div class="qc"><b>${esc(c.name)}</b><small>學生 ${n} 人${c.sync?`・進度同 ${esc(clsOf(c.sync)?.name||"")}`:""}・進度 ${progOf(c).length} 張卡${TKA()?`・負責：${esc(tName(c.owner))}`:""}</small><a class="btn" href="#cls-${c.id}">進入班級</a></div>`}).join("")}</div>`:`<p class="note">還沒有班級。</p>`}
   <form class="bar" id="addCls"><input id="clsName" placeholder="新班級名稱，例如：九年十班" style="flex:1;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"><button class="btn pri">新增班級</button></form>${accAll()}`};
 V.cls=id=>{const c=clsOf(id);if(!c)return V.teach();crumb([["老師工作台","teach"],[c.name]]);
   const ss=stuIn(id),prog=progOf(c),C=D.meta.cards;
   const heat=prog.length&&ss.length?`<div class="scroll"><table class="mt"><tr><th>學生</th>${prog.map(n=>`<th title="${esc(C[n].name)}"><a href="#card-${n}">${cnum(n)}</a></th>`).join("")}</tr>${ss.map(([sid,s])=>{const st=cardStat(s);return `<tr><td><a href="#stu-${sid}">${esc(s.name)}</a></td>${prog.map(n=>{const o=st[n];const v=o?o.st:0;return `<td style="color:${STC[v]}">${ST[v]}${o?`<br><small>${o.n-o.w}/${o.n}</small>`:""}</td>`}).join("")}</tr>`}).join("")}</table></div>`:"";
   return `<h2>${esc(c.name)}</h2>
-  <div class="bar"><a class="btn pri" href="#grade-${id}">批改作答</a><button class="btn" data-sheet="c|${id}">印全班學習單</button><span class="sp"></span><button class="btn" data-act="clsdel" data-id="${id}">刪除班級</button></div>
+  <div class="bar"><a class="btn pri" href="#grade-${id}">批改作答</a><button class="btn" data-sheet="c|${id}">印全班學習單</button>${TKA()?`<label>負責老師：<select data-cowner="${esc(id)}" style="min-height:40px"><option value="0">管理者（我）</option>${(TLIST||TK.tchrs||[]).map(t=>`<option value="${t.id}"${(c.owner||0)===t.id?" selected":""}>${esc(t.name)}${t.active?"":"（停用）"}</option>`).join("")}</select></label>`:""}<span class="sp"></span><button class="btn" data-act="clsdel" data-id="${id}">刪除班級</button></div>
   <h3>進度（方法卡）</h3><p class="note">勾選這個班已經教過、正在練的方法卡。也可以設定和另一班同進度。</p>
   <div class="bar"><label>進度同：<select data-sync="${id}"><option value="">（自己設定）</option>${TD.classes.filter(x=>x.id!==id&&!x.sync).map(x=>`<option value="${x.id}"${c.sync===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label></div>
   ${c.sync?`<p class="note">目前使用「${esc(clsOf(c.sync)?.name||"")}」的進度：${prog.map(cnum).join("、")||"尚未設定"}</p>`:`<div class="chips">${(D.meta.cardGroups||[]).flatMap(([,ns])=>ns).map(n=>`<button class="chip" data-prog="${id}|${n}" aria-pressed="${prog.includes(n)}">${cnum(n)} ${esc(C[n].name)}</button>`).join("")}</div>`}
@@ -1763,6 +1790,7 @@ document.addEventListener("submit",async e=>{
     for(const l of lines){const m=l.match(/^(\d+)\s*[、.．\s]\s*(.+)$/);try{await sdoc(nid()).set({name:m?m[2]:l,no:m?+m[1]:0,cid,recs:{}});ok++}catch(err){alert("加入學生失敗："+(err?.message||err?.code||err));break}}
     if(ta&&ok===lines.length)ta.value=""}});
 document.addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset.cowner){const c=clsOf(t.dataset.cowner);if(!c)return;c.owner=+t.value||0;await saveTD();return}
   if(t.dataset.mvcls){const sid=t.dataset.mvcls,st=STU[sid];if(!st)return;await ensureCls(t.value);try{await sdoc(sid).set({...st,cid:t.value})}catch(err){alert("換班失敗："+(err?.message||err))}return}
   if(t.dataset.sync){const c=clsOf(t.dataset.sync);c.sync=t.value;await saveTD();return}
   if(t.dataset.gsrc!==undefined){GR.src=t.value;GR.mk={};GR.ab={};keepY();return}
@@ -1779,7 +1807,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-prog
   else if(a==="tdexp"){const d=new Date(),fn=`老師工作台紀錄_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`,m=$("expMsg");
     try{if(m)m.textContent="準備檔案中……";const packs={mk_j:await loadPack("mk_j").catch(()=>null)};await dlP;const r=await save(fn,new Blob([JSON.stringify({v:1,t:Date.now(),tch:TD,stu:STU,sheet:SHEETS,packs})],{type:"application/json"}));if(m)m.textContent=r?.status==="saved"?"已下載。":"已完成。"}catch(err){if(m)m.textContent="下載沒有完成："+(err?.message||err?.code||err)}}
   else if(a==="gmode"){GR.mode=GR.mode==="grid"?"paste":"grid";keepY()}
-  else if(a==="clsdel"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="再按一次確認刪除（學生紀錄保留）";return}TD.classes=TD.classes.filter(c=>c.id!==t.dataset.id);await saveTD();location.hash="teach"}
+  else if(a==="clsdel"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="再按一次確認刪除（學生紀錄保留）";return}TD.classes=TD.classes.filter(c=>c.id!==t.dataset.id);TD._drop=[t.dataset.id];await saveTD();delete TD._drop;location.hash="teach"}
   else if(a==="studel"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="再按一次確認刪除";return}await sdoc(t.dataset.id).delete();location.hash="teach"}});
 
 const raw=$("data").textContent.trim();
@@ -1834,7 +1862,7 @@ function mkDB(){const C={tch:null,stu:{},sheet:{}},L={tch:[],stu:[],sheet:[]};le
   const cp=v=>JSON.parse(JSON.stringify(v));
   const sDoc=()=>({exists:!!C.tch,data:()=>cp(C.tch)}),sCol=c=>({docs:Object.entries(C[c]).map(([id,v])=>({id,data:()=>cp(v)}))});
   const fire=()=>{L.tch.forEach(f=>f(sDoc()));L.stu.forEach(f=>f(sCol("stu")));L.sheet.forEach(f=>f(sCol("sheet")))};
-  async function load(){const r=await api("/t/all",{});if(!r?.ok)throw new Error("load");C.tch=r.tch;C.stu=r.stu||{};C.sheet=r.sheet||{};last=Date.now();fire()}
+  async function load(){const r=await api("/t/all",{});if(!r?.ok)throw new Error("load");C.tch=r.tch;C.stu=r.stu||{};C.sheet=r.sheet||{};if(window.TK)TK.tchrs=r.tchrs||[];last=Date.now();fire()}
   const refresh=force=>{if(inflight)return inflight;if(!force&&Date.now()-last<15000)return Promise.resolve();return inflight=load().catch(()=>{}).finally(()=>{inflight=null})};
   const ready=()=>last?Promise.resolve():(inflight||(inflight=load().finally(()=>{inflight=null})));
   const col=c=>({onSnapshot(cb,err){L[c].push(cb);ready().then(()=>cb(sCol(c)),e=>err&&err(e));return()=>{}},
@@ -1879,7 +1907,7 @@ async function logout(){if(ROLE==="s"){clearTimeout(aT);clearTimeout(dT);await f
   await api(ROLE==="t"?"/t/logout":"/logout",{},true).catch(()=>{});
   if(ROLE==="s")clearStu();LS.removeItem("tk-tok");LS.removeItem("tk-ttok");await kput(null).catch(()=>{});location.replace(location.pathname)}
 function badge(){const h=document.querySelector("header.top .in");if(!h)return;const b=document.createElement("span");b.className="tkme";
-  b.innerHTML=`<span></span><button class="btn sm" type="button">登出</button>`;b.firstChild.textContent=ROLE==="t"?"老師":(ME?.name||"");
+  b.innerHTML=`<span></span><button class="btn sm" type="button">登出</button>`;b.firstChild.textContent=ROLE==="t"?(TK.admin?"管理者":(TK.tname||"老師")+"老師"):(ME?.name||"");
   b.querySelector("button").onclick=()=>{if(confirm(ROLE==="t"?"要登出老師帳號嗎？":"要登出嗎？練習紀錄已經存在雲端，下次登入會接著用。"))logout()};h.appendChild(b)}
 function a2hs(){if(!STARTED||matchMedia("(display-mode: standalone)").matches||navigator.standalone||LS.getItem("tk-a2hs")||$("tka"))return;
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);if(!BIP&&!ios)return;
@@ -1897,7 +1925,7 @@ async function start(role,j){ROLE=role;ME=j.me||null;lastAct=Date.now();msg("打
   if(!sw){fallback(key);navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.unregister()).catch(()=>{});
     const pr=await decFetch("ping.json",key).then(r=>r.json()).catch(e=>({err:(e&&e.name||"")+" "+(e&&e.message||e)}));
     if(pr.ok!==1)throw new Error("dec "+(pr.err||"bad").slice(0,80))}
-  window.TK={role,kid:role==="s",me:ME,api:(p,b)=>api(p,b),ans,logout,refresh:null};
+  window.TK={role,kid:role==="s",me:ME,api:(p,b)=>api(p,b),ans,logout,refresh:null,admin:role==="t"&&(j.role||"a")==="a",tid:j.tid||0,tname:j.name||"",tchrs:[]};
   if(role==="t"){const m=mkDB();TK.db=m.db;TK.user={id:async()=>"t"};TK.refresh=m.refresh}else patchLS();
   document.body.classList.toggle("kid",role==="s");document.body.classList.add("web");
   const s=document.createElement("script");s.textContent=$("tkapp").textContent;document.body.appendChild(s);
@@ -1922,15 +1950,15 @@ $("tkS").addEventListener("submit",async e=>{e.preventDefault();const b={email:$
     clearStu();LS.removeItem("tk-ttok");for(const [k,v] of Object.entries(j.st||{}))if(SYNC.includes(k)&&v!=null)_set.call(LS,k,v);
     _set.call(LS,"tk-tok",j.tok);_set.call(LS,"tk-em",b.email);_set.call(LS,"tk-nm",b.name);await start("s",j)}
   catch(err){busy(false);msg(String(err?.message).startsWith("dec")?`題庫解不開，請把這個畫面截圖給子蘇老師（${err.message}）。`:"連不上伺服器，請確認網路後再試。",1)}});
-$("tkT").addEventListener("submit",async e=>{e.preventDefault();const pw=$("tkTP").value.normalize("NFKC").trim();if(!pw)return;busy(true);msg("登入中……");
-  try{const j=await api("/t/login",{pw},true);
-    if(!j.ok){busy(false);msg(j.err==="lock"?`嘗試太多次，請 ${j.wait||15} 分鐘後再試。`:"老師密碼不對。",1);return}
+$("tkT").addEventListener("submit",async e=>{e.preventDefault();const email=$("tkTE").value.trim();let pw=$("tkTP").value.normalize("NFKC").trim();if(!pw)return;if(email)pw=pw.toLowerCase();busy(true);msg("登入中……");
+  try{const j=await api("/t/login",{email,pw},true);
+    if(!j.ok){busy(false);msg(j.err==="lock"?`嘗試太多次，請 ${j.wait||15} 分鐘後再試。`:j.err==="off"?"這個老師帳號已停用，請和管理者聯絡。":j.err==="setup"?"題庫還在準備中，請稍後再試。":email?"EMAIL 或密碼不對。":"老師密碼不對。",1);return}
     LS.removeItem("tk-tok");_set.call(LS,"tk-ttok",j.ttok);await start("t",j)}
   catch(err){busy(false);msg(String(err?.message).startsWith("dec")?`題庫解不開，請把這個畫面截圖給子蘇老師（${err.message}）。`:"連不上伺服器，請確認網路後再試。",1)}});
 $("tkSw").addEventListener("click",()=>{const t=$("tkT").hidden;$("tkT").hidden=!t;$("tkS").hidden=t;$("tkSw").textContent=t?"學生登入":"老師登入";
-  $("tkLede").textContent=t?"老師請輸入老師密碼。":"請輸入子蘇老師給你的 EMAIL、姓名和密碼。";msg("");(t?$("tkTP"):$("tkE")).focus()});
+  $("tkLede").textContent=t?"老師請輸入 EMAIL 和密碼；管理者只填密碼。":"請輸入子蘇老師給你的 EMAIL、姓名和密碼。";msg("");(t?$("tkTP"):$("tkE")).focus()});
 $("tkLine").href=LINE;
-if(/[?&]t=1\b/.test(location.search)){$("tkT").hidden=false;$("tkS").hidden=true;$("tkSw").textContent="學生登入";$("tkLede").textContent="老師請輸入老師密碼。"}
+if(/[?&]t=1\b/.test(location.search)){$("tkT").hidden=false;$("tkS").hidden=true;$("tkSw").textContent="學生登入";$("tkLede").textContent="老師請輸入 EMAIL 和密碼；管理者只填密碼。"}
 boot();
 })();
 </script>
