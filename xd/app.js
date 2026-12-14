@@ -168,7 +168,7 @@ function enterCamp(n, after) {
   N = n; const c = CH[n - 1];
   show('camp'); music('M1');
   $('#camp').style.backgroundImage = 'url(img/b/' + c.cover + '.webp)';
-  $('#camp').style.backgroundPosition = (n === 1 ? '48%' : '60%') + ' center';
+  $('#camp').style.backgroundPosition = (n === 1 ? '48%' : '60%') + ' 0';
   $('#campTitle').textContent = '第' + NUM[n - 1] + '回・' + c.place;
   const bn = $('#campBanner');
   if (c.banner) { bn.src = 'img/b/' + c.banner + '.webp'; bn.alt = c.title; bn.style.display = ''; $('#campName').textContent = ''; }
