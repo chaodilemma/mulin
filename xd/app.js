@@ -60,12 +60,14 @@ const nDone = () => CH.filter(c => S.done[c.n]).length;
 const voice = new Audio(), bgm = new Audio();
 bgm.loop = true; bgm.volume = .16;
 let muted = false; try { muted = localStorage.getItem('xd_mute') === '1'; } catch (e) {}
-let token = 0;
+let token = 0, bgmOn = false; // 背景音樂只在封面、地圖、課堂模式設定頁
 const sfx = n => { if (muted) return; const a = new Audio('sfx/' + n + '.mp3'); a.volume = .8; a.play().catch(() => {}); };
 function music(n) {
+  bgmOn = true;
   if (bgm.dataset.n !== n) { bgm.dataset.n = n; bgm.src = 'm/' + n + '.mp3'; }
   if (!muted) bgm.play().catch(() => {});
 }
+function quiet() { bgmOn = false; bgm.pause(); }
 const duck = on => { bgm.volume = on ? .05 : .16; };
 function stopVoice() { token++; voice.pause(); bubble(null); duck(false); }
 function playFile(src, onStart) {
@@ -104,7 +106,7 @@ function sndIcons() {
 document.addEventListener('click', e => {
   const b = e.target.closest('.snd'); if (!b) return;
   muted = !muted; try { localStorage.setItem('xd_mute', muted ? '1' : '0'); } catch (er) {}
-  if (muted) { bgm.pause(); voice.pause(); } else bgm.play().catch(() => {});
+  if (muted) { bgm.pause(); voice.pause(); } else if (bgmOn) bgm.play().catch(() => {});
   sndIcons();
 });
 
@@ -159,6 +161,18 @@ function renderTitle() {
 }
 $('#goPlay').onclick = () => { music('M0'); openMap(); };
 $('#goPocket').onclick = () => { music('M0'); openPocket('title'); };
+$('#goSong').onclick = () => { music('M0'); themeSong(); };
+
+/* ---------- 主題曲〈咻——咚〉：封面按鈕、收成關片尾、課堂模式開場 ---------- */
+function themeSong(then, skip) {
+  stopVoice(); bgm.pause();
+  const d = ov('<h2>主題曲〈咻——咚〉</h2><video id="tsv" src="v/t.mp4" poster="img/vp/theme.webp" playsinline' + VA + '></video><div class="row"><button class="btn" id="tsx">' + (skip || '關閉') + '</button></div>');
+  const v = d.querySelector('#tsv'); player(v);
+  const r = v.play(); if (r && r.catch) r.catch(() => {});
+  let done = false;
+  const go = () => { if (done) return; done = true; v.pause(); document.body.classList.remove('vlock'); if (!muted && bgmOn) bgm.play().catch(() => {}); if (then) then(); else ovOff(); };
+  d.querySelector('#tsx').onclick = go; v.addEventListener('ended', () => setTimeout(go, 800));
+}
 $('#goClass').onclick = async () => { if (window.XD && !(await XD.needTeacher())) return; music('M0'); classSetup(); };
 
 /* ---------- 地圖 ---------- */
@@ -201,7 +215,7 @@ function goCamp(n, el) {
 let N = 1;
 function enterCamp(n, after) {
   N = n; const c = CH[n - 1];
-  show('camp'); music('M1');
+  show('camp'); quiet();
   $('#camp').style.backgroundImage = 'url(img/b/' + c.cover + '.webp)';
   $('#camp').style.backgroundPosition = (n === 1 ? '48%' : '60%') + ' 0';
   $('#campTitle').textContent = '第' + NUM[n - 1] + '回・' + c.place;
@@ -261,7 +275,7 @@ const lim = (n, k) => !CL.on && !(window.XD && XD.isTeacher()) && !((S.story || 
 function needStory(n) { return !CL.on && !(window.XD && XD.isTeacher()) && !S.done[n] && !((S.locks || {})[n] > 0) && !stDone(n); }
 function openStory() {
   const n = N, c = CH[n - 1], cnt = STORY[n], o = (S.story || {})[n] || {};
-  show('story'); bgm.pause();
+  show('story'); quiet();
   $('#storyTitle').textContent = '第' + NUM[n - 1] + '回・故事屋';
   $('#sy').innerHTML =
     '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
@@ -552,7 +566,7 @@ function startReading() {
   const n = N, c = CH[n - 1];
   if (!c.reading) return;
   P = {n, li: 5, reading: true, list: c.reading.map(q => ({t: 'rq', q})), i: 0, grapes: 0, first: []};
-  show('play'); music('M1');
+  show('play'); quiet();
   $('#playTitle').textContent = '第' + NUM[n - 1] + '回・閱讀挑戰';
   const st = $('#stage'); st.innerHTML = ''; st.style.backgroundImage = 'url(img/bg/' + n + '.webp)';
   st.insertAdjacentHTML('beforeend', '<img class="xm" src="img/xm_cheer.webp" alt="小沐" style="width:20%;left:12%;bottom:6%"><div class="vine" id="vine"></div>');
@@ -649,7 +663,7 @@ function movie(n, then) {
   stopVoice(); bgm.pause();
   const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline' + VA + '></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
   const v = d.querySelector('#vid'); player(v); v.muted = muted; v.play().catch(() => {});
-  const go = () => { v.pause(); if (!muted) bgm.play().catch(() => {}); then ? then() : ovOff(); };
+  const go = () => { v.pause(); document.body.classList.remove('vlock'); if (!muted && bgmOn) bgm.play().catch(() => {}); then ? then() : ovOff(); };
   d.querySelector('#vn').onclick = go; v.onended = () => setTimeout(go, 400);
 }
 async function tease(n) {
@@ -735,7 +749,7 @@ function startFinal() {
   CH.forEach(c => c.verbs.forEach(v => pool.push({c: v[0], m: v[1], n: c.n})));
   P = {n: 6, li: 3, final: true, hp: 5, i: 0, list: shuf(pool).slice(0, 12).map(x => ({t:'fq', x}))};
   N = 6;
-  show('play'); music('M1');
+  show('play'); quiet();
   $('#playTitle').textContent = '收成關・打倒巨人';
   stageBase(6, 'battle');
   const hp = document.createElement('div'); hp.className = 'hp'; hp.id = 'hp'; $('#stage').appendChild(hp); drawHp();
@@ -773,7 +787,12 @@ async function finalWin() {
   sfx('thud'); await gv('j10'); await gv('g23');
   S.final = true; save();
   rec('final', 0);
-  const d = ov('<img class="art glow" src="img/chest_open.webp" alt=""><h2>咻——咚！巨人倒下了！</h2><p>七個寶盒都打開了，七回的文言字，你全都帶回家了。</p><div class="row"><button class="btn" id="mv">再看一段音樂劇</button><button class="btn ghost" id="pk2">打開口袋</button></div>');
+  winCard(true);
+  setTimeout(() => { if ($('#ov').classList.contains('on') && $('#ovc #wct')) themeSong(() => winCard(), '略過片尾'); }, 3500);
+}
+function winCard(first) {
+  const d = ov('<img class="art glow" src="img/chest_open.webp" alt=""><h2>咻——咚！巨人倒下了！</h2><p>七個寶盒都打開了，七回的文言字，你全都帶回家了。</p>' + (first ? '<p class="tip" id="wct">片尾：主題曲〈咻——咚〉馬上開始……</p>' : '') + '<div class="row"><button class="btn" id="ts2">♪ 再唱一次主題曲</button><button class="btn ghost" id="mv">再看一段音樂劇</button><button class="btn ghost" id="pk2">打開口袋</button></div>');
+  d.querySelector('#ts2').onclick = () => themeSong(() => winCard());
   d.querySelector('#mv').onclick = () => movie(6, null);
   d.querySelector('#pk2').onclick = () => { ovOff(); openPocket('map'); };
 }
@@ -890,8 +909,9 @@ function split() {
 }
 function classSetup() {
   let n = 1, mode = 'team', m = [0, 2];
-  const d = ov('<h2>課堂模式</h2><p>老師只要點孩子說的答案，答對就自動加分。</p><div id="cs"></div><div class="row"><button class="btn ghost" id="cl">課堂紀錄</button><button class="btn ghost" id="cx">取消</button><button class="btn" id="cg">開始</button></div>');
+  const d = ov('<h2>課堂模式</h2><div class="row" style="margin:4px 0 10px"><button class="btn" id="csSong">♪ 全班唱主題曲</button></div><p>老師只要點孩子說的答案，答對就自動加分。</p><div id="cs"></div><div class="row"><button class="btn ghost" id="cl">課堂紀錄</button><button class="btn ghost" id="cx">取消</button><button class="btn" id="cg">開始</button></div>');
   d.querySelector('#cl').onclick = () => openLog();
+  d.querySelector('#csSong').onclick = () => themeSong(classSetup);
   const draw = () => {
     const [a, b] = split();
     d.querySelector('#cs').innerHTML =
