@@ -344,6 +344,7 @@ body.tkg{background:#fdf8ec;margin:0}
 .tka svg{vertical-align:-3px}
 .tka .go{background:#fff;color:#7E5499;border:0;border-radius:99px;height:40px;padding:0 14px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
 .tka .x{background:none;border:0;color:#fff;font-size:24px;width:36px;height:36px;cursor:pointer}
+body.web .scanv{display:none!important}
 </style>
 </head>
 <body class="tkg">
@@ -1774,19 +1775,33 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;a2hs()});
 addEventListener("appinstalled",()=>{_set.call(LS,"tk-a2hs","1");$("tka")?.remove()});
 const msg=(t,err)=>{const m=$("tkM");if(!m)return;m.textContent=t;m.classList.toggle("err",!!err)};
 const busy=on=>document.querySelectorAll("#tkg button,#tkg input").forEach(x=>x.disabled=on);
-const okBrowser=()=>"serviceWorker" in navigator&&!!window.crypto?.subtle&&!!window.indexedDB&&typeof DecompressionStream==="function";
+const okBrowser=()=>!!window.crypto?.subtle&&typeof DecompressionStream==="function";
+const OF=window.fetch.bind(window);
 async function api(p,b={},noKick){
-  const r=await fetch(API+p,{method:"POST",body:JSON.stringify({...b,tok:LS.getItem("tk-tok")||undefined,ttok:LS.getItem("tk-ttok")||undefined})});
+  const r=await OF(API+p,{method:"POST",body:JSON.stringify({...b,tok:LS.getItem("tk-tok")||undefined,ttok:LS.getItem("tk-ttok")||undefined})});
   const j=await r.json().catch(()=>({ok:false}));if(r.status===401&&!noKick)kicked();return j}
 /* 解密鑰匙：存進 IndexedDB（不可匯出的 CryptoKey），sw.js 從這裡讀 */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("tk",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function kput(v){const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("k","readwrite"),s=tx.objectStore("k");v?s.put(v,"key"):s.delete("key");tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});d.close();navigator.serviceWorker?.controller?.postMessage("key")}
+async function kput(v){if(!window.indexedDB)return;const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("k","readwrite"),s=tx.objectStore("k");v?s.put(v,"key"):s.delete("key");tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});d.close();navigator.serviceWorker?.controller?.postMessage("key")}
+/* 優先用 sw.js 解密；瀏覽器不支援（或註冊失敗）就改在頁面裡解密 */
 async function swReady(){
-  await navigator.serviceWorker.register("sw.js?v="+VER+"&d="+encodeURIComponent(DATA),{scope:"./"});
-  await navigator.serviceWorker.ready;
+  if(!("serviceWorker" in navigator)||!window.indexedDB)return false;
+  try{await navigator.serviceWorker.register("sw.js?v="+VER+"&d="+encodeURIComponent(DATA),{scope:"./"});
+    await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(0),8000))])}catch(e){return false}
   if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,5000)});
-  if(!navigator.serviceWorker.controller){if(sessionStorage.getItem("tk-rl"))throw new Error("sw");sessionStorage.setItem("tk-rl","1");location.reload();await new Promise(()=>{})}
-  sessionStorage.removeItem("tk-rl")}
+  if(!navigator.serviceWorker.controller){if(sessionStorage.getItem("tk-rl"))return false;sessionStorage.setItem("tk-rl","1");location.reload();await new Promise(()=>{})}
+  sessionStorage.removeItem("tk-rl");return true}
+function relOf(u){try{const x=new URL(u,location.href),base=new URL("./",location.href).pathname;if(x.origin!==location.origin||!x.pathname.startsWith(base))return null;
+  const r=decodeURIComponent(x.pathname.slice(base.length));return r==="data.json"||/^img\/[\w.\-\/]+$/.test(r)?r:null}catch(e){return null}}
+async function decFetch(rel,key){const r=await OF(DATA+rel+".x?v="+VER);if(!r.ok)return new Response("",{status:r.status});const buf=await r.arrayBuffer();
+  let pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12));const json=rel.endsWith(".json");
+  if(json)pt=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return new Response(pt,{headers:{"Content-Type":json?"application/json; charset=utf-8":rel.endsWith(".png")?"image/png":"image/jpeg"}})}
+function fallback(key){const BL={};
+  window.fetch=(u,o)=>{const r=relOf(typeof u==="string"?u:u?.url);return r?decFetch(r,key):OF(u,o)};
+  const fix=im=>{const s=im.getAttribute("src"),r=s&&!s.startsWith("blob:")&&relOf(s);if(!r)return;(BL[r]??=decFetch(r,key).then(x=>x.blob()).then(b=>URL.createObjectURL(b))).then(u=>{if(im.getAttribute("src")===s)im.src=u}).catch(()=>{})};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes"){if(m.target.tagName==="IMG")fix(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.tagName==="IMG")fix(n);n.querySelectorAll?.("img").forEach(fix)})}})
+    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src"]})}
 /* 老師資料：模仿 Claude 版 db 的 doc/collection/onSnapshot，改存 Cloudflare */
 function mkDB(){const C={tch:null,stu:{},sheet:{}},L={tch:[],stu:[],sheet:[]};let last=0,inflight=null;
   const cp=v=>JSON.parse(JSON.stringify(v));
@@ -1838,10 +1853,10 @@ function a2hs(){if(!STARTED||matchMedia("(display-mode: standalone)").matches||n
   document.body.appendChild(d)}
 async function start(role,j){ROLE=role;ME=j.me||null;msg("打開題庫中……");
   const raw=Uint8Array.from(atob(j.key),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-  await swReady();await kput(key);
+  if(await swReady())await kput(key);else fallback(key);
   window.TK={role,kid:role==="s",me:ME,api:(p,b)=>api(p,b),ans,logout,refresh:null};
   if(role==="t"){const m=mkDB();TK.db=m.db;TK.user={id:async()=>"t"};TK.refresh=m.refresh}else patchLS();
-  document.body.classList.toggle("kid",role==="s");
+  document.body.classList.toggle("kid",role==="s");document.body.classList.add("web");
   const s=document.createElement("script");s.textContent=$("tkapp").textContent;document.body.appendChild(s);
   document.body.classList.remove("tkg");$("tkg").remove();badge();STARTED=true;setTimeout(a2hs,1500);flush()}
 async function boot(){
