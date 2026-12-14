@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script>window.XD_V="12141703"</script>
+<head><script>window.XD_V="12141751"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咻——咚！文言小寶盒｜沐林國語文</title>
@@ -247,6 +247,30 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:10px 12
 .team.out{opacity:.45}
 .team kbd{font:inherit;font-size:13px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 6px}
 </style>
+<section id="story" class="screen">
+  <div class="bar"><button class="ib" id="storyBack" aria-label="回營地"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="storyTitle"></h1><button class="ib snd" aria-label="聲音開關"></button></div>
+  <div class="sy" id="sy"></div>
+</section>
+<style>
+#story{background:var(--grape)}
+.sy{max-width:1000px;width:100%;margin:0 auto;padding:4px 14px 34px;color:#fff}
+.sy h2{font-size:21px;margin:16px 4px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sy h2 small{font-size:15px;font-weight:400;color:#e6dcf5}
+.sy .pbar{height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;flex:1;min-width:110px}
+.sy .pbar b{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.sy .vc{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 10px 10px;margin:0 0 12px;box-shadow:0 6px 18px rgba(0,0,0,.3);scroll-margin-top:12px}
+.sy .vc video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block}
+.sy .vh{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-weight:700;font-size:17px}
+.sy .vh i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--paper2);font-style:normal;font-size:15px}
+.sy .vh i.ok{background:var(--leaf);color:#fff}
+.sy .grid{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media (min-width:900px){.sy .grid{grid-template-columns:1fr 1fr}}
+.sy .go{display:flex;justify-content:center;margin:18px 0 6px}
+.sp.sty{background:#fff4d6}
+.sp.sty small{font-size:13px;opacity:.85;margin-left:2px}
+.sp.sty.now{background:var(--orange)}
+</style>
+
 <section id="play" class="screen">
   <div class="bar"><button class="ib" id="playBack" aria-label="回營地"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 id="playTitle"></h1><button class="ib snd" aria-label="聲音開關"></button></div>
   <div class="pips" id="pips"></div>
@@ -403,10 +427,14 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 }
 
 @media (max-height:720px) and (orientation:portrait){
-  #camp .body{gap:8px;padding-bottom:14px}
-  .chestbox{width:min(50vw,22vh)}
-  .bname{font-size:18px}
-  .banner{max-height:64px}
+  #camp .body{gap:6px;padding-bottom:12px}
+  .chestbox{width:min(42vw,17vh)}
+  .bname{font-size:16px}
+  .banner{max-height:60px}
+  #camp .sp{min-height:40px;font-size:15px;padding:3px 12px 3px 5px}
+  #camp .sp i{width:30px;height:30px}
+  #camp .steps{gap:6px}
+  #readBtn{min-height:42px}
 }
 @media (max-height:640px) and (orientation:landscape){
   #title .in{padding:10px 20px 18px}
@@ -419,6 +447,6 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 }
 #xda2{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:470px;background:rgba(253,248,236,.96);color:#3b2a4f;border-radius:14px;padding:8px 4px 8px 10px;text-align:left;font-size:.95rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25)}#xda2 img{width:38px;height:38px;border-radius:9px;flex:none}#xda2 p{margin:0;flex:1}#xda2 svg{vertical-align:-3px}#xda2 .go{flex:none;background:#7E5499;color:#fff;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}#xda2 .x{flex:none;background:none;border:0;font-size:22px;line-height:1;color:#7a6a88;width:34px;height:34px;cursor:pointer}@media (min-width:1080px){#xda2{position:fixed;right:16px;bottom:16px;z-index:20;margin:0;max-width:330px;font-size:.88rem}}@media (max-width:1079px) and (orientation:landscape){#xda2{display:none}}@media (max-width:640px) and (orientation:portrait){#xda2{margin-top:10px;font-size:.86rem;padding:6px 2px 6px 8px;gap:8px}#xda2 img{width:32px;height:32px}#xda2 .go{padding:6px 11px}}
 </style>
-<script src="boot.js?v=12141703"></script>
+<script src="boot.js?v=12141751"></script>
 </body>
 </html>

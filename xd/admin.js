@@ -29,6 +29,7 @@ const css = `
 #xda .xcs{display:flex;gap:4px;flex-wrap:wrap}
 #xda .xcp{display:inline-block;border-radius:8px;padding:1px 6px;font-size:.82rem;background:#efe6d2;white-space:nowrap}
 #xda .xcp.金{background:#f6dd8f}#xda .xcp.銀{background:#e3e6ea}#xda .xcp.銅{background:#f0c9a2}
+#xda .xcp.xok{background:#cfe6c8}
 #xda .xb{background:#c77f22;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-size:.92rem;cursor:pointer;margin:2px}
 #xda .xb.xg{background:#fff;color:#3b2a4f;border:1.5px solid #c9b48a}
 #xda .xb.xr{background:#fff;color:#b0412e;border:1.5px solid #e0b3a8}
@@ -76,6 +77,10 @@ function open() {
 function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; ({all: overview, q: questions, ro: roster, log: logs})[t](); }
 
 /* ---------- 總表 ---------- */
+const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
+const stN = (p, n) => Object.keys(((p || {}).story || {})[n] || {}).length;
+const mvChips = p => [1, 2, 3, 4, 5, 6, 7].filter(n => ((p || {}).mv || {})[n]).map(n => '<span class="xcp">' + NUM[n - 1] + '</span>').join('');
+const stChips = p => [1, 2, 3, 4, 5, 6, 7].filter(n => stN(p, n)).map(n => { const r = stN(p, n), ok = r >= STORY[n]; return '<span class="xcp' + (ok ? ' xok' : '') + '">' + NUM[n - 1] + '・' + (ok ? '讀完' : r + '/' + STORY[n]) + '</span>'; }).join('');
 async function overview() {
   loading();
   let r; try { r = await call('/t/overview', {since: monday()}); } catch (e) { fail(e); return; }
@@ -86,11 +91,11 @@ async function overview() {
   const list = r.students.slice().sort((a, b) => b.active - a.active || a.id - b.id);
   if (!list.length) { body().innerHTML = '<div class="xcard">名單裡還沒有孩子。到「名單與密碼」新增，系統會給每個孩子一組密碼。</div>'; return; }
   body().innerHTML = '<p class="xmut">遊玩時間只算畫面開著、而且兩分鐘內有在操作的時間。點名字可以看每一次的紀錄。</p>' +
-    '<table><thead><tr><th>名字</th><th>最近一次</th><th>本週</th><th class="xhs">累計</th><th>寶盒</th><th>閱讀挑戰</th></tr></thead><tbody>' +
+    '<table><thead><tr><th>名字</th><th>最近一次</th><th>本週</th><th class="xhs">累計</th><th>音樂劇</th><th>讀故事</th><th>寶盒</th><th>閱讀挑戰</th></tr></thead><tbody>' +
     list.map(s => {
       const x = ses[s.id] || {}, p = pro[s.id] || {}, done = Object.keys(p.done || {}).filter(k => p.done[k]).length, rr = rd[s.id] || {};
       const chips = [1, 2, 3, 4, 5, 6, 7].filter(n => rr[n]).map(n => { const g = rr[n].g || 0, m = medal(g); return '<span class="xcp ' + m + '">' + NUM[n - 1] + '・' + g + '顆' + (m ? m : '') + '</span>'; }).join('');
-      return '<tr class="' + (s.active ? '' : 'xoff') + '"><td><button class="xnm" data-id="' + s.id + '">' + esc(s.name) + '</button>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td>' + dt(x.last) + '</td><td>' + (x.week || 0) + ' 分</td><td class="xhs">' + (x.total || 0) + ' 分</td><td>' + done + '／7' + (p.final ? '・收成' : '') + '</td><td><div class="xcs">' + (chips || '<span class="xmut">還沒挑戰</span>') + '</div></td></tr>';
+      return '<tr class="' + (s.active ? '' : 'xoff') + '"><td><button class="xnm" data-id="' + s.id + '">' + esc(s.name) + '</button>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td>' + dt(x.last) + '</td><td>' + (x.week || 0) + ' 分</td><td class="xhs">' + (x.total || 0) + ' 分</td><td><div class="xcs">' + (mvChips(p) || '<span class="xmut">—</span>') + '</div></td><td><div class="xcs">' + (stChips(p) || '<span class="xmut">—</span>') + '</div></td><td>' + done + '／7' + (p.final ? '・收成' : '') + '</td><td><div class="xcs">' + (chips || '<span class="xmut">還沒挑戰</span>') + '</div></td></tr>';
     }).join('') + '</tbody></table>';
   body().querySelectorAll('.xnm').forEach(b => b.onclick = () => person(+b.dataset.id, list.find(s => s.id === +b.dataset.id)));
 }
@@ -99,7 +104,9 @@ const EVT = {
   chest: e => '第' + NUM[e.n - 1] + '回打開寶盒',
   read: e => '第' + NUM[e.n - 1] + '回閱讀挑戰：' + e.d.g + ' 顆葡萄' + (medal(e.d.g) ? '・' + medal(e.d.g) + '牌' : ''),
   qa: e => '第' + NUM[e.n - 1] + '回答一答：第一次就' + (e.d.ok ? '選對' : '選錯（選了 ' + ABC[e.d.f] + '）'),
-  final: () => '收成關：打倒巨人'
+  final: () => '收成關：打倒巨人',
+  mv: e => '第' + NUM[e.n - 1] + '回看完音樂劇',
+  story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段'
 };
 async function person(id, s) {
   loading();
@@ -110,11 +117,12 @@ async function person(id, s) {
   const rows = [1, 2, 3, 4, 5, 6, 7].map(n => {
     const reads = ev.filter(e => e.type === 'read' && e.n === n), best = reads.reduce((a, e) => Math.max(a, e.d.g || 0), 0);
     const qa = ev.filter(e => e.type === 'qa' && e.n === n).sort((a, b) => a.ts - b.ts)[0];
-    return '<tr><td>第' + NUM[n - 1] + '回</td><td>' + Math.min((p.locks || {})[n] || 0, 5) + '／5</td><td>' + ((p.done || {})[n] ? '✓' : '') + '</td><td>' + (reads.length ? best + ' 顆' + (medal(best) ? '・' + medal(best) : '') + '<span class="xmut">（' + reads.length + ' 次）</span>' : '') + '</td><td>' + (qa ? (qa.d.ok ? '✓ 一次就對' : '✗ 先選了 ' + ABC[qa.d.f]) : '') + '</td></tr>';
+    const sr = stN(p, n);
+    return '<tr><td>第' + NUM[n - 1] + '回</td><td>' + ((p.mv || {})[n] ? '✓' : '') + '</td><td>' + (sr ? (sr >= STORY[n] ? '✓ 讀完' : sr + '／' + STORY[n] + ' 段') : '') + '</td><td>' + Math.min((p.locks || {})[n] || 0, 5) + '／5</td><td>' + ((p.done || {})[n] ? '✓' : '') + '</td><td>' + (reads.length ? best + ' 顆' + (medal(best) ? '・' + medal(best) : '') + '<span class="xmut">（' + reads.length + ' 次）</span>' : '') + '</td><td>' + (qa ? (qa.d.ok ? '✓ 一次就對' : '✗ 先選了 ' + ABC[qa.d.f]) : '') + '</td></tr>';
   }).join('');
   body().innerHTML = '<p><button class="xb xg" id="back">← 回總表</button></p><h3>' + esc(s ? s.name : '') + '</h3>' +
     '<div class="xcard">一共玩了 ' + r.sessions.length + ' 次，合計 ' + tot + ' 分鐘。</div>' +
-    '<h4>各回進度</h4><table><thead><tr><th>回</th><th>鎖</th><th>寶盒</th><th>閱讀挑戰最高</th><th>答一答</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<h4>各回進度</h4><table><thead><tr><th>回</th><th>音樂劇</th><th>讀故事</th><th>鎖</th><th>寶盒</th><th>閱讀挑戰最高</th><th>答一答</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<h4>每一次玩的時間</h4>' + (r.sessions.length ? '<table><thead><tr><th>日期</th><th>時間</th><th>分鐘</th></tr></thead><tbody>' + r.sessions.map(x => '<tr><td>' + dt(x.start).replace(/ ?\d\d:\d\d$/, '') + '</td><td>' + hm(x.start) + '～' + hm(x.last) + '</td><td>' + x.minutes + '</td></tr>').join('') + '</tbody></table>' : '<p class="xmut">還沒有紀錄。</p>') +
     '<h4>最近做了什麼</h4>' + (ev.length ? '<table><tbody>' + ev.slice(0, 120).map(e => '<tr><td class="xmut" style="white-space:nowrap">' + dt(e.ts) + '</td><td>' + esc((EVT[e.type] || (() => e.type))(e)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="xmut">還沒有紀錄。</p>');
   body().querySelector('#back').onclick = overview;

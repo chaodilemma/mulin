@@ -180,7 +180,7 @@ function enterCamp(n, after) {
   if (k >= 5 && !S.done[n]) { setTimeout(openChest, 400); return; }
   if (!S.seen['c' + n]) {
     S.seen['c' + n] = 1; save();
-    (async () => { await sleep(400); for (let i = 0; i < c.intro.length; i++) if (!await say(cha(n, c.intro[i]), c.intro_t[i], 'xm')) return; gv('g02'); })();
+    (async () => { await sleep(400); for (let i = 0; i < c.intro.length; i++) if (!await say(cha(n, c.intro[i]), c.intro_t[i], 'xm')) return; if (!await gv('g02')) return; if (needStory(n)) say(null, '先點「讀故事」，每一段都看完，寶盒就會打開！', 'xm'); })();
   }
 }
 function lockCount() { return CL.on ? 0 : (S.locks[N] || 0); }
@@ -190,12 +190,15 @@ function renderCamp() {
   $('#chestImg').classList.toggle('glow', !!done);
   const box = $('#chestBox'); box.querySelectorAll('.lk').forEach(x => x.remove());
   if (!done) LKP.forEach((p, i) => { if (CL.on ? CL.locks[i] : i < k) { const d = document.createElement('span'); d.className = 'lk done'; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; box.appendChild(d); } });
-  $('#steps').innerHTML = LOCKS.map((L, i) => {
-    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done ? 'now' : done ? 'done' : 'lock';
+  const gate = needStory(N), sr = stRead(N), sOk = stDone(N);
+  $('#steps').innerHTML = '<button class="sp sty' + (CL.on ? '' : sOk ? ' done' : gate ? ' now' : '') + '" id="stBtn"><i>' + (!CL.on && sOk ? '✓' : '讀') + '</i>讀故事' + (CL.on ? '' : '<small>' + sr + '/' + STORY[N] + '</small>') + '</button>' + LOCKS.map((L, i) => {
+    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done && !gate ? 'now' : done ? 'done' : 'lock';
     return '<button class="sp ' + st + '" data-i="' + i + '"><i>' + (st === 'done' ? '✓' : i + 1) + '</i>' + L.name + '</button>';
   }).join('');
-  $('#steps').querySelectorAll('.sp').forEach(b => b.onclick = () => {
+  $('#stBtn').onclick = openStory;
+  $('#steps').querySelectorAll('.sp[data-i]').forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
+    if (needStory(N)) { nope(b, '先讀故事：每一段都看完，寶盒才打得開。'); return; }
     if (!CL.on && i > k) { nope(b, '一道一道來，先打開第' + NUM[k] + '道鎖。'); return; }
     startLock(i);
   });
@@ -207,10 +210,56 @@ function renderCamp() {
 $('#chestBox').onclick = () => {
   if (CL.on) { const i = CL.locks.indexOf(false); startLock(i < 0 ? 0 : i); return; }
   if (S.done[N]) { bubble('xm', '這個寶盒已經打開了。想再玩一次，就點下面的鎖。'); setTimeout(() => bubble(null), 3000); return; }
+  if (needStory(N)) { nope($('#stBtn'), '先讀故事：每一段都看完，寶盒才打得開。'); return; }
   startLock(Math.min(lockCount(), 4));
 };
 $('#readBtn').onclick = () => startReading();
 $('#campBack').onclick = () => { if (CL.on) { CL.on = false; renderTitle(); show('title'); } else openMap(); };
+
+/* ---------- 故事屋：音樂劇＋讀一讀（第一次要先讀完，才打得開寶盒） ---------- */
+const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
+const p2 = k => (k < 10 ? '0' : '') + k;
+const stRead = n => Object.keys((S.story || {})[n] || {}).length;
+const stDone = n => stRead(n) >= STORY[n];
+function needStory(n) { return !CL.on && !(window.XD && XD.isTeacher()) && !S.done[n] && !((S.locks || {})[n] > 0) && !stDone(n); }
+function openStory() {
+  const n = N, c = CH[n - 1], cnt = STORY[n], o = (S.story || {})[n] || {};
+  show('story'); bgm.pause();
+  $('#storyTitle').textContent = '第' + NUM[n - 1] + '回・故事屋';
+  $('#sy').innerHTML =
+    '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
+    '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video controls playsinline preload="none" poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
+    '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
+    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段</div><video controls playsinline preload="none" poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video></div>').join('') + '</div>' +
+    '<div class="go"><button class="btn" id="syGo"></button></div>';
+  const prog = () => {
+    const r = stRead(n), ok = r >= cnt;
+    $('#syc').textContent = CL.on ? '共 ' + cnt + ' 段' : '讀了 ' + r + '／' + cnt + ' 段';
+    $('#syb').style.width = (CL.on ? 0 : r / cnt * 100) + '%';
+    const g = $('#syGo'); g.textContent = CL.on ? '回營地' : ok ? '故事讀完了，去開寶盒！' : '回營地（還有 ' + (cnt - r) + ' 段）';
+    g.classList.toggle('green', !CL.on && ok);
+  };
+  prog();
+  const vids = [...$('#sy').querySelectorAll('video')];
+  vids.forEach(v => {
+    v.addEventListener('play', () => { stopVoice(); bgm.pause(); vids.forEach(x => { if (x !== v && !x.paused) x.pause(); }); });
+    v.addEventListener('ended', () => {
+      if (CL.on) return;
+      const k = v.dataset.k;
+      if (k === 'mv') {
+        if (!(S.mv || {})[n]) { S.mv = S.mv || {}; S.mv[n] = 1; save(); rec('mv', n); const i = $('#mvi'); i.className = 'ok'; i.textContent = '✓'; }
+        return;
+      }
+      const s = (S.story = S.story || {}), m = (s[n] = s[n] || {}), was = stDone(n);
+      if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = v.parentNode.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; }
+      prog();
+      if (!was && stDone(n)) { sfx('chime'); say(null, '故事讀完了！去開寶盒吧！', 'xm'); setTimeout(() => $('#syGo').scrollIntoView({behavior: 'smooth', block: 'center'}), 600); }
+      else { const nx = $('#syv' + (+k + 1)); if (nx) nx.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    });
+  });
+  $('#syGo').onclick = () => { vids.forEach(v => v.pause()); enterCamp(n, () => {}); };
+}
+$('#storyBack').onclick = () => { $('#sy').querySelectorAll('video').forEach(v => v.pause()); enterCamp(N, () => {}); };
 
 /* ---------- 舞台 ---------- */
 const SH = {goliath_hand:.66, goliath_roar:.66, goliath_charge:.62, goliath_fallen:.3, money_bag:.26, wagon:.36, lion_lamb:.34, bear:.46, armor_stand:.52, saul_seated:.52, princess:.5, officer:.56, saul:.62};
