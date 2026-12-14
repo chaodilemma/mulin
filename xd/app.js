@@ -419,7 +419,7 @@ function rOpen(it, c, pn) {
       '<div class="ref"><b>講義上的參考答案</b><br>' + esc(qa.ref) + '</div>' +
       '<p class="tip">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>';
     nextBtn('打開這道鎖', advance).focus();
-    if (!CL.on) praise();
+    if (!CL.on) { const tk = token; (Math.random() < .55 ? gv(pick(['g09','g10','g11','g12'])) : Promise.resolve(true)).then(() => { if (tk === token) gv('g07'); }); }
   });
 }
 

@@ -10,7 +10,7 @@ const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(
 const medal = g => g >= 17 ? '金' : g >= 13 ? '銀' : g >= 9 ? '銅' : '';
 const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
 const link = pw => location.origin + location.pathname + '?k=' + encodeURIComponent(pw) + '&openExternalBrowser=1';
-const lineMsg = (name, pw) => name + '的家長您好：這是《咻——咚！》文言小寶盒的專屬連結，點開就能玩：\n' + link(pw) + '\n密碼：' + pw + '\n換手機或平板時，打開連結或輸入這組密碼就可以繼續玩，進度會接著上次。';
+const lineMsg = (name, pw) => name + '的家長您好：這是《咻——咚！》文言小寶盒的專屬連結，點開就能玩：\n' + link(pw) + '\n密碼：' + pw + '\n換手機或平板時，打開連結或輸入這組密碼就可以繼續玩，進度會接著上次。\n用 Chrome 或 Safari 打開，可以把遊戲加入主畫面，以後點「咻——咚」圖示就能玩。';
 
 let root, tab = 'all', cache = {};
 const css = `

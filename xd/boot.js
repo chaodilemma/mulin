@@ -91,8 +91,37 @@ async function start() {
 }
 function launch() {
   const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.body.appendChild(s); });
-  add('data.js').then(() => add('app.js?v=' + (window.XD_V || 1))).then(() => { beat(); setInterval(beat, 60000); flush(); flushLogs(); })
+  add('data.js').then(() => add('app.js?v=' + (window.XD_V || 1))).then(() => { beat(); setInterval(beat, 60000); flush(); flushLogs(); started = true; a2hs(); })
     .catch(() => { gate(); gateMsg('寶盒打不開，請重新整理一次。'); });
+}
+
+/* ---------- 放到主畫面（手機、電腦） ---------- */
+let BIP = null, started = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; a2hs(); });
+addEventListener('appinstalled', () => { try { localStorage.setItem('xd_a2hs', '1'); } catch (e) {} const d = $('#xda2'); if (d) d.remove(); });
+const SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+function a2hs() {
+  if (!started || $('#xda2')) return;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  try { if (localStorage.getItem('xd_a2hs')) return; } catch (e) {}
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (/\bLine\//i.test(ua) || (!BIP && !ios)) return;
+  const box = $('#title .in'); if (!box) return;
+  const mob = ios || /Android|Mobi/i.test(ua);
+  const d = document.createElement('div'); d.id = 'xda2';
+  d.innerHTML = '<img src="pub/icon-180.png" alt="">' + (ios
+    ? '<p>放到主畫面：點瀏覽器的「分享」' + SHARE + '，再選「加入主畫面」。</p>'
+    : '<p>' + (mob ? '放到主畫面，以後點「咻——咚」圖示就能玩。' : '裝到電腦，以後點桌面的「咻——咚」圖示就能玩。') + '</p><button type="button" class="go">' + (mob ? '加入主畫面' : '安裝') + '</button>') +
+    '<button type="button" class="x" aria-label="關閉">×</button>';
+  d.querySelector('.x').onclick = () => { try { localStorage.setItem('xd_a2hs', '1'); } catch (e) {} d.remove(); };
+  const g = d.querySelector('.go');
+  if (g) g.onclick = async () => {
+    const e = BIP; BIP = null; if (!e) { d.remove(); return; }
+    e.prompt();
+    try { const r = await e.userChoice; if (r && r.outcome === 'accepted') { try { localStorage.setItem('xd_a2hs', '1'); } catch (x) {} } } catch (x) {}
+    d.remove();
+  };
+  box.appendChild(d);
 }
 
 /* ---------- 遊玩時間：有在動才算 ---------- */
