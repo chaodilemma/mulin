@@ -551,10 +551,12 @@ function rOpen(it, c, pn) {
 /* ---------- 閱讀挑戰 ---------- */
 const DP = {'簡': 1, '中': 2, '難': 3}, DL = {'簡': '簡單', '中': '中等', '難': '困難'};
 const GP = (() => { const p = []; [5,4,4,3,1].forEach((c, r) => { for (let i = 0; i < c; i++) p.push([50 + (i - (c - 1) / 2) * 17.5, 30 + r * 16]); }); return p; })();
+let SVGN = 0; // 每張圖用不同的 id，避免藏起來的畫面把同名漸層「借走」
 function grapeSVG(k, fresh) {
-  return '<svg viewBox="0 0 100 112" role="img" aria-label="' + k + ' 顆葡萄"><defs><radialGradient id="gq" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#c7a3e0"/><stop offset=".55" stop-color="#7e5499"/><stop offset="1" stop-color="#4a2c63"/></radialGradient></defs>' +
+  const gid = 'gq' + (++SVGN);
+  return '<svg viewBox="0 0 100 112" role="img" aria-label="' + k + ' 顆葡萄"><defs><radialGradient id="' + gid + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#c7a3e0"/><stop offset=".55" stop-color="#7e5499"/><stop offset="1" stop-color="#4a2c63"/></radialGradient></defs>' +
     '<path d="M50 20 Q52 10 58 4" stroke="#6b4a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 12 Q66 2 78 10 Q66 20 53 12z" fill="#6c9a4a"/>' +
-    GP.map((p, i) => i < k ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.6" fill="url(#gq)"' + (fresh && i >= fresh[0] && i < fresh[1] ? ' class="gpop" style="animation-delay:' + (i - fresh[0]) * .12 + 's"' : '') + '/>' : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.2" fill="rgba(255,255,255,.35)" stroke="rgba(126,84,153,.55)" stroke-width="1.2" stroke-dasharray="3 2"/>').join('') + '</svg>';
+    GP.map((p, i) => i < k ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.6" fill="url(#' + gid + ')"' + (fresh && i >= fresh[0] && i < fresh[1] ? ' class="gpop" style="animation-delay:' + (i - fresh[0]) * .12 + 's"' : '') + '/>' : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.2" fill="rgba(255,255,255,.35)" stroke="rgba(126,84,153,.55)" stroke-width="1.2" stroke-dasharray="3 2"/>').join('') + '</svg>';
 }
 const MEDAL = {'金': ['#e8b84a', '#9c7416'], '銀': ['#d3d6dc', '#7d838c'], '銅': ['#d39a63', '#8a5527']};
 function medalSVG(k, w) {
@@ -684,7 +686,7 @@ const ICON = [
   '<rect x="64" y="70" width="72" height="66" rx="6"/><text x="100" y="114" text-anchor="middle" font-size="27" font-weight="700" stroke="none" fill="currentColor">我靠</text>',
   '<ellipse cx="100" cy="112" rx="26" ry="20"/><path d="M100 74v-12M70 86l-9-8M130 86l9-8M60 112H48M140 112h12"/>'];
 function stampSVG(n, on) {
-  const c = CH[n - 1], col = on ? '#b8322a' : '#cbbd9f', id = 'rf' + n + (on ? 'a' : 'b');
+  const c = CH[n - 1], col = on ? '#b8322a' : '#cbbd9f', id = 'rf' + n + (on ? 'a' : 'b') + (++SVGN);
   const t = c.treasure, fs = t.length > 5 ? 19 : 22;
   return '<svg viewBox="0 0 200 200" style="color:' + col + ';' + (on ? 'transform:rotate(-6deg)' : '') + '" role="img" aria-label="第' + NUM[n - 1] + '回印章：' + esc(t) + '"><defs><filter id="' + id + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + n + '"/><feDisplacementMap in="SourceGraphic" scale="' + (on ? 5 : 0) + '"/></filter></defs><g filter="url(#' + id + ')" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' stroke-dasharray="7 7"') + '><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="80" stroke-width="2.5"/>' + (on ? ICON[n - 1] : '<text x="100" y="118" text-anchor="middle" font-size="54" stroke="none" fill="currentColor">' + NUM[n - 1] + '</text>') + '<text x="100" y="48" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">第' + NUM[n - 1] + '回</text><text x="100" y="168" text-anchor="middle" font-size="' + fs + '" font-weight="700" stroke="none" fill="currentColor">' + esc(on ? t : '還沒打開') + '</text></g></svg>';
 }
