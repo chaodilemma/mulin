@@ -361,7 +361,7 @@ body.web .scanv{display:none!important}
    <button class="tkgo" type="submit">登入</button>
   </form>
   <form id="tkT" hidden novalidate>
-   <label>老師密碼<input id="tkTP" type="password" autocomplete="current-password"></label>
+   <label>老師密碼<input id="tkTP" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
    <button class="tkgo" type="submit">老師登入</button>
   </form>
   <p id="tkM" class="tkm" role="status" aria-live="polite"></p>
@@ -1877,7 +1877,7 @@ $("tkS").addEventListener("submit",async e=>{e.preventDefault();const b={email:$
     clearStu();LS.removeItem("tk-ttok");for(const [k,v] of Object.entries(j.st||{}))if(SYNC.includes(k)&&v!=null)_set.call(LS,k,v);
     _set.call(LS,"tk-tok",j.tok);_set.call(LS,"tk-em",b.email);_set.call(LS,"tk-nm",b.name);await start("s",j)}
   catch(err){busy(false);msg(err?.message==="sw"?"這個瀏覽器打不開題庫，請改用 Chrome 或 Safari。":"連不上伺服器，請確認網路後再試。",1)}});
-$("tkT").addEventListener("submit",async e=>{e.preventDefault();const pw=$("tkTP").value;if(!pw)return;busy(true);msg("登入中……");
+$("tkT").addEventListener("submit",async e=>{e.preventDefault();const pw=$("tkTP").value.normalize("NFKC").trim();if(!pw)return;busy(true);msg("登入中……");
   try{const j=await api("/t/login",{pw},true);
     if(!j.ok){busy(false);msg(j.err==="lock"?`嘗試太多次，請 ${j.wait||15} 分鐘後再試。`:"老師密碼不對。",1);return}
     LS.removeItem("tk-tok");_set.call(LS,"tk-ttok",j.ttok);await start("t",j)}
