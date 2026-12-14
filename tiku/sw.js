@@ -8,7 +8,11 @@ function getKey() {
     r.onupgradeneeded = () => r.result.createObjectStore("k");
     r.onsuccess = () => { const g = r.result.transaction("k").objectStore("k").get("key"); g.onsuccess = () => { res(g.result || null); r.result.close(); }; g.onerror = () => res(null); };
     r.onerror = () => res(null);
-  }).then(k => { if (!k) KP = null; return k; });
+  }).then(async k => {
+    if (!k) { KP = null; return null; }
+    if (k instanceof CryptoKey) return k;
+    try { return await crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]); } catch (e) { KP = null; return null; }
+  });
 }
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -19,7 +23,7 @@ self.addEventListener("fetch", e => {
   const base = new URL(self.registration.scope).pathname;
   if (!u.pathname.startsWith(base)) return;
   const rel = decodeURIComponent(u.pathname.slice(base.length));
-  if (rel !== "data.json" && !/^img\/[\w.\-\/]+$/.test(rel)) return;
+  if (rel !== "data.json" && rel !== "ping.json" && !/^img\/[\w.\-\/]+$/.test(rel)) return;
   e.respondWith(open(rel));
 });
 async function open(rel) {

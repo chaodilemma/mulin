@@ -1765,7 +1765,7 @@ else fetch("data.json").then(r=>r.json()).then(boot).catch(()=>{$("view").innerH
 <script>/* 沐林會考題庫・網站版入口：登入、解密、作答回傳、雲端同步（2026/12/14）
    API＝Cloudflare Worker mulin-tiku；題庫加密檔在 /tiku-data/d/，由 sw.js 解開。 */
 (()=>{
-const API="https://mulin-tiku.chaodilemma.workers.dev",VER="469ffb709c",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
+const API="https://mulin-tiku.chaodilemma.workers.dev",VER="2a2f1491a4",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
 const $=i=>document.getElementById(i),LS=localStorage,_set=Storage.prototype.setItem;
 const SYNC=["hk-wrong","hk-last","hk-hist","hk-cause","hk-doubt","hk-fl","hk-cf","hk-hl","hk-hli","hk-pr","hk-timed"];
 /* LINE 內建瀏覽器開不了題庫：改用手機的外部瀏覽器 */
@@ -1780,7 +1780,7 @@ const OF=window.fetch.bind(window);
 async function api(p,b={},noKick){
   const r=await OF(API+p,{method:"POST",body:JSON.stringify({...b,tok:LS.getItem("tk-tok")||undefined,ttok:LS.getItem("tk-ttok")||undefined})});
   const j=await r.json().catch(()=>({ok:false}));if(r.status===401&&!noKick)kicked();return j}
-/* 解密鑰匙：存進 IndexedDB（不可匯出的 CryptoKey），sw.js 從這裡讀 */
+/* 解密鑰匙：原始位元組存進 IndexedDB 給 sw.js 讀（Safari 的 service worker 讀不回 CryptoKey 物件） */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("tk",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function kput(v){if(!window.indexedDB)return;const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("k","readwrite"),s=tx.objectStore("k");v?s.put(v,"key"):s.delete("key");tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});d.close();navigator.serviceWorker?.controller?.postMessage("key")}
 /* 優先用 sw.js 解密；瀏覽器不支援（或註冊失敗）就改在頁面裡解密 */
@@ -1792,11 +1792,13 @@ async function swReady(){
   if(!navigator.serviceWorker.controller){if(sessionStorage.getItem("tk-rl"))return false;sessionStorage.setItem("tk-rl","1");location.reload();await new Promise(()=>{})}
   sessionStorage.removeItem("tk-rl");return true}
 function relOf(u){try{const x=new URL(u,location.href),base=new URL("./",location.href).pathname;if(x.origin!==location.origin||!x.pathname.startsWith(base))return null;
-  const r=decodeURIComponent(x.pathname.slice(base.length));return r==="data.json"||/^img\/[\w.\-\/]+$/.test(r)?r:null}catch(e){return null}}
+  const r=decodeURIComponent(x.pathname.slice(base.length));return r==="data.json"||r==="ping.json"||/^img\/[\w.\-\/]+$/.test(r)?r:null}catch(e){return null}}
 async function decFetch(rel,key){const r=await OF(DATA+rel+".x?v="+VER);if(!r.ok)return new Response("",{status:r.status});const buf=await r.arrayBuffer();
   let pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf,0,12)},key,new Uint8Array(buf,12));const json=rel.endsWith(".json");
   if(json)pt=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return new Response(pt,{headers:{"Content-Type":json?"application/json; charset=utf-8":rel.endsWith(".png")?"image/png":"image/jpeg"}})}
+/* 確認 sw.js 真的解得開：讀一個很小的加密檔 ping.json */
+async function selfTest(){for(let i=0;i<2;i++){try{const r=await OF("ping.json?t="+Date.now(),{cache:"no-store"});if(r.ok&&(await r.json()).ok===1)return true}catch(e){}await new Promise(r=>setTimeout(r,400))}return false}
 function fallback(key){const BL={};
   window.fetch=(u,o)=>{const r=relOf(typeof u==="string"?u:u?.url);return r?decFetch(r,key):OF(u,o)};
   const fix=im=>{const s=im.getAttribute("src"),r=s&&!s.startsWith("blob:")&&relOf(s);if(!r)return;(BL[r]??=decFetch(r,key).then(x=>x.blob()).then(b=>URL.createObjectURL(b))).then(u=>{if(im.getAttribute("src")===s)im.src=u}).catch(()=>{})};
@@ -1853,7 +1855,12 @@ function a2hs(){if(!STARTED||matchMedia("(display-mode: standalone)").matches||n
   document.body.appendChild(d)}
 async function start(role,j){ROLE=role;ME=j.me||null;msg("打開題庫中……");
   const raw=Uint8Array.from(atob(j.key),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-  if(await swReady())await kput(key);else fallback(key);
+  let sw=await swReady();
+  if(sw){try{await kput(raw.buffer)}catch(e){sw=false}}
+  if(sw)sw=await selfTest();
+  if(!sw){fallback(key);navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.unregister()).catch(()=>{});
+    const pr=await decFetch("ping.json",key).then(r=>r.json()).catch(e=>({err:(e&&e.name||"")+" "+(e&&e.message||e)}));
+    if(pr.ok!==1)throw new Error("dec "+(pr.err||"bad").slice(0,80))}
   window.TK={role,kid:role==="s",me:ME,api:(p,b)=>api(p,b),ans,logout,refresh:null};
   if(role==="t"){const m=mkDB();TK.db=m.db;TK.user={id:async()=>"t"};TK.refresh=m.refresh}else patchLS();
   document.body.classList.toggle("kid",role==="s");document.body.classList.add("web");
@@ -1876,12 +1883,12 @@ $("tkS").addEventListener("submit",async e=>{e.preventDefault();const b={email:$
     if(!j.ok){busy(false);msg(j.err==="setup"?"題庫還在準備中，請稍後再試。":j.err==="lock"?`嘗試太多次，請 ${j.wait||15} 分鐘後再試。`:j.err==="off"?"這個帳號已停用，請和子蘇老師聯絡。":`EMAIL、姓名或密碼不對，請再檢查一次。${j.left>0&&j.left<=2?`再錯 ${j.left} 次會暫停 15 分鐘。`:""}`,1);return}
     clearStu();LS.removeItem("tk-ttok");for(const [k,v] of Object.entries(j.st||{}))if(SYNC.includes(k)&&v!=null)_set.call(LS,k,v);
     _set.call(LS,"tk-tok",j.tok);_set.call(LS,"tk-em",b.email);_set.call(LS,"tk-nm",b.name);await start("s",j)}
-  catch(err){busy(false);msg(err?.message==="sw"?"這個瀏覽器打不開題庫，請改用 Chrome 或 Safari。":"連不上伺服器，請確認網路後再試。",1)}});
+  catch(err){busy(false);msg(String(err?.message).startsWith("dec")?`題庫解不開，請把這個畫面截圖給子蘇老師（${err.message}）。`:"連不上伺服器，請確認網路後再試。",1)}});
 $("tkT").addEventListener("submit",async e=>{e.preventDefault();const pw=$("tkTP").value.normalize("NFKC").trim();if(!pw)return;busy(true);msg("登入中……");
   try{const j=await api("/t/login",{pw},true);
     if(!j.ok){busy(false);msg(j.err==="lock"?`嘗試太多次，請 ${j.wait||15} 分鐘後再試。`:"老師密碼不對。",1);return}
     LS.removeItem("tk-tok");_set.call(LS,"tk-ttok",j.ttok);await start("t",j)}
-  catch(err){busy(false);msg(err?.message==="sw"?"這個瀏覽器打不開題庫，請改用 Chrome 或 Safari。":"連不上伺服器，請確認網路後再試。",1)}});
+  catch(err){busy(false);msg(String(err?.message).startsWith("dec")?`題庫解不開，請把這個畫面截圖給子蘇老師（${err.message}）。`:"連不上伺服器，請確認網路後再試。",1)}});
 $("tkSw").addEventListener("click",()=>{const t=$("tkT").hidden;$("tkT").hidden=!t;$("tkS").hidden=t;$("tkSw").textContent=t?"學生登入":"老師登入";
   $("tkLede").textContent=t?"老師請輸入老師密碼。":"請輸入子蘇老師給你的 EMAIL、姓名和密碼。";msg("");(t?$("tkTP"):$("tkE")).focus()});
 $("tkLine").href=LINE;
