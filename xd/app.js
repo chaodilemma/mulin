@@ -221,6 +221,7 @@ const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
 const p2 = k => (k < 10 ? '0' : '') + k;
 const stRead = n => Object.keys((S.story || {})[n] || {}).length;
 const stDone = n => stRead(n) >= STORY[n];
+const lim = (n, k) => !CL.on && !(window.XD && XD.isTeacher()) && !((S.story || {})[n] || {})[k];
 function needStory(n) { return !CL.on && !(window.XD && XD.isTeacher()) && !S.done[n] && !((S.locks || {})[n] > 0) && !stDone(n); }
 function openStory() {
   const n = N, c = CH[n - 1], cnt = STORY[n], o = (S.story || {})[n] || {};
@@ -230,7 +231,7 @@ function openStory() {
     '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
     '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video controls playsinline preload="none" poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
     '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
-    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段</div><video controls playsinline preload="none" poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video></div>').join('') + '</div>' +
+    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video controls playsinline preload="none" poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="syGo"></button></div>';
   const prog = () => {
     const r = stRead(n), ok = r >= cnt;
@@ -241,17 +242,35 @@ function openStory() {
   };
   prog();
   const vids = [...$('#sy').querySelectorAll('video')];
+  let warned = 0;
   vids.forEach(v => {
+    const k = v.dataset.k, box = v.parentNode;
     v.addEventListener('play', () => { stopVoice(); bgm.pause(); vids.forEach(x => { if (x !== v && !x.paused) x.pause(); }); });
+    if (k === 'mv') {
+      v.addEventListener('ended', () => {
+        if (CL.on || (S.mv || {})[n]) return;
+        S.mv = S.mv || {}; S.mv[n] = 1; save(); rec('mv', n); const i = $('#mvi'); i.className = 'ok'; i.textContent = '✓';
+      });
+      return;
+    }
+    /* 第一次讀：往前拖會被拉回看到的地方，最快 1.5 倍；往回拖可以 */
+    let maxT = 0;
+    const setR = r => { v.defaultPlaybackRate = r; v.playbackRate = r; };
+    const mark = () => box.querySelectorAll('.spd button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.r - v.playbackRate) < .01));
+    box.querySelectorAll('.spd button').forEach(b => b.onclick = () => { setR(+b.dataset.r); mark(); });
+    v.addEventListener('timeupdate', () => { if (!v.seeking && v.currentTime <= maxT + 2) maxT = Math.max(maxT, v.currentTime); });
+    v.addEventListener('seeking', () => {
+      if (!lim(n, k) || v.currentTime <= maxT + .5) return;
+      v.currentTime = maxT;
+      if (Date.now() - warned > 3000) { warned = Date.now(); say(null, '要從頭看到尾，不能直接跳過喔！', 'xm'); }
+    });
+    v.addEventListener('ratechange', () => { if (lim(n, k) && v.playbackRate > 1.5) setR(1.5); mark(); });
+    v.addEventListener('loadedmetadata', () => { if (v.playbackRate !== v.defaultPlaybackRate) v.playbackRate = v.defaultPlaybackRate; });
     v.addEventListener('ended', () => {
       if (CL.on) return;
-      const k = v.dataset.k;
-      if (k === 'mv') {
-        if (!(S.mv || {})[n]) { S.mv = S.mv || {}; S.mv[n] = 1; save(); rec('mv', n); const i = $('#mvi'); i.className = 'ok'; i.textContent = '✓'; }
-        return;
-      }
+      if (lim(n, k) && maxT < (v.duration || 0) - 2.5) return;
       const s = (S.story = S.story || {}), m = (s[n] = s[n] || {}), was = stDone(n);
-      if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = v.parentNode.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; }
+      if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = v.parentNode.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; const l = v.parentNode.querySelector('.lim'); if (l) l.textContent = ''; }
       prog();
       if (!was && stDone(n)) { sfx('chime'); say(null, '故事讀完了！去開寶盒吧！', 'xm'); setTimeout(() => $('#syGo').scrollIntoView({behavior: 'smooth', block: 'center'}), 600); }
       else { const nx = $('#syv' + (+k + 1)); if (nx) nx.scrollIntoView({behavior: 'smooth', block: 'start'}); }
