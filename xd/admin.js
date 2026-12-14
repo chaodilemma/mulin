@@ -1,0 +1,206 @@
+/* 文言小寶盒・老師後台 */
+(() => {
+const G = window.GAME || {ch: []}, CH = G.ch;
+const NUM = '一二三四五六七', ABC = 'ABCD', WK = '日一二三四五六';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const call = (p, b) => XD.api(p, Object.assign({tok: XD.teacherTok()}, b || {}));
+const pad = n => String(n).padStart(2, '0');
+const dt = ts => { if (!ts) return '—'; const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WK[d.getDay()] + '）' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const medal = g => g >= 17 ? '金' : g >= 13 ? '銀' : g >= 9 ? '銅' : '';
+const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const link = pw => location.origin + location.pathname + '?k=' + encodeURIComponent(pw) + '&openExternalBrowser=1';
+const lineMsg = (name, pw) => name + '的家長您好：這是《咻——咚！》文言小寶盒的專屬連結，點開就能玩：\n' + link(pw) + '\n密碼：' + pw + '\n換手機或平板時，打開連結或輸入這組密碼就可以繼續玩，進度會接著上次。';
+
+let root, tab = 'all', cache = {};
+const css = `
+#xda{position:fixed;inset:0;z-index:90;background:var(--paper,#fbf3e0);color:var(--ink,#2b2118);overflow:auto;font-size:16px}
+#xda .xh{position:sticky;top:0;background:#3b2a4f;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;z-index:2;flex-wrap:wrap}
+#xda .xh h2{margin:0;font-size:1.15rem;flex:1}
+#xda .xt{display:flex;gap:6px;flex-wrap:wrap}
+#xda .xt button,#xda .xx{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.95rem;cursor:pointer}
+#xda .xt button.xon{background:#e8b84a;color:#3b2a4f;border-color:#e8b84a;font-weight:700}
+#xda .xbd{max-width:1080px;margin:0 auto;padding:16px 14px 60px}
+#xda table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:8px 0 18px}
+#xda th,#xda td{padding:8px 10px;border-bottom:1px solid #eadfc6;text-align:left;vertical-align:top}
+#xda th{background:#f2e4c4;font-size:.9rem;white-space:nowrap}
+#xda tr.xoff td{color:#aaa}
+#xda .xnm{font-weight:700;color:#3b2a4f;cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:0;font-size:1rem;padding:0}
+#xda .xcs{display:flex;gap:4px;flex-wrap:wrap}
+#xda .xcp{display:inline-block;border-radius:8px;padding:1px 6px;font-size:.82rem;background:#efe6d2;white-space:nowrap}
+#xda .xcp.金{background:#f6dd8f}#xda .xcp.銀{background:#e3e6ea}#xda .xcp.銅{background:#f0c9a2}
+#xda .xb{background:#c77f22;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-size:.92rem;cursor:pointer;margin:2px}
+#xda .xb.xg{background:#fff;color:#3b2a4f;border:1.5px solid #c9b48a}
+#xda .xb.xr{background:#fff;color:#b0412e;border:1.5px solid #e0b3a8}
+#xda .xb.xwarn{background:#b0412e;color:#fff}
+#xda .xcard{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;border:1px solid #eadfc6}
+#xda .xmut{color:#7a6a58;font-size:.9rem}
+#xda .xbar{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin-top:4px}
+#xda .xbar i{display:block;height:100%;background:#3d8a4a}
+#xda .xbar.xlo i{background:#b0412e}#xda .xbar.xmid i{background:#e0a030}
+#xda .xadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#xda input{font-size:1rem;padding:8px 10px;border-radius:10px;border:1.5px solid #c9b48a;font-family:inherit}
+#xda .xpw{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;letter-spacing:.08em}
+#xda td b,#xda .xnm{white-space:nowrap}
+#xda .xtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2a4f;color:#fff;padding:10px 18px;border-radius:999px;z-index:95}
+@media (max-width:700px){#xda .xhs{display:none}#xda th,#xda td{padding:7px 6px}}
+`;
+
+function toast(t) { const d = document.createElement('div'); d.className = 'xtoast'; d.textContent = t; root.appendChild(d); setTimeout(() => d.remove(), 1800); }
+async function copy(t, ok) {
+  try { await navigator.clipboard.writeText(t); toast(ok || '複製好了'); }
+  catch (e) { window.prompt('請長按或按 Ctrl+C 複製：', t); }
+}
+function twice(btn, label, fn) {
+  btn.onclick = () => {
+    if (btn.dataset.arm) { fn(); return; }
+    btn.dataset.arm = 1; const old = btn.textContent; btn.textContent = label; btn.classList.add('xwarn');
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.arm; btn.textContent = old; btn.classList.remove('xwarn'); } }, 3500);
+  };
+}
+const body = () => root.querySelector('.xbd');
+const loading = () => { body().innerHTML = '<p class="xmut">讀取中……</p>'; };
+const fail = e => { body().innerHTML = '<div class="xcard">讀不到資料（' + esc(e.message) + '）。請檢查網路，或重新整理後再登入一次。</div>'; };
+
+function open() {
+  if (!document.getElementById('xdacss')) { const s = document.createElement('style'); s.id = 'xdacss'; s.textContent = css; document.head.appendChild(s); }
+  root = document.getElementById('xda');
+  if (!root) { root = document.createElement('div'); root.id = 'xda'; document.body.appendChild(root); }
+  root.hidden = false;
+  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
+  root.querySelector('#xdaX').onclick = () => { root.hidden = true; };
+  root.querySelectorAll('.xt button').forEach(b => b.onclick = () => go(b.dataset.t));
+  cache = {};
+  go(tab);
+}
+function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; ({all: overview, q: questions, ro: roster, log: logs})[t](); }
+
+/* ---------- 總表 ---------- */
+async function overview() {
+  loading();
+  let r; try { r = await call('/t/overview', {since: monday()}); } catch (e) { fail(e); return; }
+  const ses = {}, pro = {}, rd = {};
+  r.sessions.forEach(x => ses[x.sid] = x);
+  r.progress.forEach(x => { try { pro[x.sid] = JSON.parse(x.state); } catch (e) {} });
+  r.reads.forEach(x => { (rd[x.sid] = rd[x.sid] || {})[x.n] = x; });
+  const list = r.students.slice().sort((a, b) => b.active - a.active || a.id - b.id);
+  if (!list.length) { body().innerHTML = '<div class="xcard">名單裡還沒有孩子。到「名單與密碼」新增，系統會給每個孩子一組密碼。</div>'; return; }
+  body().innerHTML = '<p class="xmut">遊玩時間只算畫面開著、而且兩分鐘內有在操作的時間。點名字可以看每一次的紀錄。</p>' +
+    '<table><thead><tr><th>名字</th><th>最近一次</th><th>本週</th><th class="xhs">累計</th><th>寶盒</th><th>閱讀挑戰</th></tr></thead><tbody>' +
+    list.map(s => {
+      const x = ses[s.id] || {}, p = pro[s.id] || {}, done = Object.keys(p.done || {}).filter(k => p.done[k]).length, rr = rd[s.id] || {};
+      const chips = [1, 2, 3, 4, 5, 6, 7].filter(n => rr[n]).map(n => { const g = rr[n].g || 0, m = medal(g); return '<span class="xcp ' + m + '">' + NUM[n - 1] + '・' + g + '顆' + (m ? m : '') + '</span>'; }).join('');
+      return '<tr class="' + (s.active ? '' : 'xoff') + '"><td><button class="xnm" data-id="' + s.id + '">' + esc(s.name) + '</button>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td>' + dt(x.last) + '</td><td>' + (x.week || 0) + ' 分</td><td class="xhs">' + (x.total || 0) + ' 分</td><td>' + done + '／7' + (p.final ? '・收成' : '') + '</td><td><div class="xcs">' + (chips || '<span class="xmut">還沒挑戰</span>') + '</div></td></tr>';
+    }).join('') + '</tbody></table>';
+  body().querySelectorAll('.xnm').forEach(b => b.onclick = () => person(+b.dataset.id, list.find(s => s.id === +b.dataset.id)));
+}
+const EVT = {
+  lock: e => '第' + NUM[e.n - 1] + '回打開「' + ['找一找', '動詞配對', '唸唸看', '巨人出題', '答一答'][e.d.li] + '」' + (e.d.first ? '' : '（再玩一次）'),
+  chest: e => '第' + NUM[e.n - 1] + '回打開寶盒',
+  read: e => '第' + NUM[e.n - 1] + '回閱讀挑戰：' + e.d.g + ' 顆葡萄' + (medal(e.d.g) ? '・' + medal(e.d.g) + '牌' : ''),
+  qa: e => '第' + NUM[e.n - 1] + '回答一答：第一次就' + (e.d.ok ? '選對' : '選錯（選了 ' + ABC[e.d.f] + '）'),
+  final: () => '收成關：打倒巨人'
+};
+async function person(id, s) {
+  loading();
+  let r; try { r = await call('/t/student', {sid: id}); } catch (e) { fail(e); return; }
+  const ev = r.events.map(e => { let d = {}; try { d = JSON.parse(e.data); } catch (x) {} return Object.assign({}, e, {d}); });
+  const p = (r.progress && r.progress.s) || {};
+  const tot = r.sessions.reduce((a, x) => a + x.minutes, 0);
+  const rows = [1, 2, 3, 4, 5, 6, 7].map(n => {
+    const reads = ev.filter(e => e.type === 'read' && e.n === n), best = reads.reduce((a, e) => Math.max(a, e.d.g || 0), 0);
+    const qa = ev.filter(e => e.type === 'qa' && e.n === n).sort((a, b) => a.ts - b.ts)[0];
+    return '<tr><td>第' + NUM[n - 1] + '回</td><td>' + Math.min((p.locks || {})[n] || 0, 5) + '／5</td><td>' + ((p.done || {})[n] ? '✓' : '') + '</td><td>' + (reads.length ? best + ' 顆' + (medal(best) ? '・' + medal(best) : '') + '<span class="xmut">（' + reads.length + ' 次）</span>' : '') + '</td><td>' + (qa ? (qa.d.ok ? '✓ 一次就對' : '✗ 先選了 ' + ABC[qa.d.f]) : '') + '</td></tr>';
+  }).join('');
+  body().innerHTML = '<p><button class="xb xg" id="back">← 回總表</button></p><h3>' + esc(s ? s.name : '') + '</h3>' +
+    '<div class="xcard">一共玩了 ' + r.sessions.length + ' 次，合計 ' + tot + ' 分鐘。</div>' +
+    '<h4>各回進度</h4><table><thead><tr><th>回</th><th>鎖</th><th>寶盒</th><th>閱讀挑戰最高</th><th>答一答</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<h4>每一次玩的時間</h4>' + (r.sessions.length ? '<table><thead><tr><th>日期</th><th>時間</th><th>分鐘</th></tr></thead><tbody>' + r.sessions.map(x => '<tr><td>' + dt(x.start).replace(/ ?\d\d:\d\d$/, '') + '</td><td>' + hm(x.start) + '～' + hm(x.last) + '</td><td>' + x.minutes + '</td></tr>').join('') + '</tbody></table>' : '<p class="xmut">還沒有紀錄。</p>') +
+    '<h4>最近做了什麼</h4>' + (ev.length ? '<table><tbody>' + ev.slice(0, 120).map(e => '<tr><td class="xmut" style="white-space:nowrap">' + dt(e.ts) + '</td><td>' + esc((EVT[e.type] || (() => e.type))(e)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="xmut">還沒有紀錄。</p>');
+  body().querySelector('#back').onclick = overview;
+}
+
+/* ---------- 題目分析 ---------- */
+let qn = 1;
+async function questions() {
+  loading();
+  try {
+    if (!cache.read) cache.read = (await call('/t/events', {type: 'read'})).events;
+    if (!cache.qa) cache.qa = (await call('/t/events', {type: 'qa'})).events;
+    if (!cache.names) cache.names = (await call('/t/students')).students;
+  } catch (e) { fail(e); return; }
+  const parse = a => a.map(e => { let d = {}; try { d = JSON.parse(e.data); } catch (x) {} return Object.assign({}, e, {d}); });
+  const R = parse(cache.read), QA = parse(cache.qa);
+  const firstOf = (arr, n) => { const m = {}; arr.filter(e => e.n === n).sort((a, b) => a.ts - b.ts).forEach(e => { if (!m[e.sid]) m[e.sid] = e; }); return Object.values(m); };
+  const c = CH[qn - 1] || {}, rq = c.reading || [], fr = firstOf(R, qn), fq = firstOf(QA, qn);
+  const stat = rq.map((q, i) => {
+    const ans = fr.filter(e => e.d.f && e.d.f[i] != null), ok = ans.filter(e => e.d.f[i] === q.ans).length;
+    const wrong = {}; ans.forEach(e => { if (e.d.f[i] !== q.ans) wrong[e.d.f[i]] = (wrong[e.d.f[i]] || 0) + 1; });
+    const top = Object.entries(wrong).sort((a, b) => b[1] - a[1])[0];
+    return {i, q, n: ans.length, ok, rate: ans.length ? ok / ans.length : null, top};
+  });
+  const sorted = stat.slice().sort((a, b) => (a.rate == null) - (b.rate == null) || (a.rate || 0) - (b.rate || 0));
+  const qaOk = fq.filter(e => e.d.ok).length;
+  body().innerHTML = '<div class="xcs" style="margin-bottom:10px">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<button class="xb ' + (n === qn ? '' : 'xg') + '" data-n="' + n + '">第' + NUM[n - 1] + '回</button>').join('') + '</div>' +
+    '<p class="xmut">只算每個孩子第一次挑戰時，每一題第一次選的答案。答對比例最低的排在最上面，上課可以挑來講。</p>' +
+    '<div class="xcard"><b>答一答</b>：' + (fq.length ? fq.length + ' 人作答，第一次就選對 ' + qaOk + ' 人（' + Math.round(qaOk / fq.length * 100) + '%）' : '還沒有人作答') + '</div>' +
+    '<h4>閱讀挑戰（' + fr.length + ' 人挑戰過）</h4>' +
+    sorted.map(x => {
+      const pct = x.rate == null ? null : Math.round(x.rate * 100), cls = pct == null ? '' : pct < 50 ? 'xlo' : pct < 80 ? 'xmid' : '';
+      return '<div class="xcard"><div class="xmut">第 ' + (x.i + 1) + ' 題・' + esc(x.q.d) + '・' + esc(x.q.m) + '</div><div>' + esc(x.q.q) + '</div>' +
+        (x.n ? '<div class="xbar ' + cls + '"><i style="width:' + pct + '%"></i></div><div class="xmut">第一次就答對 ' + x.ok + '／' + x.n + ' 人（' + pct + '%）' + (x.top ? '；最多人選錯的是（' + ABC[x.top[0]] + '）' + esc(x.q.opts[x.top[0]]) + '，' + x.top[1] + ' 人' : '') + '</div>' : '<div class="xmut">還沒有人作答</div>') +
+        '<div class="xmut">正確答案（' + ABC[x.q.ans] + '）' + esc(x.q.opts[x.q.ans]) + '</div></div>';
+    }).join('');
+  body().querySelectorAll('[data-n]').forEach(b => b.onclick = () => { qn = +b.dataset.n; questions(); });
+}
+
+/* ---------- 名單與密碼 ---------- */
+async function roster() {
+  loading();
+  let r; try { r = await call('/t/overview', {since: monday()}); } catch (e) { fail(e); return; }
+  const list = r.students.slice().sort((a, b) => b.active - a.active || a.id - b.id);
+  body().innerHTML = '<div class="xcard"><div class="xadd"><input id="nn" maxlength="20" placeholder="孩子的名字（不用全名）"><button class="xb" id="addb">新增</button></div><p class="xmut">新增後系統會給一組 6 位數字密碼。按「複製 LINE 訊息」貼給家長，裡面有專屬連結和密碼。</p></div>' +
+    (list.length ? '<table><thead><tr><th>名字</th><th>密碼</th><th>傳給家長</th><th>管理</th></tr></thead><tbody>' + list.map(s =>
+      '<tr class="' + (s.active ? '' : 'xoff') + '" data-id="' + s.id + '"><td><b>' + esc(s.name) + '</b>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td class="xpw">' + esc(s.pw) + '</td><td>' +
+      (s.active ? '<button class="xb" data-a="msg">複製 LINE 訊息</button><button class="xb xg" data-a="link">複製連結</button>' : '') + '</td><td>' +
+      '<button class="xb xg" data-a="ren">改名</button><button class="xb xg" data-a="pw">換密碼</button><button class="xb xg" data-a="act">' + (s.active ? '停用' : '啟用') + '</button><button class="xb xr" data-a="del">刪除</button></td></tr>').join('') + '</tbody></table>' : '') +
+    '<p class="xmut">停用：孩子暫時進不去，紀錄留著。刪除：連同所有紀錄一起刪掉，不能復原。換密碼：舊密碼和舊連結立刻失效，要把新的傳給家長。</p>';
+  const add = async () => {
+    const v = body().querySelector('#nn').value.trim(); if (!v) return;
+    try { const x = await call('/t/add', {name: v}); toast(x.name + ' 的密碼：' + x.pw); roster(); } catch (e) { toast('新增失敗：' + e.message); }
+  };
+  body().querySelector('#addb').onclick = add;
+  body().querySelector('#nn').onkeydown = e => { if (e.key === 'Enter') add(); };
+  body().querySelectorAll('tr[data-id]').forEach(tr => {
+    const s = list.find(x => x.id === +tr.dataset.id), B = a => tr.querySelector('[data-a="' + a + '"]');
+    if (B('msg')) B('msg').onclick = () => copy(lineMsg(s.name, s.pw), '複製好了，貼到 LINE 就可以');
+    if (B('link')) B('link').onclick = () => copy(link(s.pw), '連結複製好了');
+    B('ren').onclick = async () => { const v = prompt('新的名字：', s.name); if (!v || !v.trim()) return; try { await call('/t/upd', {sid: s.id, name: v.trim()}); roster(); } catch (e) { toast('改名失敗'); } };
+    twice(B('pw'), '確定換？', async () => { try { const x = await call('/t/upd', {sid: s.id, pw: 'new'}); toast('新密碼：' + x.pw); roster(); } catch (e) { toast('換密碼失敗'); } });
+    B('act').onclick = async () => { try { await call('/t/upd', {sid: s.id, active: !s.active}); roster(); } catch (e) { toast('失敗'); } };
+    twice(B('del'), '確定刪除？', async () => { try { await call('/t/del', {sid: s.id}); toast('刪除了'); roster(); } catch (e) { toast('刪除失敗'); } });
+  });
+}
+
+/* ---------- 課堂紀錄 ---------- */
+async function logs() {
+  loading();
+  let r; try { r = await call('/t/logs'); } catch (e) { fail(e); return; }
+  const L = r.logs.map(x => { let d = {}; try { d = JSON.parse(x.data); } catch (e) {} return Object.assign({id: x.id, ts: x.ts}, {d}); });
+  if (!L.length) { body().innerHTML = '<div class="xcard">還沒有課堂紀錄。上課用「課堂模式」，按「結束本回」後就會存到這裡。</div>'; return; }
+  body().innerHTML = L.map(x => {
+    const d = x.d, teams = (d.teams || []).map(t => esc(t.name) + ' ' + t.score + ' 分（' + (t.mem || []).map(esc).join('、') + '）').join('；');
+    const st = Object.entries(d.stats || {}).sort((a, b) => b[1] - a[1]).map(e => esc(e[0]) + ' ' + e[1]).join('、');
+    return '<div class="xcard"><b>' + esc(d.date || dt(x.ts)) + '　第' + NUM[(d.n || 1) - 1] + '回</b>　<span class="xmut">' + (d.mode === 'all' ? '全班一起' : '兩隊輪流') + '</span>' +
+      '<div>' + (d.mode === 'all' ? '全班打中巨人 ' + (d.cls || 0) + ' 次' : teams) + '</div>' +
+      (st ? '<div class="xmut">答對：' + st + '</div>' : '') +
+      (d.gift ? '<div class="xmut">寶盒禮物：' + esc(d.gift) + '</div>' : '') +
+      ((d.draws || []).length ? '<div class="xmut">驚喜卡：' + d.draws.map(w => esc(w.team) + '抽到' + esc(w.card)).join('、') + '</div>' : '') +
+      '<div style="text-align:right"><button class="xb xr" data-id="' + x.id + '">刪除這筆</button></div></div>';
+  }).join('') + '<p style="text-align:right"><button class="xb xr" id="clr">全部清空</button></p>';
+  body().querySelectorAll('[data-id]').forEach(b => twice(b, '確定刪除？', async () => { try { await call('/t/logdel', {id: +b.dataset.id}); logs(); } catch (e) { toast('刪除失敗'); } }));
+  twice(body().querySelector('#clr'), '確定全部清空？', async () => { try { await call('/t/logdel', {id: 'all'}); logs(); } catch (e) { toast('清空失敗'); } });
+}
+
+window.XDAdmin = {open};
+})();

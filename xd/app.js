@@ -1,0 +1,870 @@
+{
+const G = window.GAME, CH = G.ch, STK = G.stk, VO = G.voice;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const NUM = '一二三四五六七';
+const ABCD = 'ＡＢＣＤ';
+const LOCKS = [{k:'match', name:'找一找'}, {k:'verb', name:'動詞配對'}, {k:'zy', name:'唸唸看'}, {k:'quiz', name:'巨人出題'}, {k:'open', name:'答一答'}];
+const LKP = [[.395,.6],[.53,.6],[.655,.6],[.772,.6],[.887,.6]];
+const MASCOTS = ['sheep','lamb_black','sling','harp','horn','torch'];
+
+/* ---------- 進度（存在這台裝置） ---------- */
+const KEY = window.XD && XD.me ? XD.stateKey(XD.me) : 'xd_box_v1';
+let S = {done:{}, locks:{}, seen:{}, final:false, unlock:0};
+try { const t = JSON.parse(localStorage.getItem(KEY)); if (t) S = Object.assign(S, t); } catch (e) {}
+const save = () => { S._ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.XD) XD.save(S); };
+const rec = (type, n, data) => { if (window.XD && !CL.on) XD.ev(type, n, data); };
+const isOpen = n => n === 1 || !!S.done[n - 1] || !!(window.XD && XD.isTeacher());
+const nDone = () => CH.filter(c => S.done[c.n]).length;
+
+/* ---------- 聲音 ---------- */
+const voice = new Audio(), bgm = new Audio();
+bgm.loop = true; bgm.volume = .16;
+let muted = false; try { muted = localStorage.getItem('xd_mute') === '1'; } catch (e) {}
+let token = 0;
+const sfx = n => { if (muted) return; const a = new Audio('sfx/' + n + '.mp3'); a.volume = .8; a.play().catch(() => {}); };
+function music(n) {
+  if (bgm.dataset.n !== n) { bgm.dataset.n = n; bgm.src = 'm/' + n + '.mp3'; }
+  if (!muted) bgm.play().catch(() => {});
+}
+const duck = on => { bgm.volume = on ? .05 : .16; };
+function stopVoice() { token++; voice.pause(); bubble(null); duck(false); }
+function playFile(src, onStart) {
+  return new Promise(res => {
+    if (muted || !src) { res(false); return; }
+    let done = false;
+    const fin = v => { if (!done) { done = true; voice.onended = voice.onerror = voice.onloadedmetadata = null; res(v); } };
+    voice.onended = () => fin(true); voice.onerror = () => fin(false);
+    voice.onloadedmetadata = () => { if (onStart) onStart(voice.duration); };
+    voice.src = src;
+    const p = voice.play(); if (p && p.catch) p.catch(() => fin(false));
+  });
+}
+async function say(src, text, who, o) {
+  o = o || {};
+  const tk = token;
+  if (who) bubble(who, text);
+  duck(true);
+  const t0 = Date.now();
+  const ok = await playFile(src, o.onStart);
+  if (tk !== token) return false;
+  if (!ok && text) { const need = Math.min(6500, 900 + text.length * 170) - (Date.now() - t0); if (need > 0) await sleep(need); }
+  else await sleep(200);
+  if (tk !== token) return false;
+  if (!o.keep) bubble(null);
+  duck(false);
+  return true;
+}
+const gv = id => say('a/g/' + id + '.mp3', VO[id], id[0] === 'j' ? 'go' : 'xm');
+const cha = (n, id) => 'a/' + n + '/' + id + '.mp3';
+function sndIcons() {
+  document.querySelectorAll('.snd').forEach(b => {
+    b.innerHTML = muted ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.snd'); if (!b) return;
+  muted = !muted; try { localStorage.setItem('xd_mute', muted ? '1' : '0'); } catch (er) {}
+  if (muted) { bgm.pause(); voice.pause(); } else bgm.play().catch(() => {});
+  sndIcons();
+});
+
+/* ---------- 對話泡泡 ---------- */
+const gb = document.createElement('div');
+gb.id = 'gb';
+gb.innerHTML = '<img src="img/xm_happy.webp" alt=""><div></div>';
+document.body.appendChild(gb);
+const gbs = document.createElement('style');
+gbs.textContent = '#gb{position:fixed;left:10px;bottom:10px;display:flex;align-items:flex-end;gap:6px;z-index:40;max-width:min(94vw,560px);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}#gb.on{opacity:1;transform:none}#gb img{width:64px;flex:none}#gb div{background:#fff;border-radius:16px;padding:8px 14px;font-size:18px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.3)}#gb.go img{content:url(img/s/goliath_roar.webp)}#gb.go div{background:#3a2a20;color:#ffe9c9}';
+document.head.appendChild(gbs);
+function bubble(who, text) {
+  document.querySelectorAll('.bub').forEach(b => b.classList.remove('on'));
+  gb.classList.remove('on', 'go');
+  if (!who || !text) return;
+  const st = cur === 'play' ? $('#stage') : null;
+  if (st) {
+    let b = st.querySelector('.bub.' + who + 'b');
+    if (!b) { b = document.createElement('div'); b.className = 'bub ' + who + 'b'; st.appendChild(b); }
+    b.textContent = text; requestAnimationFrame(() => b.classList.add('on'));
+  } else {
+    gb.querySelector('div').textContent = text;
+    if (who === 'go') gb.classList.add('go');
+    gb.classList.add('on');
+  }
+}
+
+/* ---------- 畫面切換 ---------- */
+let cur = 'title';
+function show(id) {
+  stopVoice();
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  cur = id; window.scrollTo(0, 0); sndIcons();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { CL.on = false; renderTitle(); show(g.dataset.go); }
+  if (e.target.closest('[data-pocket]')) openPocket(cur);
+});
+
+/* ---------- 封面 ---------- */
+$('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
+function renderTitle() {
+  const d = nDone();
+  $('#titleProg').textContent = d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
+  const w = $('#who'), m = window.XD && XD.me;
+  if (w && m) {
+    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '') + '<button class="wb" id="wOut">換人</button>';
+    w.querySelector('#wOut').onclick = () => { if (confirm('要換別人玩嗎？換人之後，要輸入另一個人的密碼。')) XD.logout(); };
+    const ad = w.querySelector('#wAdmin'); if (ad) ad.onclick = () => XD.admin();
+    $('#goClass').innerHTML = (m.role === 't' ? '' : '🔒 ') + '課堂模式';
+  }
+}
+$('#goPlay').onclick = () => { music('M0'); openMap(); };
+$('#goPocket').onclick = () => { music('M0'); openPocket('title'); };
+$('#goClass').onclick = async () => { if (window.XD && !(await XD.needTeacher())) return; music('M0'); classSetup(); };
+
+/* ---------- 地圖 ---------- */
+function openMap() {
+  CL.on = false;
+  show('map'); music('M0');
+  const mi = $('#mapInner');
+  mi.querySelectorAll('.mk,.mapxm').forEach(x => x.remove());
+  const next = CH.find(c => isOpen(c.n) && !S.done[c.n]);
+  CH.forEach(c => {
+    const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
+    const b = document.createElement('button');
+    b.className = 'mk ' + st; b.style.left = c.pos[0] * 100 + '%'; b.style.top = c.pos[1] * 100 + '%';
+    b.innerHTML = (st === 'done' ? '✓' : NUM[c.n - 1]) + '<span class="lb">' + esc(c.place) + '</span>';
+    b.setAttribute('aria-label', '第' + NUM[c.n - 1] + '回 ' + c.place);
+    b.onclick = () => goCamp(c.n, b);
+    mi.appendChild(b);
+  });
+  if (next) { const x = document.createElement('img'); x.className = 'mapxm'; x.src = 'img/xm_cheer.webp'; x.alt = ''; x.style.left = next.pos[0] * 100 + '%'; x.style.top = next.pos[1] * 100 + '%'; mi.appendChild(x); }
+  const cards = CH.map(c => {
+    const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
+    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : '還沒開放';
+    return '<button class="cc ' + st + '" data-n="' + c.n + '"><img src="img/b/' + c.cover + '.webp" alt="" loading="lazy"><span class="t"><small>第' + NUM[c.n - 1] + '回・' + esc(c.place) + '</small><b>' + esc(c.title) + '</b><span class="st">' + lab + '</span></span></button>';
+  });
+  const fin = nDone() === 7 || !!(window.XD && XD.isTeacher());
+  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : '七枚印章到齊，出發！') : '集滿七枚印章才會開放') + '</span></span></button>');
+  $('#camps').innerHTML = cards.join('');
+  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  setTimeout(() => {
+    if (!S.seen.map) { S.seen.map = 1; save(); gv('g01'); }
+    else if (S.unlock) { const u = S.unlock; S.unlock = 0; save(); gv(u === 8 ? 'g22' : 'g21'); }
+  }, 500);
+}
+function nope(el, t) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('whoosh'); bubble('xm', t); setTimeout(() => bubble(null), 2600); }
+function goCamp(n, el) {
+  if (!isOpen(n)) { nope(el, '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
+  enterCamp(n);
+}
+
+/* ---------- 營地 ---------- */
+let N = 1;
+function enterCamp(n, after) {
+  N = n; const c = CH[n - 1];
+  show('camp'); music('M1');
+  $('#camp').style.backgroundImage = 'url(img/b/' + c.cover + '.webp)';
+  $('#camp').style.backgroundPosition = (n === 1 ? '48%' : '60%') + ' center';
+  $('#campTitle').textContent = '第' + NUM[n - 1] + '回・' + c.place;
+  const bn = $('#campBanner');
+  if (c.banner) { bn.src = 'img/b/' + c.banner + '.webp'; bn.alt = c.title; bn.style.display = ''; $('#campName').textContent = ''; }
+  else { bn.style.display = 'none'; $('#campName').textContent = '第' + NUM[n - 1] + '回　' + c.title; }
+  renderCamp();
+  if (CL.on) { renderClassBar(); return; }
+  $('#classBar').innerHTML = '';
+  if (after) { after(); return; }
+  const k = S.locks[n] || 0;
+  if (k >= 5 && !S.done[n]) { setTimeout(openChest, 400); return; }
+  if (!S.seen['c' + n]) {
+    S.seen['c' + n] = 1; save();
+    (async () => { await sleep(400); for (let i = 0; i < c.intro.length; i++) if (!await say(cha(n, c.intro[i]), c.intro_t[i], 'xm')) return; gv('g02'); })();
+  }
+}
+function lockCount() { return CL.on ? 0 : (S.locks[N] || 0); }
+function renderCamp() {
+  const k = lockCount(), done = !CL.on && S.done[N];
+  $('#chestImg').src = done ? 'img/chest_open.webp' : 'img/chest.webp';
+  $('#chestImg').classList.toggle('glow', !!done);
+  const box = $('#chestBox'); box.querySelectorAll('.lk').forEach(x => x.remove());
+  if (!done) LKP.forEach((p, i) => { if (CL.on ? CL.locks[i] : i < k) { const d = document.createElement('span'); d.className = 'lk done'; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; box.appendChild(d); } });
+  $('#steps').innerHTML = LOCKS.map((L, i) => {
+    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done ? 'now' : done ? 'done' : 'lock';
+    return '<button class="sp ' + st + '" data-i="' + i + '"><i>' + (st === 'done' ? '✓' : i + 1) + '</i>' + L.name + '</button>';
+  }).join('');
+  $('#steps').querySelectorAll('.sp').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (!CL.on && i > k) { nope(b, '一道一道來，先打開第' + NUM[k] + '道鎖。'); return; }
+    startLock(i);
+  });
+  const c = CH[N - 1], rb = $('#readBtn'), best = (S.read || {})[N] || 0;
+  rb.disabled = !c.reading;
+  rb.innerHTML = c.reading ? '閱讀挑戰' + (!CL.on && best ? '・最高 ' + best + ' 顆' + (badgeOf(best) ? '・' + badgeOf(best) + '牌' : '') : '') : '閱讀挑戰（準備中）';
+  $('#stones').innerHTML = [0,1,2,3,4].map(i => '<span class="' + ((CL.on ? CL.locks[i] : i < k || done) ? 'on' : '') + '"></span>').join('');
+}
+$('#chestBox').onclick = () => {
+  if (CL.on) { const i = CL.locks.indexOf(false); startLock(i < 0 ? 0 : i); return; }
+  if (S.done[N]) { bubble('xm', '這個寶盒已經打開了。想再玩一次，就點下面的鎖。'); setTimeout(() => bubble(null), 3000); return; }
+  startLock(Math.min(lockCount(), 4));
+};
+$('#readBtn').onclick = () => startReading();
+$('#campBack').onclick = () => { if (CL.on) { CL.on = false; renderTitle(); show('title'); } else openMap(); };
+
+/* ---------- 舞台 ---------- */
+const SH = {goliath_hand:.66, goliath_roar:.66, goliath_charge:.62, goliath_fallen:.3, money_bag:.26, wagon:.36, lion_lamb:.34, bear:.46, armor_stand:.52, saul_seated:.52, princess:.5, officer:.56, saul:.62};
+const SX = [.27, .43, .59, .75, .9];
+function spr(name, x, h, cls) {
+  const i = document.createElement('img');
+  i.className = 'spr ' + (cls || ''); i.src = 'img/s/' + name + '.webp'; i.alt = STK[name] ? STK[name].name : '';
+  i.style.left = x * 100 + '%'; i.style.height = (h || SH[name] || .52) * 100 + '%';
+  $('#stage').appendChild(i); return i;
+}
+function stageBase(n, mode, shown) {
+  const st = $('#stage'); st.innerHTML = ''; st.style.backgroundImage = 'url(img/bg/' + n + '.webp)';
+  const c = CH[n - 1];
+  if (mode === 'battle') {
+    spr('david_sling', .2, .5).id = 'dav';
+    spr('goliath_roar', .78, .72).id = 'gol';
+    return;
+  }
+  c.sent.forEach((s, k) => { if (!shown || shown.has(k)) spr(s.stk, SX[k], null, shown ? '' : ''); });
+  const x = document.createElement('img'); x.className = 'xm'; x.src = 'img/xm_happy.webp'; x.alt = '小沐'; st.appendChild(x);
+}
+function shot(hit) {
+  const st = $('#stage'), s = document.createElement('div'); s.className = 'stone'; st.appendChild(s);
+  const W = st.clientWidth, H = st.clientHeight;
+  const from = [W * .25, H * .45], to = hit ? [W * .74, H * .3] : [W * 1.05, -H * .1];
+  const kf = []; for (let i = 0; i <= 12; i++) { const t = i / 12; kf.push({transform: 'translate(' + (from[0] + (to[0] - from[0]) * t) + 'px,' + (from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * H * .25) + 'px)'}); }
+  s.style.left = 0; s.style.top = 0;
+  sfx('whoosh');
+  const a = s.animate(kf, {duration: 650, easing: 'ease-in'});
+  return new Promise(r => a.onfinish = () => { s.remove(); if (hit) { sfx('thud'); const g = $('#gol'); if (g) { g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } } r(); });
+}
+
+/* ---------- 關卡 ---------- */
+let P = null; // 目前這道鎖
+function items(n, li) {
+  const c = CH[n - 1];
+  if (li === 0) return c.sent.map((s, k) => ({t:'match', k}));
+  if (li === 1) return shuf(c.verbs.map((v, i) => ({t:'verb', i})));
+  if (li === 2) return c.zy.map((z, i) => ({t:'zy', i})).concat([{t:'read'}]);
+  if (li === 3) return c.quiz.map(q => Object.assign({}, q));
+  return [{t:'open'}];
+}
+function startLock(li) {
+  const n = N, c = CH[n - 1];
+  P = {n, li, list: items(n, li), i: 0, matched: new Set(), order: shuf([0,1,2,3,4]), vorder: shuf(c.verbs.map((v, i) => i)), vdone: new Set(), oldSaid: false};
+  show('play');
+  $('#playTitle').textContent = '第' + NUM[n - 1] + '回・' + LOCKS[li].name;
+  if (li === 3) stageBase(n, 'battle'); else stageBase(n, null, li === 0 ? P.matched : null);
+  renderTeams();
+  item();
+}
+$('#playBack').onclick = () => { stopVoice(); if (P && P.final) { openMap(); return; } enterCamp(N, () => {}); };
+function pips() {
+  $('#pips').innerHTML = P.list.map((x, i) => '<span class="' + (i < P.i ? 'on' : i === P.i ? 'cur' : '') + '"></span>').join('');
+}
+function nextBtn(label, fn) {
+  const nav = document.createElement('div'); nav.className = 'nav';
+  const b = document.createElement('button'); b.className = 'btn'; b.id = 'nextBtn'; b.textContent = label; b.onclick = () => { stopVoice(); fn(); };
+  nav.appendChild(b); $('#panel').appendChild(nav); return b;
+}
+function advance() { P.i++; if (P.i >= P.list.length) lockDone(); else item(); }
+function item() {
+  pips();
+  const it = P.list[P.i], c = CH[P.n - 1], pn = $('#panel');
+  pn.scrollTop = 0;
+  classTurn(it);
+  ({match: rMatch, verb: rVerb, zy: rZy, read: rRead, mc: rMc, open: rOpen, fq: rFinal, rq: rRq})[it.t](it, c, pn);
+}
+function praise() { if (Math.random() < .55) gv(pick(['g09','g10','g11','g12'])); }
+function wrongFx(el) { sfx('whoosh'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake', 'bad'); setTimeout(() => el.classList.remove('bad'), 700); }
+function markOld(t, old) { return esc(t).replace(new RegExp('[' + (old || '￿') + ']', 'g'), m => '<span class="old">' + m + '</span>'); }
+
+function rMatch(it, c, pn) {
+  const s = c.sent[it.k], hasOld = c.old && new RegExp('[' + c.old + ']').test(s.wy);
+  pn.innerHTML = '<span class="lab">找一找 ' + (it.k + 1) + '／5</span>' +
+    (it.k === 0 && c.pre ? '<p class="tip">' + esc(c.pre) + '</p>' : '') +
+    '<div class="scroll"><p class="wy">' + '①②③④⑤'[it.k] + '　' + markOld(s.wy, c.old) + '</p><button class="play" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div>' +
+    (s.note ? '<p class="ctx">（' + esc(s.note) + '）</p>' : '') +
+    '<p class="q">這一句，藏在故事的哪一句？</p><div class="opts">' +
+    P.order.map(j => '<button class="op' + (P.matched.has(j) ? ' used' : '') + '" data-j="' + j + '">' + (P.matched.has(j) ? '✓ ' : '') + esc(c.sent[j].bh) + '</button>').join('') + '</div><div id="after"></div>';
+  const playWy = () => say(cha(c.n, s.a.wy), '', null);
+  pn.querySelector('.play').onclick = () => { stopVoice(); playWy(); };
+  (async () => {
+    await sleep(300);
+    if (hasOld && !P.oldSaid) { P.oldSaid = true; await gv('g20'); }
+    else if (it.k === 0 && !CL.on) await gv('g03');
+    playWy();
+  })();
+  let solved = false;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = async () => {
+    if (solved) return;
+    const j = +b.dataset.j;
+    if (j !== it.k) { judge(false, b); wrongFx(b); if (!CL.on) gv(pick(['g13','g14','g15'])); return; }
+    solved = true; judge(true, b); stopVoice();
+    b.classList.add('ok'); sfx('chime'); P.matched.add(it.k);
+    spr(s.stk, SX[it.k], null, 'new');
+    const af = $('#after');
+    af.innerHTML = '<div class="chips">' + s.gloss.map(g => '<span><b>' + esc(g[0]) + '</b>＝' + esc(g[1]) + '</span>').join('') + '</div>' + (s.extra ? '<p class="exp">' + esc(s.extra) + '</p>' : '');
+    const nb = nextBtn(it.k < 4 ? '下一句' : '打開這道鎖', advance);
+    const tk = token;
+    await say(cha(c.n, s.a.bh), s.bh, 'nar');
+    if (tk === token) await say(cha(c.n, s.a.gl), s.gloss.map(g => g[0] + '，是' + g[1]).join('；') + '。', 'xm');
+    nb.focus();
+  });
+}
+
+function rVerb(it, c, pn) {
+  const v = c.verbs[it.i], ch_ = v[0];
+  const sent = c.sent.find(s => s.wy.includes(ch_));
+  const ctx = sent ? esc(sent.wy).replace(new RegExp(ch_, 'g'), '<b>' + ch_ + '</b>') : '';
+  pn.innerHTML = '<span class="lab">動詞配對 ' + (P.i + 1) + '／6</span><div class="big">' + esc(ch_) + '</div><p class="ctx">' + ctx + '</p><p class="q">「' + esc(ch_) + '」在句子裡，是哪一個動作？</p><div class="opts two">' +
+    P.vorder.map(j => '<button class="op' + (P.vdone.has(j) ? ' used' : '') + '" data-j="' + j + '">' + esc(c.verbs[j][1]) + '</button>').join('') + '</div>' +
+    '<div class="chips">' + [...P.vdone].map(j => '<span><b>' + esc(c.verbs[j][0]) + '</b>→' + esc(c.verbs[j][1]) + '</span>').join('') + '</div>';
+  if (P.i === 0 && !CL.on) gv('g04');
+  let solved = false;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = async () => {
+    if (solved) return;
+    const j = +b.dataset.j;
+    if (j !== it.i) { judge(false, b); wrongFx(b); return; }
+    solved = true; judge(true, b); b.classList.add('ok'); sfx('chime'); P.vdone.add(j);
+    if (P.i === 5) {
+      stopVoice();
+      if (c.verb_note) pn.insertAdjacentHTML('beforeend', '<p class="exp">' + esc(c.verb_note) + '</p>');
+      const nb = nextBtn('打開這道鎖', advance);
+      await say(cha(c.n, c.a_verbs[0]), c.verbs_t[0], 'xm'); nb.focus();
+    } else { praise(); nextBtn('下一個', advance).focus(); if (!CL.on) setTimeout(() => { if (P && P.list[P.i] === it && $('#nextBtn')) $('#nextBtn').click(); }, 1500); }
+  });
+}
+
+function rZy(it, c, pn) {
+  const z = c.zy[it.i];
+  pn.innerHTML = '<span class="lab">唸唸看 ' + (it.i + 1) + '／' + c.zy.length + '</span><div class="big">' + esc(z.c) + '</div><p class="q" style="text-align:center">這個字怎麼唸？</p><div class="opts three">' +
+    shuf(z.opts).map(o => '<button class="op zy" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div><div id="after"></div>';
+  if (it.i === 0 && !CL.on) gv('g05');
+  let solved = false;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = async () => {
+    if (solved) return;
+    if (b.dataset.o !== z.z) {
+      judge(false, b); wrongFx(b);
+      if (b.dataset.o.replace(/[ˊˇˋ˙]/g, '') === z.z.replace(/[ˊˇˋ˙]/g, '')) { bubble('xm', '注音對了，聲調不對喔！'); setTimeout(() => bubble(null), 2200); }
+      return;
+    }
+    solved = true; judge(true, b); stopVoice(); b.classList.add('ok'); sfx('chime');
+    const nb = nextBtn('下一個', advance);
+    await say(cha(c.n, z.a), '「' + z.c + '」唸作 ' + z.z, 'nar');
+    if (c.a_verbs[1] && '冠衣'.includes(z.c) && !P.v2) { P.v2 = 1; await say(cha(c.n, c.a_verbs[1]), c.verbs_t[1], 'xm'); }
+    nb.focus();
+  });
+}
+
+function rRead(it, c, pn) {
+  pn.innerHTML = '<span class="lab">一起唸</span><p class="q">八個難字都會唸了！跟著一起，把五句文言大聲唸出來。</p><div class="read">' +
+    c.sent.map((s, k) => '<p data-k="' + k + '"><span class="sw">' + '①②③④⑤'[k] + '　' + esc(s.wy) + '</span></p>').join('') + '</div>';
+  const nb = nextBtn('打開這道鎖', advance);
+  const go = document.createElement('button'); go.className = 'btn ghost'; go.textContent = '再唸一次'; nb.parentNode.insertBefore(go, nb);
+  const run = async () => {
+    stopVoice(); const tk = token;
+    pn.querySelectorAll('.read p').forEach(p => { p.classList.remove('on'); const w = p.firstChild; w.style.transition = 'none'; w.style.backgroundSize = '0% 40%'; });
+    await say(cha(c.n, c.a_readintro), '唸對了，你就能大聲讀出原文！我們一起唸一遍。', 'xm');
+    for (let k = 0; k < 5 && tk === token; k++) {
+      const p = pn.querySelector('.read p[data-k="' + k + '"]'), w = p.firstChild;
+      p.classList.add('on');
+      await say(cha(c.n, c.sent[k].a.rd), '', null, {onStart: d => { w.style.transition = 'background-size ' + (d || 3) + 's linear'; requestAnimationFrame(() => w.style.backgroundSize = '100% 40%'); }});
+    }
+  };
+  go.onclick = run; run();
+}
+
+async function rMc(it, c, pn) {
+  pn.innerHTML = '<span class="lab">' + esc(it.src) + '</span><p class="q">' + esc(it.q) + '</p><div class="opts">' +
+    it.opts.map((o, i) => '<button class="op" data-i="' + i + '">（' + ABCD[i] + '）' + esc(o) + '</button>').join('') + '</div><div id="after"></div>';
+  let solved = false;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = async () => {
+    if (solved) return;
+    const i = +b.dataset.i, af = $('#after');
+    if (i !== it.ans) {
+      judge(false, b); wrongFx(b); b.classList.add('used'); stopVoice(); shot(false);
+      if (it.expo && it.expo[i]) af.innerHTML = '<p class="exp">（' + ABCD[i] + '）' + esc(it.expo[i]) + '</p>';
+      gv(pick(['j03','j04','j05']));
+      return;
+    }
+    solved = true; judge(true, b); stopVoice(); b.classList.add('ok');
+    const ex = it.expo ? it.expo[it.ans] : it.exp;
+    af.innerHTML = ex ? '<p class="exp"><b>為什麼？</b>' + esc(ex) + '</p>' : '';
+    const nb = nextBtn(P.i < P.list.length - 1 ? '下一題' : '打開這道鎖', advance);
+    await shot(true);
+    await gv(pick(['j06','j07'])); nb.focus();
+  });
+  if (!CL.on) { const tk = token; if (P.i === 0) await gv('g06'); if (tk === token && !solved) gv(P.i === 0 ? 'j01' : pick(['j02','j05'])); }
+}
+
+function optHtml(opts) { return opts.map((o, i) => '<button class="op" data-i="' + i + '">（' + ABCD[i] + '）' + esc(o) + '</button>').join(''); }
+function othersHtml(expo, ans) { return [0,1,2,3].filter(i => i !== ans && expo[i]).map(i => '<p>（' + ABCD[i] + '）' + esc(expo[i]) + '</p>').join(''); }
+function rOpen(it, c, pn) {
+  const qa = c.qa;
+  pn.innerHTML = '<span class="lab">答一答</span><p class="q">' + esc(qa.q.replace(/（\d+字以內）/, '')) + '</p><div class="opts">' + optHtml(qa.opts) + '</div><div id="after"></div>';
+  let solved = false, f1 = null;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    if (solved) return;
+    const i = +b.dataset.i, af = $('#after');
+    if (f1 == null) { f1 = i; rec('qa', N, {f: i, ok: i === qa.ans}); }
+    if (i !== qa.ans) { judge(false, b); wrongFx(b); b.classList.add('used'); af.innerHTML = '<p class="exp">（' + ABCD[i] + '）' + esc(qa.expo[i]) + '</p>'; if (!CL.on) gv(pick(['g13','g14','g15'])); return; }
+    solved = true; judge(true, b); stopVoice(); b.classList.add('ok'); sfx('chime');
+    af.innerHTML = '<div class="exp"><b>為什麼是（' + ABCD[qa.ans] + '）？</b>' + esc(qa.why) + othersHtml(qa.expo, qa.ans) + '</div>' +
+      '<div class="ref"><b>講義上的參考答案</b><br>' + esc(qa.ref) + '</div>' +
+      '<p class="tip">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>';
+    nextBtn('打開這道鎖', advance).focus();
+    if (!CL.on) praise();
+  });
+}
+
+/* ---------- 閱讀挑戰 ---------- */
+const DP = {'簡': 1, '中': 2, '難': 3}, DL = {'簡': '簡單', '中': '中等', '難': '困難'};
+const GP = (() => { const p = []; [5,4,4,3,1].forEach((c, r) => { for (let i = 0; i < c; i++) p.push([50 + (i - (c - 1) / 2) * 17.5, 30 + r * 16]); }); return p; })();
+function grapeSVG(k, fresh) {
+  return '<svg viewBox="0 0 100 112" role="img" aria-label="' + k + ' 顆葡萄"><defs><radialGradient id="gq" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#c7a3e0"/><stop offset=".55" stop-color="#7e5499"/><stop offset="1" stop-color="#4a2c63"/></radialGradient></defs>' +
+    '<path d="M50 20 Q52 10 58 4" stroke="#6b4a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 12 Q66 2 78 10 Q66 20 53 12z" fill="#6c9a4a"/>' +
+    GP.map((p, i) => i < k ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.6" fill="url(#gq)"' + (fresh && i >= fresh[0] && i < fresh[1] ? ' class="gpop" style="animation-delay:' + (i - fresh[0]) * .12 + 's"' : '') + '/>' : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8.2" fill="rgba(255,255,255,.35)" stroke="rgba(126,84,153,.55)" stroke-width="1.2" stroke-dasharray="3 2"/>').join('') + '</svg>';
+}
+const MEDAL = {'金': ['#e8b84a', '#9c7416'], '銀': ['#d3d6dc', '#7d838c'], '銅': ['#d39a63', '#8a5527']};
+function medalSVG(k, w) {
+  const [a, b] = MEDAL[k];
+  return '<svg viewBox="0 0 100 120" style="width:' + (w || 110) + 'px" role="img" aria-label="' + k + '牌閱讀徽章"><path d="M30 0h16l10 40H40zM54 0h16L60 40H44z" fill="#7e5499"/><circle cx="50" cy="76" r="38" fill="' + a + '" stroke="' + b + '" stroke-width="5"/><circle cx="50" cy="76" r="28" fill="none" stroke="' + b + '" stroke-width="1.5" stroke-dasharray="4 3"/><text x="50" y="72" text-anchor="middle" font-size="24" font-weight="700" fill="' + b + '">' + k + '</text><text x="50" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="' + b + '">閱讀徽章</text></svg>';
+}
+const badgeOf = g => g >= 17 ? '金' : g >= 13 ? '銀' : g >= 9 ? '銅' : '';
+function startReading() {
+  const n = N, c = CH[n - 1];
+  if (!c.reading) return;
+  P = {n, li: 5, reading: true, list: c.reading.map(q => ({t: 'rq', q})), i: 0, grapes: 0, first: []};
+  show('play'); music('M1');
+  $('#playTitle').textContent = '第' + NUM[n - 1] + '回・閱讀挑戰';
+  const st = $('#stage'); st.innerHTML = ''; st.style.backgroundImage = 'url(img/bg/' + n + '.webp)';
+  st.insertAdjacentHTML('beforeend', '<img class="xm" src="img/xm_cheer.webp" alt="小沐" style="width:20%;left:12%;bottom:6%"><div class="vine" id="vine"></div>');
+  drawVine(); renderTeams(); item();
+}
+function drawVine(fresh) { const v = $('#vine'); if (v) v.innerHTML = grapeSVG(P.grapes, fresh); }
+const gridHtml = g => '<div class="gm"><b class="gh">' + esc(g.h) + '</b><div class="gmc">' + g.cols.map((c, ci) => (ci && g.mid ? '<div class="gmid">' + esc(g.mid) + '</div>' : '') + '<div class="gmcol"><b>' + esc(c.t) + '</b>' + c.it.map(x => '<span' + (x[0] === '*' ? ' class="hl"' : '') + '>' + esc(x.replace(/^\*/, '')) + '</span>').join('') + (c.end ? '<i>' + esc(c.end) + '</i>' : '') + '</div>').join('') + '</div></div>';
+function matHtml(q) {
+  return q.mat.map(m => m[0] === 't' ? '<p>' + esc(m[1]) + '</p>' : m[0] === 'w' ? '<p class="mw">' + esc(m[1]) + '</p>' : m[0] === 'n' ? '<p class="mn">' + esc(m[1]) + '</p>' : m[0] === 'g' ? gridHtml(m[1]) : '<img src="img/b/' + m[1] + '.webp" alt="小沐的手帳筆記">').join('');
+}
+function rRq(it, c, pn) {
+  const q = it.q, pts = DP[q.d];
+  pn.innerHTML = '<div class="rqh"><span class="lab">閱讀挑戰 ' + (P.i + 1) + '／' + P.list.length + '</span><span class="lv l' + pts + '">' + DL[q.d] + '　' + '●'.repeat(pts) + '</span></div>' +
+    '<div class="mat" id="mat">' + matHtml(q) + '</div><p class="q">' + esc(q.q) + '</p><div class="opts">' + optHtml(q.opts) + '</div><div id="after"></div>';
+  let first = true, solved = false;
+  pn.querySelectorAll('.mat img').forEach(im => im.onclick = () => { const d = ov('<img class="tease" src="' + im.getAttribute('src') + '" alt=""><div class="row"><button class="btn" id="ovb">關閉</button></div>'); d.querySelector('#ovb').onclick = ovOff; });
+  pn.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    if (solved) return;
+    const i = +b.dataset.i, af = $('#after');
+    if (P.first && P.first[P.i] == null) P.first[P.i] = i;
+    if (i !== q.ans) { first = false; judge(false, b, pts); wrongFx(b); b.classList.add('used'); af.innerHTML = '<p class="exp">（' + ABCD[i] + '）' + esc(q.expo[i]) + '</p>'; if (!CL.on) gv(pick(['g13','g14','g15'])); return; }
+    solved = true; judge(true, b, pts); stopVoice(); b.classList.add('ok');
+    if (!CL.on && first) { const a = P.grapes; P.grapes += pts; drawVine([a, P.grapes]); sfx('clink'); bubble('xm', '長出 ' + pts + ' 顆葡萄！'); setTimeout(() => bubble(null), 1800); }
+    else sfx('chime');
+    const src = esc(q.src);
+    $('#mat').querySelectorAll('p').forEach(p => { if (p.innerHTML.includes(src)) p.innerHTML = p.innerHTML.replace(src, '<mark>' + src + '</mark>'); });
+    af.innerHTML = '<div class="exp"><b>為什麼是（' + ABCD[q.ans] + '）？</b>' + esc(q.why) + '<p class="srcl">原文依據：' + src + '</p>' + othersHtml(q.expo, q.ans) + '</div>';
+    nextBtn(P.i < P.list.length - 1 ? '下一題' : '看看我的葡萄', advance).focus();
+  });
+}
+function readingDone() {
+  const n = P.n, g = P.grapes;
+  if (CL.on) {
+    const d = ov('<h2>第' + NUM[n - 1] + '回閱讀挑戰結束！</h2>' + scoreHtml() + '<div class="row"><button class="btn" id="ovb">回到營地</button></div>');
+    sfx('clink'); d.querySelector('#ovb').onclick = () => { ovOff(); enterCamp(n); };
+    return;
+  }
+  S.read = S.read || {};
+  const prev = S.read[n] || 0; if (g > prev) S.read[n] = g; save();
+  rec('read', n, {g, f: P.first || []});
+  const bd = badgeOf(g);
+  const d = ov('<div class="vine lg">' + grapeSVG(g) + '</div><h2>' + (bd ? '得到' + bd + '牌閱讀徽章！' : '你種出了 ' + g + ' 顆葡萄') + '</h2>' + (bd ? medalSVG(bd) : '') +
+    '<p>這一串有 ' + g + '／17 顆葡萄' + (prev ? '，之前最高 ' + prev + ' 顆' : '') + '。' + (bd === '金' ? '' : '第一次就選對才會長葡萄，再挑戰一次吧！') + '</p>' +
+    '<div class="row"><button class="btn ghost" id="again">再挑戰一次</button><button class="btn" id="ovb">回到營地</button></div>');
+  sfx(bd ? 'stamp' : 'clink'); if (bd) gv(bd === '金' ? 'g11' : 'g12');
+  d.querySelector('#again').onclick = () => { ovOff(); startReading(); };
+  d.querySelector('#ovb').onclick = () => { ovOff(); enterCamp(n, () => {}); };
+}
+
+/* ---------- 一道鎖打開 ---------- */
+function ov(html) { $('#ovc').innerHTML = html; $('#ov').classList.add('on'); return $('#ovc'); }
+function ovOff() { $('#ov').classList.remove('on'); }
+async function lockDone() {
+  const n = P.n, li = P.li;
+  if (P.final) return;
+  if (P.reading) { readingDone(); return; }
+  if (CL.on) {
+    CL.locks[li] = true;
+    const all = CL.locks.every(x => x) && !CL.gift;
+    const d = ov('<img class="art" src="img/chest.webp" alt=""><h2>「' + LOCKS[li].name + '」這道鎖開了！</h2>' + scoreHtml() + '<div class="row"><button class="btn" id="ovb">' + (all ? '五道鎖都開了，打開寶盒！' : '回到寶盒') + '</button></div>');
+    sfx('clink'); d.querySelector('#ovb').onclick = () => { if (all) classChest(); else { ovOff(); enterCamp(n); } };
+    return;
+  }
+  const first = (S.locks[n] || 0) === li;
+  if (first) { S.locks[n] = li + 1; save(); }
+  rec('lock', n, {li, first});
+  const k = S.locks[n] || 0;
+  const d = ov('<img class="art" src="img/bag.webp" alt="牧羊袋" style="width:min(40%,180px)"><h2>' + (first ? '一道鎖開了！' : '這道鎖又開了一次！') + '</h2><p>牧羊袋裡有 ' + Math.min(k, 5) + ' 顆光滑的石頭。</p><div class="bagline" style="justify-content:center;color:var(--ink)"><span class="sto">' + [0,1,2,3,4].map(i => '<span class="' + (i < k ? 'on' : '') + (i === li && first ? ' drop' : '') + '" style="width:30px;height:24px;background:' + (i < k ? 'radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%)' : '#e4d3ad') + ';border-radius:50%;display:inline-block"></span>').join('') + '</span></div><div class="row"><button class="btn" id="ovb">' + (k >= 5 && !S.done[n] ? '五顆到齊，打開寶盒！' : '回到寶盒') + '</button></div>');
+  sfx('clink');
+  if (first) gv('g16');
+  d.querySelector('#ovb').onclick = () => { ovOff(); enterCamp(n, k >= 5 && !S.done[n] ? openChest : () => {}); };
+}
+
+/* ---------- 打開寶盒 ---------- */
+async function openChest() {
+  const n = N, c = CH[n - 1];
+  let d = ov('<img class="art shake" id="oc" src="img/chest.webp" alt="寶盒"><h2>五顆石頭到齊了！</h2><p>寶盒在搖……</p>');
+  sfx('clink'); await sleep(900);
+  const img = d.querySelector('#oc'); img.src = 'img/chest_open.webp'; img.classList.remove('shake'); img.classList.add('glow', 'drop');
+  d.querySelector('h2').textContent = '寶盒打開囉！'; d.querySelector('p').textContent = '裡面有一枚印章，還有一段音樂劇。';
+  sfx('open'); await gv('g17');
+  S.done[n] = true; S.unlock = n < 7 ? n + 1 : 8; save();
+  rec('chest', n);
+  d = ov('<div class="slam" style="width:min(60%,240px);margin:0 auto">' + stampSVG(n, true) + '</div><h2>第' + NUM[n - 1] + '回的寶貝：' + esc(c.treasure) + '</h2><p>新的字卡、人物和故事相簿，也一起收進口袋了。</p><div class="row"><button class="btn" id="gf">看看寶盒裡的禮物</button></div>');
+  sfx('stamp'); gv('g18');
+  d.querySelector('#gf').onclick = () => {
+    const d2 = ov(giftHtml(n, true) + '<div class="row"><button class="btn" id="mv">看一段音樂劇</button><button class="btn ghost" id="sk">下回分解</button></div>');
+    sfx('open');
+    d2.querySelector('#mv').onclick = () => movie(n, () => tease(n));
+    d2.querySelector('#sk').onclick = () => tease(n);
+  };
+}
+function movie(n, then) {
+  stopVoice(); bgm.pause();
+  const d = ov('<h2>第' + NUM[n - 1] + '回音樂劇</h2><video id="vid" src="v/' + n + '.mp4" playsinline controls></video><div class="row"><button class="btn" id="vn">' + (then ? '下回分解' : '關閉') + '</button></div>');
+  const v = d.querySelector('#vid'); v.muted = muted; v.play().catch(() => {});
+  const go = () => { v.pause(); if (!muted) bgm.play().catch(() => {}); then ? then() : ovOff(); };
+  d.querySelector('#vn').onclick = go; v.onended = () => setTimeout(go, 400);
+}
+async function tease(n) {
+  const c = CH[n - 1];
+  const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">回到地圖</button></div>');
+  d.querySelector('#tm').onclick = () => { ovOff(); openMap(); };
+  const tk = token;
+  for (const l of c.next) { if (tk !== token) break; await say(cha(n, l.id), '', null); }
+}
+
+/* ---------- 印章 ---------- */
+const ICON = [
+  '<rect x="86" y="58" width="28" height="86" rx="3"/><path d="M86 72h12M86 86h8M86 100h12M86 114h8M86 128h12"/><path d="M128 64v74M122 72l6-8 6 8M122 130l6 8 6-8"/>',
+  '<rect x="60" y="76" width="80" height="56" rx="5"/><path d="M60 80l40 30 40-30"/>',
+  '<circle cx="78" cy="104" r="17"/><circle cx="122" cy="104" r="17"/><path d="M95 102q5-6 10 0M61 100l-8-8M139 100l8-8"/>',
+  '<path d="M80 140q-14-20-10-40l6-14q4-6 8 0v20M84 104V62q0-7 7-7t7 7v40M98 100V56q0-7 7-7t7 7v44M112 102V64q0-7 7-7t7 7v44q2 20-12 32z"/>',
+  '<path d="M62 120q0-56 38-56t38 56M62 120h16v-16M138 120h-16v-16M100 64v58M84 96h32"/>',
+  '<rect x="64" y="70" width="72" height="66" rx="6"/><text x="100" y="114" text-anchor="middle" font-size="27" font-weight="700" stroke="none" fill="currentColor">我靠</text>',
+  '<ellipse cx="100" cy="112" rx="26" ry="20"/><path d="M100 74v-12M70 86l-9-8M130 86l9-8M60 112H48M140 112h12"/>'];
+function stampSVG(n, on) {
+  const c = CH[n - 1], col = on ? '#b8322a' : '#cbbd9f', id = 'rf' + n + (on ? 'a' : 'b');
+  const t = c.treasure, fs = t.length > 5 ? 19 : 22;
+  return '<svg viewBox="0 0 200 200" style="color:' + col + ';' + (on ? 'transform:rotate(-6deg)' : '') + '" role="img" aria-label="第' + NUM[n - 1] + '回印章：' + esc(t) + '"><defs><filter id="' + id + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + n + '"/><feDisplacementMap in="SourceGraphic" scale="' + (on ? 5 : 0) + '"/></filter></defs><g filter="url(#' + id + ')" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' stroke-dasharray="7 7"') + '><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="80" stroke-width="2.5"/>' + (on ? ICON[n - 1] : '<text x="100" y="118" text-anchor="middle" font-size="54" stroke="none" fill="currentColor">' + NUM[n - 1] + '</text>') + '<text x="100" y="48" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">第' + NUM[n - 1] + '回</text><text x="100" y="168" text-anchor="middle" font-size="' + fs + '" font-weight="700" stroke="none" fill="currentColor">' + esc(on ? t : '還沒打開') + '</text></g></svg>';
+}
+
+/* ---------- 牧童的口袋 ---------- */
+let pocketFrom = 'title', tab = 'stamp';
+function openPocket(from) {
+  pocketFrom = from === 'pocket' ? pocketFrom : from;
+  show('pocket');
+  const d = nDone();
+  $('#pocketSum').textContent = d ? '已經蓋了 ' + d + ' 枚印章，收了 ' + allCards().length + ' 張字卡。' : '打開第一個寶盒，口袋就會開始裝東西。';
+  renderTab();
+  if (!S.seen.pocket && d) { S.seen.pocket = 1; save(); gv('g19'); }
+}
+$('#pocketBack').onclick = () => { if (pocketFrom === 'map') openMap(); else if (pocketFrom === 'camp') enterCamp(N, () => {}); else { renderTitle(); show('title'); } };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderTab(); };
+function allCards() {
+  const m = new Map();
+  CH.forEach(c => {
+    if (!S.done[c.n]) return;
+    const add = (ch_, mean) => {
+      const s = c.sent.find(x => x.wy.includes(ch_));
+      if (!m.has(ch_)) m.set(ch_, {c: ch_, list: []});
+      m.get(ch_).list.push({n: c.n, mean, s: s ? s.wy : ''});
+    };
+    c.verbs.forEach(v => add(v[0], v[1]));
+    c.quiz.filter(q => q.src === '猜一猜').slice(0, 2).forEach(q => { const k = q.q.match(/的「(.+?)」/); if (k && k[1].length === 1) add(k[1], q.opts[q.ans]); });
+  });
+  return [...m.values()];
+}
+function renderTab() {
+  const pk = $('#pk');
+  if (tab === 'stamp') {
+    pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '');
+  } else if (tab === 'card') {
+    const cs = allCards();
+    pk.innerHTML = cs.length ? '<div class="cards">' + cs.map((x, i) => '<button class="card" data-i="' + i + '"><span class="c">' + esc(x.c) + '</span><span class="m">' + esc(x.list[x.list.length - 1].mean) + '</span><span class="w">第' + x.list.map(l => NUM[l.n - 1]).join('、') + '回</span>' + (x.list.length > 1 ? '<span class="of">老朋友</span>' : '') + '<span class="s">' + x.list.map(l => '第' + NUM[l.n - 1] + '回：' + esc(l.mean) + '<br>' + esc(l.s)).join('<br>') + '</span></button>').join('') + '</div>' : '<p class="empty">打開寶盒，學過的文言字就會變成字卡收在這裡。</p>';
+    pk.querySelectorAll('.card').forEach(b => b.onclick = () => b.classList.toggle('flip'));
+  } else if (tab === 'dex') {
+    const ks = Object.keys(STK).sort((a, b) => STK[a].n - STK[b].n);
+    pk.innerHTML = '<div class="dex">' + ks.map(k => { const on = !!S.done[STK[k].n]; return '<button class="dx ' + (on ? '' : 'lock') + '" data-k="' + k + '"><img src="img/s/' + k + '.webp" alt="" loading="lazy"><b>' + (on ? esc(STK[k].name) : '第' + NUM[STK[k].n - 1] + '回解鎖') + '</b></button>'; }).join('') + '</div>';
+    pk.querySelectorAll('.dx').forEach(b => b.onclick = () => {
+      const k = b.dataset.k, s = STK[k];
+      if (!S.done[s.n]) { nope(b, '打開第' + NUM[s.n - 1] + '回的寶盒，就會認識他。'); return; }
+      const d = ov('<img class="art" src="img/s/' + k + '.webp" alt="" style="max-height:44dvh;width:auto"><h2>' + esc(s.name) + '</h2><p>' + esc(s.cap) + '</p><div class="row"><button class="btn" id="ovb">收好</button></div>');
+      d.querySelector('#ovb').onclick = ovOff;
+    });
+  } else if (tab === 'gift') {
+    pk.innerHTML = '<div class="dex">' + GIFT.map((g, i) => S.done[i + 1] ? '<button class="dx" data-g="' + (i + 1) + '"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>' + esc(g.name) + '</b><span>' + esc(g.item) + '</span></button>' : '<div class="dx lock"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>第' + NUM[i] + '回的禮物</b></div>').join('') + '</div>';
+    pk.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const n = +b.dataset.g, d = ov(giftHtml(n, true) + '<div class="row"><button class="btn" id="ovb">收好</button></div>'); d.querySelector('#ovb').onclick = ovOff; });
+  } else if (tab === 'grape') {
+    pk.innerHTML = '<div class="grapes">' + CH.map(c => { const g = (S.read || {})[c.n] || 0, bd = badgeOf(g); return '<div class="gc"><b>第' + NUM[c.n - 1] + '回</b><div class="vine sm">' + grapeSVG(g) + '</div>' + (c.reading ? (g ? '<span>' + g + '／17 顆</span>' + (bd ? medalSVG(bd, 56) : '') : '<span>還沒挑戰</span>') : '<span>準備中</span>') + '</div>'; }).join('') + '</div><p class="mn" style="text-align:center">閱讀挑戰第一次就選對才會長葡萄：簡單一顆、中等兩顆、困難三顆。9 顆銅牌、13 顆銀牌、17 顆金牌。</p>';
+  } else {
+    pk.innerHTML = '<div class="album">' + CH.map(c => c.album.map(a => S.done[c.n] ? '<button data-a="' + a + '"><img src="img/b/' + a + '.webp" alt="第' + NUM[c.n - 1] + '回插圖" loading="lazy"></button>' : '<div class="lockp">第' + NUM[c.n - 1] + '回打開後解鎖</div>').join('')).join('') + '</div>';
+    pk.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const d = ov('<img class="tease" src="img/b/' + b.dataset.a + '.webp" alt=""><div class="row"><button class="btn" id="ovb">關閉</button></div>'); d.querySelector('#ovb').onclick = ovOff; });
+  }
+}
+
+/* ---------- 收成關 ---------- */
+function startFinal() {
+  const pool = [];
+  CH.forEach(c => c.verbs.forEach(v => pool.push({c: v[0], m: v[1], n: c.n})));
+  P = {n: 6, li: 3, final: true, hp: 5, i: 0, list: shuf(pool).slice(0, 12).map(x => ({t:'fq', x}))};
+  N = 6;
+  show('play'); music('M1');
+  $('#playTitle').textContent = '收成關・打倒巨人';
+  stageBase(6, 'battle');
+  const hp = document.createElement('div'); hp.className = 'hp'; hp.id = 'hp'; $('#stage').appendChild(hp); drawHp();
+  $('#teamBar').innerHTML = '';
+  (async () => {
+    $('#panel').innerHTML = '<p class="q">巨人走下山谷了！用你一路收集的文言字迎戰他。每答對一題，大衛就甩一次機弦。</p>';
+    pips();
+    nextBtn('開始對決', () => item());
+    const tk = token;
+    await gv('g22'); if (tk !== token) return;
+    await say('a/f/004.mp3', G.final[0].t, 'go'); if (tk !== token) return;
+    await say('a/f/011.mp3', G.final[1].t, 'nar'); if (tk !== token) return;
+    item();
+  })();
+}
+function drawHp() { const h = $('#hp'); if (h) h.innerHTML = [0,1,2,3,4].map(i => '<span class="' + (i < P.hp ? '' : 'off') + '"></span>').join(''); }
+function rFinal(it, c, pn) {
+  const x = it.x;
+  const others = shuf([...new Set(CH.flatMap(cc => cc.verbs.map(v => v[1])).filter(m => m !== x.m))]).slice(0, 2);
+  const opts = shuf([x.m, ...others]);
+  pn.innerHTML = '<span class="lab">老朋友第' + NUM[x.n - 1] + '回</span><div class="big">' + esc(x.c) + '</div><p class="q" style="text-align:center">「' + esc(x.c) + '」在第' + NUM[x.n - 1] + '回，是什麼動作？</p><div class="opts three">' + opts.map(o => '<button class="op" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+  let solved = false;
+  pn.querySelectorAll('.op').forEach(b => b.onclick = async () => {
+    if (solved) return;
+    if (b.dataset.o !== x.m) { wrongFx(b); b.classList.add('used'); stopVoice(); shot(false); gv(pick(['j03','j04'])); return; }
+    solved = true; b.classList.add('ok'); stopVoice();
+    await shot(true); P.hp--; drawHp();
+    if (P.hp <= 0) { finalWin(); return; }
+    await gv('j09');
+    P.i++; if (P.i >= P.list.length) { P.list = P.list.concat(shuf(P.list).slice(0, 6)); } item();
+  });
+}
+async function finalWin() {
+  const g = $('#gol'); g.src = 'img/s/goliath_fallen.webp'; g.style.height = '30%'; g.classList.add('new');
+  sfx('thud'); await gv('j10'); await gv('g23');
+  S.final = true; save();
+  rec('final', 0);
+  const d = ov('<img class="art glow" src="img/chest_open.webp" alt=""><h2>咻——咚！巨人倒下了！</h2><p>七個寶盒都打開了，七回的文言字，你全都帶回家了。</p><div class="row"><button class="btn" id="mv">再看一段音樂劇</button><button class="btn ghost" id="pk2">打開口袋</button></div>');
+  d.querySelector('#mv').onclick = () => movie(6, null);
+  d.querySelector('#pk2').onclick = () => { ovOff(); openPocket('map'); };
+}
+
+/* ---------- 寶盒禮物與驚喜卡 ---------- */
+const GIFT = [
+  {name: '壓壓驚軟糖', item: '軟糖', why: '巨人天天罵陣，全軍嚇得發抖。吃一顆軟糖，壓壓驚！'},
+  {name: '耶西的糧袋', item: '小餅乾和起司條', why: '和大衛帶去給哥哥們的餅和乳酪一樣。'},
+  {name: '國王的賞賜', item: '金幣巧克力', why: '王說，打倒巨人的人，要賞他一大筆錢財。'},
+  {name: '打倒獅子和熊', item: '小熊軟糖', why: '大衛說：獅子和熊，僕人都打死過。'},
+  {name: '溪邊的五顆石頭', item: '石頭巧克力', why: '大衛在溪床挑了五顆又圓又光滑的石頭。'},
+  {name: '咻——咚！', item: '彈力球', why: '一顆石頭甩出去，咚的一聲，巨人倒下來。'},
+  {name: '水裡的光石', item: '夜光石', why: '伸手到水裡，撿起一顆會發光的石頭。'}];
+const CARD = [
+  {k: 'c1', name: '白開水一杯', w: 12, note: '清清涼涼，一口喝完！'},
+  {k: 'c2', name: '衛生紙一包', w: 12, note: '擦擦汗，下次再抽一張更好的！'},
+  {k: 'c3', name: '小餅乾', w: 22, note: '香香脆脆，一口一片！'},
+  {k: 'c7', name: '棒棒冰', w: 22, note: '冰冰涼涼，一人一支！'},
+  {k: 'c4', name: '曼陀珠一條', w: 15, note: '一顆接一顆，涼到頭頂！'},
+  {k: 'c5', name: '精美小包裹', w: 12, note: '裡面是什麼？打開才知道！'},
+  {k: 'c6', name: '麻古飲料一杯', w: 5, note: '最難抽的大獎！今天老師請喝飲料！'}];
+const drawCard = () => { let r = Math.random() * CARD.reduce((a, c) => a + c.w, 0); for (const c of CARD) { r -= c.w; if (r < 0) return c; } return CARD[0]; };
+const giftHtml = (n, home) => { const g = GIFT[n - 1]; return '<img class="art glow" src="img/gift/g' + n + '.webp" alt="' + esc(g.item) + '" style="width:min(56%,260px)"><h2>寶盒裡的禮物：' + esc(g.name) + '</h2><p>' + esc(g.why) + '</p><p class="giftnote">' + (home ? '上課時，老師發給你了嗎？' : '請老師發給每個人：' + esc(g.item)) + '</p>'; };
+const LOGK = 'xd_class_log';
+let LOG = []; try { LOG = JSON.parse(localStorage.getItem(LOGK)) || []; } catch (e) {}
+const saveLog = () => { try { localStorage.setItem(LOGK, JSON.stringify(LOG)); } catch (e) {} };
+function today() { const d = new Date(); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+async function classChest() {
+  const n = CL.n;
+  let d = ov('<img class="art shake" id="oc" src="img/chest.webp" alt="寶盒"><h2>五道鎖都開了！</h2><p>全班一起數：三、二、一……</p>');
+  sfx('clink'); await sleep(1300);
+  const img = d.querySelector('#oc'); img.src = 'img/chest_open.webp'; img.classList.remove('shake'); img.classList.add('glow', 'drop');
+  d.querySelector('h2').textContent = '寶盒打開囉！'; d.querySelector('p').textContent = '裡面有一枚印章，還有一份禮物。';
+  sfx('open'); await gv('g17');
+  d = ov('<div class="slam" style="width:min(50%,200px);margin:0 auto">' + stampSVG(n, true) + '</div><h2>第' + NUM[n - 1] + '回的寶貝：' + esc(CH[n - 1].treasure) + '</h2><div class="row"><button class="btn" id="gf">看看禮物</button></div>');
+  sfx('stamp');
+  d.querySelector('#gf').onclick = () => {
+    CL.gift = true;
+    const d2 = ov(giftHtml(n, false) + '<div class="row"><button class="btn ghost" id="mv">看一段音樂劇</button><button class="btn" id="ovb">回到營地</button></div>');
+    sfx('open');
+    d2.querySelector('#mv').onclick = () => movie(n, () => { ovOff(); enterCamp(n); });
+    d2.querySelector('#ovb').onclick = () => { ovOff(); enterCamp(n); };
+  };
+}
+function cardBack() { return '<div class="cback"><img src="img/chest.webp" alt=""><b>驚喜卡</b></div>'; }
+function drawFor(who, done) {
+  const d = ov('<h2>' + esc(who) + '，選一張驚喜卡！</h2><p class="mn">抽到的獎品，全隊每人一份。</p><div class="deck">' + [0,1,2,3,4,5,6].map(i => '<button class="cd" data-i="' + i + '" aria-label="第' + (i + 1) + '張卡"><span class="in"><span class="bk">' + cardBack() + '</span><span class="fr"></span></span></button>').join('') + '</div><div id="drawRes"></div>');
+  sfx('tap');
+  let taken = false;
+  d.querySelectorAll('.cd').forEach(b => b.onclick = () => {
+    if (taken) return; taken = true;
+    const c = drawCard();
+    b.querySelector('.fr').innerHTML = '<img src="img/card/' + c.k + '.webp" alt=""><b>' + esc(c.name) + '</b>';
+    b.classList.add('flip'); d.querySelectorAll('.cd').forEach(x => { if (x !== b) x.classList.add('dim'); });
+    sfx(c.w <= 8 ? 'open' : 'chime');
+    setTimeout(() => {
+      d.querySelector('#drawRes').innerHTML = '<h2>' + esc(c.name) + '</h2><p>' + esc(c.note) + '</p><p class="giftnote">' + esc(who) + '每人一份</p><div class="row"><button class="btn" id="dn">好！</button></div>';
+      if (c.w <= 8) gv('g11');
+      d.querySelector('#dn').onclick = () => done(c);
+    }, 900);
+  });
+}
+function endClass() {
+  let head, drawers = [];
+  if (CL.mode === 'all') { head = '<h2>全班一起打中巨人 ' + CL.cls + ' 次！</h2>'; if (CL.cls >= 8) drawers = ['全班']; }
+  else { const [a, b] = CL.teams; const w = a.score === b.score ? null : a.score > b.score ? a : b; head = '<h2>' + (w ? '恭喜' + esc(w.name) + '！' : '兩隊平手！') + '</h2>'; drawers = w ? [w.name] : [a.name, b.name]; if (w) gv('g25'); }
+  const st = Object.entries(CL.stats).sort((x, y) => y[1] - x[1]);
+  const rec = {t: Date.now(), date: today(), n: CL.n, mode: CL.mode, teams: CL.teams.map(t => ({name: t.name, score: t.score, mem: t.mem})), cls: CL.cls, stats: CL.stats, gift: CL.gift ? GIFT[CL.n - 1].name : '', draws: []};
+  const finish = () => { LOG.unshift(rec); saveLog(); if (window.XD) XD.classlog(rec); const d = ov('<h2>這堂課的紀錄存好了</h2>' + recHtml(rec) + '<div class="row"><button class="btn ghost" id="lg">看全部紀錄</button><button class="btn" id="ovb">回到封面</button></div>'); d.querySelector('#lg').onclick = () => openLog(); d.querySelector('#ovb').onclick = () => { ovOff(); CL.on = false; renderTitle(); show('title'); }; };
+  const d = ov('<img class="art" src="img/s/goliath_fallen.webp" alt="倒下的巨人" style="width:min(70%,300px)">' + head + scoreHtml() +
+    (st.length ? '<div class="who">' + st.map(x => '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>').join('') + '</div><p class="mn">每個名字後面，是他答對的題數。</p>' : '') +
+    (CL.mode === 'all' && !drawers.length ? '<p class="mn">打中巨人 8 次以上，全班就能抽驚喜卡。</p>' : '') +
+    '<div class="row">' + (drawers.length ? '<button class="btn" id="dr">' + esc(drawers[0]) + '抽驚喜卡</button>' : '<button class="btn" id="dr">存紀錄</button>') + '</div>');
+  sfx('thud');
+  d.querySelector('#dr').onclick = () => {
+    if (!drawers.length) { finish(); return; }
+    let i = 0;
+    const next = () => { if (i >= drawers.length) { finish(); return; } const who = drawers[i]; drawFor(who, c => { rec.draws.push({team: who, card: c.name}); i++; next(); }); };
+    next();
+  };
+}
+function recHtml(r) {
+  const st = Object.entries(r.stats || {}).sort((x, y) => y[1] - x[1]);
+  return '<div class="rec"><div class="rh"><b>' + esc(r.date) + '　第' + NUM[r.n - 1] + '回</b><span>' + (r.mode === 'all' ? '全班一起' : '兩隊輪流') + '</span></div>' +
+    (r.mode === 'all' ? '<p>全班打中巨人 ' + r.cls + ' 次</p>' : '<p>' + r.teams.map(t => esc(t.name) + ' <b>' + t.score + '</b>' + (t.mem && t.mem.length ? '（' + t.mem.map(esc).join('、') + '）' : '')).join('　') + '</p>') +
+    (st.length ? '<p class="mn">答對：' + st.map(x => esc(x[0]) + ' ' + x[1]).join('、') + '</p>' : '') +
+    (r.gift ? '<p class="mn">寶盒禮物：' + esc(r.gift) + '</p>' : '') +
+    (r.draws && r.draws.length ? '<p class="mn">驚喜卡：' + r.draws.map(x => esc(x.team) + '抽到' + esc(x.card)).join('；') + '</p>' : '') + '</div>';
+}
+function openLog() {
+  const d = ov('<h2>課堂紀錄</h2><p class="mn">紀錄存在這台電腦上，可以一筆一筆刪，也可以全部清空。</p><div id="lgl"></div><div class="row"><button class="btn ghost" id="lgc">全部清空</button><button class="btn" id="ovb">關閉</button></div>');
+  const draw = () => {
+    d.querySelector('#lgl').innerHTML = LOG.length ? LOG.map((r, i) => '<div class="recw">' + recHtml(r) + '<button class="btn ghost del" data-i="' + i + '">刪除這筆</button></div>').join('') : '<p class="empty">還沒有紀錄。</p>';
+    d.querySelectorAll('.del').forEach(b => b.onclick = () => {
+      if (b.dataset.sure) { LOG.splice(+b.dataset.i, 1); saveLog(); draw(); }
+      else { b.dataset.sure = 1; b.textContent = '再按一次確定刪除'; }
+    });
+  };
+  draw();
+  const c = d.querySelector('#lgc');
+  c.onclick = () => { if (c.dataset.sure) { LOG = []; saveLog(); draw(); c.textContent = '全部清空'; delete c.dataset.sure; } else { c.dataset.sure = 1; c.textContent = '再按一次清空全部紀錄'; } };
+  d.querySelector('#ovb').onclick = ovOff;
+}
+
+/* ---------- 課堂模式 ---------- */
+const CL = {on: false, n: 1, mode: 'team', teams: [], locks: [false, false, false, false, false], side: -1, steal: false, none: false, q: 0, ptr: [0, 0], who: '', sWho: '', stats: {}, cls: 0, miss: 0};
+let ROSTER = []; try { ROSTER = JSON.parse(localStorage.getItem('xd_roster')) || []; } catch (e) {}
+const saveRoster = () => { try { localStorage.setItem('xd_roster', JSON.stringify(ROSTER)); } catch (e) {} };
+let ORDER = null;
+function split() {
+  const here = ROSTER.filter(r => r.on).map(r => r.name);
+  if (!ORDER || ORDER.length !== here.length || ORDER.some(x => !here.includes(x))) ORDER = here.slice();
+  return [ORDER.filter((x, i) => i % 2 === 0), ORDER.filter((x, i) => i % 2 === 1)];
+}
+function classSetup() {
+  let n = 1, mode = 'team', m = [0, 2];
+  const d = ov('<h2>課堂模式</h2><p>老師只要點孩子說的答案，答對就自動加分。</p><div id="cs"></div><div class="row"><button class="btn ghost" id="cl">課堂紀錄</button><button class="btn ghost" id="cx">取消</button><button class="btn" id="cg">開始</button></div>');
+  d.querySelector('#cl').onclick = () => openLog();
+  const draw = () => {
+    const [a, b] = split();
+    d.querySelector('#cs').innerHTML =
+      '<div class="field"><label>上哪一回？</label><div class="chs" id="cn">' + CH.map(c => '<button data-n="' + c.n + '" class="' + (c.n === n ? 'on' : '') + '">' + NUM[c.n - 1] + '</button>').join('') + '</div></div>' +
+      '<div class="field"><label>玩法</label><div class="chs" id="cm"><button data-m="team" class="' + (mode === 'team' ? 'on' : '') + '">兩隊輪流答</button><button data-m="all" class="' + (mode === 'all' ? 'on' : '') + '">全班一起打巨人</button></div></div>' +
+      '<div class="field"><label>今天的名單（點名字可以標成缺席；不輸入名字也能玩）</label><div class="nms">' + ROSTER.map((r, i) => '<span class="nm' + (r.on ? '' : ' off') + '"><button data-i="' + i + '">' + esc(r.name) + '</button><button class="x" data-x="' + i + '" aria-label="刪除' + esc(r.name) + '">×</button></span>').join('') + '</div>' +
+      '<div class="addn"><input id="nn" placeholder="輸入名字" maxlength="8"><button class="btn ghost" id="na">加入</button></div></div>' +
+      (mode === 'team' ? [0, 1].map(i => '<div class="field"><label>' + (i ? '乙' : '甲') + '隊' + ((i ? b : a).length ? '：' + (i ? b : a).map(esc).join('、') : '') + '</label><input id="tn' + i + '" value="' + esc(CL.teams[i] ? CL.teams[i].name : (i ? '牧杖隊' : '羊群隊')) + '" maxlength="8"><div class="mas" id="ms' + i + '">' + MASCOTS.map((k, j) => '<button data-j="' + j + '" class="' + (j === m[i] ? 'on' : '') + '" aria-label="' + esc(STK[k].name) + '"><img src="img/s/' + k + '.webp" alt=""></button>').join('') + '</div></div>').join('') +
+        (a.length + b.length > 1 ? '<div class="row"><button class="btn ghost" id="rs">重新分隊</button></div>' : '') : '');
+    const q = s => d.querySelector(s);
+    q('#cn').onclick = e => { const x = e.target.closest('button'); if (x) { n = +x.dataset.n; draw(); } };
+    q('#cm').onclick = e => { const x = e.target.closest('button'); if (x) { keepNames(); mode = x.dataset.m; draw(); } };
+    d.querySelectorAll('.nm [data-i]').forEach(x => x.onclick = () => { keepNames(); ROSTER[+x.dataset.i].on = !ROSTER[+x.dataset.i].on; saveRoster(); draw(); });
+    d.querySelectorAll('.nm [data-x]').forEach(x => x.onclick = () => { keepNames(); ROSTER.splice(+x.dataset.x, 1); saveRoster(); draw(); });
+    const add = () => { const v = q('#nn').value.trim(); if (!v || ROSTER.some(r => r.name === v)) return; keepNames(); ROSTER.push({name: v, on: true}); saveRoster(); draw(); d.querySelector('#nn').focus(); };
+    q('#na').onclick = add; q('#nn').onkeydown = e => { if (e.key === 'Enter') add(); };
+    [0, 1].forEach(i => { const ms = q('#ms' + i); if (ms) ms.onclick = e => { const x = e.target.closest('button'); if (x) { keepNames(); m[i] = +x.dataset.j; draw(); } }; });
+    if (q('#rs')) q('#rs').onclick = () => { keepNames(); ORDER = shuf(ROSTER.filter(r => r.on).map(r => r.name)); draw(); };
+  };
+  const keepNames = () => { [0, 1].forEach(i => { const x = d.querySelector('#tn' + i); if (x) { CL.teams[i] = CL.teams[i] || {}; CL.teams[i].name = x.value.trim(); } }); };
+  draw();
+  d.querySelector('#cx').onclick = ovOff;
+  d.querySelector('#cg').onclick = () => {
+    keepNames();
+    const [a, b] = split();
+    Object.assign(CL, {on: true, n, mode, gift: false, locks: [false, false, false, false, false], side: -1, steal: false, none: false, q: 0, ptr: [0, 0], stats: {}, cls: 0, miss: 0,
+      teams: [0, 1].map(i => ({name: (CL.teams[i] && CL.teams[i].name) || (i ? '乙隊' : '甲隊'), m: MASCOTS[m[i]], score: 0, mem: i ? b : a}))});
+    ovOff(); enterCamp(n); gv('g24');
+  };
+}
+function classTurn(it) {
+  if (!CL.on || (P && P.final)) return;
+  CL.steal = false; CL.none = false; CL.sWho = '';
+  if (it.t === 'zy' || it.t === 'read') CL.side = -1;
+  else if (CL.mode === 'all') CL.side = 2;
+  else { const t = CL.q % 2; CL.q++; CL.side = t; const mem = CL.teams[t].mem; CL.who = mem.length ? mem[CL.ptr[t]++ % mem.length] : ''; }
+  renderTeams();
+}
+function judge(ok, el, pts) {
+  if (!CL.on || CL.side < 0 || CL.none || (P && P.final)) return;
+  pts = pts || 1;
+  if (CL.mode === 'all') {
+    if (ok) { CL.cls += pts; CL.none = true; sfx('thud'); } else CL.miss++;
+    renderTeams(); return;
+  }
+  if (ok) {
+    const t = CL.steal ? 1 - CL.side : CL.side, who = CL.steal ? CL.sWho : CL.who;
+    CL.teams[t].score += pts; if (who) CL.stats[who] = (CL.stats[who] || 0) + 1;
+    CL.none = true; sfx('chime'); renderTeams(); return;
+  }
+  if (!CL.steal) { CL.steal = true; const o = 1 - CL.side, mem = CL.teams[o].mem; CL.sWho = mem.length ? mem[CL.ptr[o]++ % mem.length] : ''; }
+  else { CL.none = true; CL.steal = false; CL.side = 3; }
+  renderTeams();
+}
+function teamHtml(t, i, act) { return '<span class="team' + (act ? ' buzz' : '') + '"><img src="img/s/' + t.m + '.webp" alt="">' + esc(t.name) + '<b>' + t.score + '</b></span>'; }
+function renderTeams() {
+  const tb = $('#teamBar');
+  if (!CL.on || (P && P.final)) { tb.innerHTML = ''; return; }
+  let msg = '';
+  if (CL.side === -1) msg = '全班一起大聲唸，老師點出正確讀音';
+  else if (CL.side === 3) msg = '兩隊都沒答對，老師點出正確答案';
+  else if (CL.mode === 'all') msg = '全班一起答';
+  else if (CL.none) msg = '答對了！';
+  else if (CL.steal) msg = '換' + esc(CL.teams[1 - CL.side].name) + (CL.sWho ? '・' + esc(CL.sWho) : '') + '搶救！';
+  else msg = '這題：' + esc(CL.teams[CL.side].name) + (CL.who ? '・' + esc(CL.who) : '');
+  if (CL.mode === 'all') tb.innerHTML = '<span class="team buzz"><img src="img/s/sling.webp" alt="">全班打中巨人<b>' + CL.cls + '</b></span><span class="turn">' + msg + '</span>';
+  else {
+    const act = CL.side < 0 || CL.side > 1 || CL.none ? -1 : CL.steal ? 1 - CL.side : CL.side;
+    tb.innerHTML = teamHtml(CL.teams[0], 0, act === 0) + '<span class="turn">' + msg + '</span>' + teamHtml(CL.teams[1], 1, act === 1);
+  }
+}
+function scoreHtml() {
+  if (CL.mode === 'all') return '<div class="tb"><span class="team" style="color:var(--ink);background:var(--paper2)"><img src="img/s/sling.webp" alt="">全班打中巨人<b style="color:var(--orange)">' + CL.cls + '</b></span></div>';
+  return '<div class="tb">' + CL.teams.map(t => '<span class="team" style="color:var(--ink);background:var(--paper2)"><img src="img/s/' + t.m + '.webp" alt="">' + esc(t.name) + '<b style="color:var(--orange)">' + t.score + '</b></span>').join('') + '</div>';
+}
+function renderClassBar() {
+  $('#classBar').innerHTML = scoreHtml().replace('class="tb"', 'class="tb" style="background:rgba(251,243,224,.92);border-radius:999px"') + '<div class="row" style="display:flex;justify-content:center;margin-top:10px"><button class="btn" id="endc">結束本回' + (CL.mode === 'all' ? '' : '，看誰贏') + '</button></div>';
+  $('#endc').onclick = endClass;
+}
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if ((e.key === ' ' || e.key === 'Enter') && $('#nextBtn') && cur === 'play' && !$('#ov').classList.contains('on')) { e.preventDefault(); $('#nextBtn').click(); }
+  else if (e.key === 'Escape' && $('#ov').classList.contains('on') && $('#ovc').querySelector('#ovb')) $('#ovc').querySelector('#ovb').click();
+});
+
+renderTitle(); show('title');
+}

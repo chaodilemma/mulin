@@ -1,0 +1,190 @@
+/* 文言小寶盒：密碼門、解鎖、遊玩紀錄 */
+(() => {
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = LOCAL ? 'http://localhost:8787' : 'https://xd-game.chaodilemma.workers.dev';
+const AK = 'xd_auth';
+const $ = s => document.querySelector(s);
+const now = () => Date.now();
+let me = null;
+try { me = JSON.parse(localStorage.getItem(AK)); } catch (e) {}
+
+const api = async (path, body) => {
+  const r = await fetch(API + path, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.err || 'http' + r.status); e.status = r.status; throw e; }
+  return j;
+};
+
+/* ---------- 解鎖小幫手（Service Worker） ---------- */
+const swOK = 'serviceWorker' in navigator && window.isSecureContext && !!window.crypto && !!crypto.subtle;
+async function swReady() {
+  await navigator.serviceWorker.register('sw.js', {scope: './'});
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, {once: true}); setTimeout(r, 4000); });
+}
+const swAsk = (msg, tr) => navigator.serviceWorker.ready.then(reg => new Promise(res => {
+  const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data || {});
+  (navigator.serviceWorker.controller || reg.active).postMessage(msg, [ch.port2].concat(tr || []));
+  setTimeout(() => res({}), 5000);
+}));
+const giveKey = b64 => swAsk({k: Uint8Array.from(atob(b64), c => c.charCodeAt(0))});
+const hasKey = () => swAsk({q: 'has'}).then(r => !!r.has);
+
+/* ---------- 進度：雲端和這台裝置，誰比較新就用誰 ---------- */
+const stateKey = m => 'xd_box_v1_' + m.role + (m.sid || '');
+function mergeState(st) {
+  if (!me || !st || !st.s) return;
+  let loc = null; try { loc = JSON.parse(localStorage.getItem(stateKey(me))); } catch (e) {}
+  if (!loc || (st.ts || 0) > (loc._ts || 0)) { const s = st.s; s._ts = st.ts; try { localStorage.setItem(stateKey(me), JSON.stringify(s)); } catch (e) {} }
+}
+
+/* ---------- 密碼門 ---------- */
+const GN = {
+  base: '這是《咻——咚！一顆石頭打倒巨人》學員專用的遊戲。<br>請輸入老師給你的密碼。',
+  teacher: '老師，請輸入老師密碼。',
+  expired: '這組密碼已經停用了，請問問老師。',
+  nosw: '這個瀏覽器打不開寶盒。<br>請改用 Chrome 或 Safari 打開這個網址。',
+  line: '請點右上角的「⋯」，選「用預設瀏覽器開啟」，再輸入密碼。'
+};
+function gate(kind) {
+  const g = $('#gate'); if (!g) return;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s === g));
+  $('#gNote').innerHTML = GN[kind] || GN.base;
+  $('#gForm').hidden = kind === 'nosw';
+  if (kind !== 'nosw') setTimeout(() => { try { $('#gPw').focus({preventScroll: true}); } catch (e) {} }, 200);
+}
+function gateMsg(t) { $('#gMsg').textContent = t || ''; }
+async function doLogin(pw) {
+  gateMsg('開寶盒中……');
+  let r;
+  try { r = await api('/login', {pw}); }
+  catch (e) { gateMsg(e.status === 401 ? '密碼不對，再試一次。' : e.status === 429 ? '試太多次了，請過 15 分鐘再試。' : '連不上網路，請檢查網路後再試。'); return; }
+  me = {role: r.role, sid: r.sid || 0, name: r.name || '', tok: r.tok};
+  try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {}
+  mergeState(r.state);
+  if (r.role === 't') await teacherRoster();
+  await giveKey(r.key);
+  location.replace(location.pathname);
+}
+
+/* ---------- 開始 ---------- */
+async function start() {
+  const f = $('#gForm');
+  if (f) f.onsubmit = e => { e.preventDefault(); const v = $('#gPw').value.trim(); if (v) doLogin(v); };
+  const tb = $('#gTeach'); if (tb) tb.onclick = () => { gate('teacher'); gateMsg(''); };
+  if (!swOK) { gate('nosw'); return; }
+  try { await swReady(); } catch (e) { gate('nosw'); return; }
+  const qs = new URLSearchParams(location.search), k = qs.get('k');
+  if (k) { history.replaceState(null, '', location.pathname); gate(); $('#gPw').value = k; doLogin(k); return; }
+  if (!me) { gate(/ Line\//i.test(navigator.userAgent) && /iPhone|iPad/i.test(navigator.userAgent) ? 'line' : ''); return; }
+  let has = await hasKey(), info = null;
+  try { info = await api('/me', {tok: me.tok}); }
+  catch (e) { if (e.status === 401) { try { localStorage.removeItem(AK); } catch (x) {} me = null; gate('expired'); return; } }
+  if (info) {
+    if (info.name && info.name !== me.name) { me.name = info.name; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
+    mergeState(info.state);
+    if (me.role === 't') await teacherRoster();
+    if (!has) { await giveKey(info.key); location.reload(); return; }
+  }
+  if (!has) { gate(); gateMsg('連不上網路，請檢查網路後再試。'); return; }
+  launch();
+}
+function launch() {
+  const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.body.appendChild(s); });
+  add('data.js').then(() => add('app.js?v=' + (window.XD_V || 1))).then(() => { beat(); setInterval(beat, 60000); flush(); flushLogs(); })
+    .catch(() => { gate(); gateMsg('寶盒打不開，請重新整理一次。'); });
+}
+
+/* ---------- 遊玩時間：有在動才算 ---------- */
+let lastAct = now();
+['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, () => { lastAct = now(); }, {passive: true}));
+const SES = Math.random().toString(36).slice(2, 10) + now().toString(36);
+function beat() {
+  if (!me || me.role !== 's' || document.visibilityState !== 'visible') return;
+  const playing = [...document.querySelectorAll('video')].some(v => !v.paused);
+  if (now() - lastAct > 120000 && !playing) return;
+  api('/beat', {tok: me.tok, ses: SES}).catch(() => {});
+}
+
+/* ---------- 闖關紀錄：先存在裝置，連得上就送出 ---------- */
+const QK = () => 'xd_q_' + (me ? me.sid : 0);
+let Q = []; try { Q = JSON.parse(localStorage.getItem(QK())) || []; } catch (e) {}
+let ft = 0, busy = false;
+async function flush() {
+  if (busy || !Q.length || !me || me.role !== 's') return;
+  busy = true;
+  const batch = Q.slice(0, 50);
+  try { await api('/ev', {tok: me.tok, evs: batch}); Q = Q.slice(batch.length); try { localStorage.setItem(QK(), JSON.stringify(Q)); } catch (e) {} busy = false; if (Q.length) flush(); }
+  catch (e) { busy = false; }
+}
+let st = 0, lastS = null;
+function pushState() { if (!lastS || !me || me.role !== 's') return; api('/save', {tok: me.tok, ts: lastS._ts || now(), state: lastS}).catch(() => {}); }
+
+/* ---------- 課堂紀錄（老師） ---------- */
+const LQ = 'xd_logq';
+async function flushLogs() {
+  const tt = teacherTok(); if (!tt) return;
+  let q = []; try { q = JSON.parse(localStorage.getItem(LQ)) || []; } catch (e) {}
+  while (q.length) {
+    try { await api('/t/logadd', {tok: tt, data: q[0]}); q.shift(); try { localStorage.setItem(LQ, JSON.stringify(q)); } catch (e) {} }
+    catch (e) { break; }
+  }
+}
+function teacherTok() { if (me && me.role === 't') return me.tok; try { return sessionStorage.getItem('xd_tt'); } catch (e) { return null; } }
+async function teacherRoster() {
+  try {
+    const r = await api('/t/students', {tok: me.tok});
+    let ro = []; try { ro = JSON.parse(localStorage.getItem('xd_roster')) || []; } catch (e) {}
+    const have = new Set(ro.map(x => x.name));
+    (r.students || []).forEach(s => { if (!have.has(s.name)) ro.push({name: s.name, on: true}); });
+    localStorage.setItem('xd_roster', JSON.stringify(ro));
+  } catch (e) {}
+}
+
+/* ---------- 老師密碼小視窗 ---------- */
+function askTeacher() {
+  return new Promise(res => {
+    const w = document.createElement('div'); w.className = 'xdm';
+    w.innerHTML = '<form class="xdmc"><h2>課堂模式</h2><p>這裡要由老師打開，請輸入老師密碼。</p><input type="password" inputmode="numeric" autocomplete="off" aria-label="老師密碼"><p class="gmsg" role="status"></p><div class="row"><button type="button" class="btn ghost" data-x>取消</button><button class="btn">打開</button></div></form>';
+    document.body.appendChild(w);
+    const f = w.querySelector('form'), inp = w.querySelector('input'), m = w.querySelector('.gmsg');
+    const done = v => { w.remove(); res(v); };
+    w.querySelector('[data-x]').onclick = () => done(false);
+    f.onsubmit = async e => {
+      e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+      m.textContent = '核對中……';
+      try { const r = await api('/login', {pw: v}); if (r.role === 't') { try { sessionStorage.setItem('xd_tt', r.tok); } catch (x) {} flushLogs(); done(true); } else m.textContent = '這不是老師密碼。'; }
+      catch (x) { m.textContent = x.status === 429 ? '試太多次了，請過 15 分鐘再試。' : x.status === 401 ? '密碼不對。' : '連不上網路。'; }
+    };
+    setTimeout(() => inp.focus(), 100);
+  });
+}
+
+window.XD = {
+  get me() { return me; },
+  api, stateKey,
+  isTeacher: () => !!(me && me.role === 't'),
+  ev(type, n, data) {
+    if (!me || me.role !== 's') return;
+    Q.push({ts: now(), type, n: n || 0, data: data || {}});
+    try { localStorage.setItem(QK(), JSON.stringify(Q)); } catch (e) {}
+    clearTimeout(ft); ft = setTimeout(flush, 1500);
+  },
+  save(S) { lastS = JSON.parse(JSON.stringify(S)); clearTimeout(st); st = setTimeout(pushState, 2500); },
+  async needTeacher() { if (teacherTok()) return true; return askTeacher(); },
+  teacherTok,
+  classlog(rec) {
+    let q = []; try { q = JSON.parse(localStorage.getItem(LQ)) || []; } catch (e) {}
+    q.push(rec); try { localStorage.setItem(LQ, JSON.stringify(q)); } catch (e) {}
+    flushLogs();
+  },
+  logout() { try { localStorage.removeItem(AK); sessionStorage.removeItem('xd_tt'); } catch (e) {} location.replace(location.pathname); },
+  admin() {
+    const go = () => window.XDAdmin && window.XDAdmin.open();
+    if (window.XDAdmin) { go(); return; }
+    const s = document.createElement('script'); s.src = 'admin.js?v=' + (window.XD_V || 1); s.onload = go; document.body.appendChild(s);
+  }
+};
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flush(); if (lastS) { clearTimeout(st); pushState(); } } });
+start();
+})();
