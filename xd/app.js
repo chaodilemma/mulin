@@ -141,7 +141,6 @@ function openMap() {
     b.onclick = () => goCamp(c.n, b);
     mi.appendChild(b);
   });
-  if (next) { const x = document.createElement('img'); x.className = 'mapxm'; x.src = 'img/xm_cheer.webp'; x.alt = ''; x.style.left = next.pos[0] * 100 + '%'; x.style.top = next.pos[1] * 100 + '%'; mi.appendChild(x); }
   const cards = CH.map(c => {
     const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
     const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : '還沒開放';
