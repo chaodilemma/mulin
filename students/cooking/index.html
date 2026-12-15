@@ -88,6 +88,8 @@
 .ks{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1000/1414;overflow:hidden;border-radius:6px;background:#fffdf6;box-shadow:0 18px 24px -16px rgba(40,30,10,.5);cursor:zoom-in}
 .ks img{display:block;width:100%;height:auto}.ks.z{overflow:auto;cursor:zoom-out;-webkit-overflow-scrolling:touch}.ks.z img{width:230%}
 .ktip{display:block;width:100%}.kctl{margin-top:4px}}
+.vbox{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 18px 30px -22px rgba(40,30,10,.7)}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style></head><body>
 <header class="top"><div class="wrap"><a href="../../"><img src="../../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a><a class="btn fill" href="../../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a></nav>
@@ -96,14 +98,14 @@
 <form class="gate" id="gate"><h2 class="theme">煮食課專區 🔒</h2><p>給班上的學生和家長看。密碼和學生館的學生・家長專區相同，請向子蘇老師索取。</p><label>密碼<div class="lockrow"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">打開</button></div></label><p class="vmsg" role="status"></p></form>
 </div></main>
 <aside class="cta"><div class="wrap"><img src="../../xm2.png" alt=""><div><b>想收到每週選題？</b><p>每週六出刊。有學習上的問題，也在這裡問。</p></div><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 好友</a></div></aside>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1215-2130</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1215-2140</div></footer>
 <script>
 (()=>{const K="mulin-v-class",base="/mulin/vault/",box=document.getElementById("box"),form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
 const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1215k")).json();
+const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1215v")).json();
 const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
 const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
-const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1215k")).arrayBuffer());let html;
+const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1215v")).arrayBuffer());let html;
 try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){msg.textContent=quiet?"":"密碼不對，再試一次。";return}
 try{sessionStorage.setItem(K,pw)}catch(e){}box.innerHTML=html;init();kz(key)}catch(e){msg.textContent="打不開，請檢查網路後再試。"}};
 form.onsubmit=e=>{e.preventDefault();const v=form.querySelector("input").value.trim();if(v)unlock(v)};
@@ -157,5 +159,5 @@ async function kz(key){
   try{const a=await dec("pdf.bin"),u=URL.createObjectURL(new Blob([a],{type:"application/pdf"})),l=document.createElement("a");l.href=u;l.download="喀滋滋_煮食寫作漫畫誌.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);bt.textContent=t0}
   catch(e){bt.textContent="下載失敗，再按一次"}bt.disabled=false};
 }})();
-(()=>{const V="1215-2130";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script><script src="/mulin/count.js?v=1" defer></script>
+(()=>{const V="1215-2140";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script><script src="/mulin/count.js?v=1" defer></script>
 </body></html>
