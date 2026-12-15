@@ -52,6 +52,42 @@
 .wbox ul{margin:0 0 10px;padding-left:22px}.wbox li{margin:4px 0}
 .wbox .note{color:var(--soft);margin:0}
 @media(max-width:760px){.pans,.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.spot,.roles,.rules{grid-template-columns:1fr}.pan .cap{font-size:13.5px;padding:10px;line-height:1.6}.pan .cap b{font-size:17px}.role img{width:80px;height:100px}}
+
+.kzst{perspective:2200px;max-width:920px;margin:4px 0 0}
+.kzbook{position:relative;aspect-ratio:1414/1000;transition:transform 1s cubic-bezier(.45,.05,.3,1);filter:drop-shadow(0 26px 26px rgba(40,30,10,.28));outline:none}
+.kzbook.closed{transform:translateX(-25%)}
+.kpg{position:absolute;top:0;width:50%;height:100%;background:#fffdf6 center/cover no-repeat}
+.kpg.l{left:0;border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.35)}
+.kpg.r{left:50%;border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.35)}
+.kpg.blank{background:none;box-shadow:none}
+.kleaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:left center;transition:transform 1s cubic-bezier(.45,.05,.3,1);z-index:3;pointer-events:none;visibility:hidden}
+.kleaf.back{transform:rotateY(-180deg)}
+.kleaf i{position:absolute;inset:0;background:#fffdf6 center/cover no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kleaf .f{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.35)}
+.kleaf .b{transform:rotateY(180deg);border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.35)}
+.khit{position:absolute;top:0;width:50%;height:100%;z-index:4;border:0;background:none;cursor:pointer}
+.khit.pv{left:0;cursor:w-resize}.khit.nx{left:50%;cursor:e-resize}
+.khit:focus-visible,.kzbook:focus-visible{outline:3px solid var(--o);outline-offset:-3px}
+.kctl{display:flex;align-items:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+.kctl .btn{min-height:42px;padding:0 18px;font-size:14.5px}
+.kctl .btn[disabled]{opacity:.35;cursor:default;transform:none}
+.kctl span{font-size:14.5px;color:var(--soft)}
+.ktip{display:none}
+.kdl{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding:18px 20px;background:#fffdf6;border-radius:16px;box-shadow:0 14px 26px -22px rgba(40,30,10,.6)}
+.kdl p{margin:0;flex:1 1 280px;color:var(--soft);font-size:15px;line-height:1.75}
+.kdl a{color:var(--g);font-weight:700;white-space:nowrap}
+.kmb{display:none}
+.kov{position:fixed;inset:0;z-index:60;background:rgba(22,28,20,.94);overflow:auto;cursor:zoom-out;padding:24px 16px 30px}
+.kov[hidden]{display:none}
+.kov div{display:flex;justify-content:center;gap:10px}
+.kov img{width:min(48%,780px);height:auto;border-radius:4px;background:#fff}
+.kov img:only-child{width:min(96%,780px)}
+.kov p{text-align:center;color:#f6f0df;margin:14px 0 0;font-size:15px}
+@media(max-width:760px){.kzst,#kbig,.kdt{display:none}
+.kmb{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -22px;padding:6px 22px 26px}.kmb::-webkit-scrollbar{display:none}
+.ks{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1000/1414;overflow:hidden;border-radius:6px;background:#fffdf6;box-shadow:0 18px 24px -16px rgba(40,30,10,.5);cursor:zoom-in}
+.ks img{display:block;width:100%;height:auto}.ks.z{overflow:auto;cursor:zoom-out;-webkit-overflow-scrolling:touch}.ks.z img{width:230%}
+.ktip{display:block;width:100%}.kctl{margin-top:4px}}
 </style></head><body>
 <header class="top"><div class="wrap"><a href="../../"><img src="../../h.png" alt="沐林√國語文"></a><nav aria-label="主選單"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a><a class="btn fill" href="../../#contact">加 LINE</a></nav></div></header>
 <nav class="mnav" aria-label="館別"><a href="../../">首頁</a><a href="../../read/">文章館</a><a href="../../listen/">歌曲館</a><a href="../../students/" aria-current="page">學生館</a><a href="../../weekly/">每週選題</a><a href="../../about/">子蘇</a></nav>
@@ -60,16 +96,16 @@
 <form class="gate" id="gate"><h2 class="theme">煮食課專區 🔒</h2><p>給班上的學生和家長看。密碼和學生館的學生・家長專區相同，請向子蘇老師索取。</p><label>密碼<div class="lockrow"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">打開</button></div></label><p class="vmsg" role="status"></p></form>
 </div></main>
 <aside class="cta"><div class="wrap"><img src="../../xm2.png" alt=""><div><b>想收到每週選題？</b><p>每週六出刊。有學習上的問題，也在這裡問。</p></div><a class="btn fill" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加 LINE 好友</a></div></aside>
-<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1201-2030</div></footer>
+<footer><div class="wrap">© 2026 沐林√國語文・子蘇　｜　<a href="../../start/" style="text-decoration:underline">第一次來</a>　｜　<a href="../../map/" style="text-decoration:underline">網站地圖</a>　｜　版本 1215-2130</div></footer>
 <script>
 (()=>{const K="mulin-v-class",base="/mulin/vault/",box=document.getElementById("box"),form=document.getElementById("gate"),msg=form.querySelector(".vmsg");
 const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1202b")).json();
+const unlock=async(pw,quiet)=>{if(!quiet)msg.textContent="開鎖中……";try{const meta=await(await fetch(base+"cooking.json?v=1215k")).json();
 const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
 const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.it,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
-const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1202b")).arrayBuffer());let html;
+const b=new Uint8Array(await(await fetch(base+"cooking.bin?v=1215k")).arrayBuffer());let html;
 try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){msg.textContent=quiet?"":"密碼不對，再試一次。";return}
-try{sessionStorage.setItem(K,pw)}catch(e){}box.innerHTML=html;init()}catch(e){msg.textContent="打不開，請檢查網路後再試。"}};
+try{sessionStorage.setItem(K,pw)}catch(e){}box.innerHTML=html;init();kz(key)}catch(e){msg.textContent="打不開，請檢查網路後再試。"}};
 form.onsubmit=e=>{e.preventDefault();const v=form.querySelector("input").value.trim();if(v)unlock(v)};
 try{const s=sessionStorage.getItem(K);if(s)unlock(s,true)}catch(e){}
 function init(){
@@ -83,6 +119,43 @@ function init(){
   res.innerHTML=ok===8?'<img src="/mulin/assets/xm_cheer.png" alt="小沐">全部排對了！你已經記住整盤炒泡麵的順序。':'對了 '+ok+' 格。紅框的位置再想一想：生鮮要先炒熟，麵最後才下鍋。'};
  const ops=[...document.querySelectorAll("#opts button")],sp=document.getElementById("spres");
  ops.forEach(o=>o.onclick=()=>{ops.forEach(x=>x.classList.remove("no"));if(o.dataset.ok){o.classList.add("ok");sp.innerHTML='<img src="/mulin/assets/xm_happy.png" alt="小沐">找到了！擦鍋子要在放油之前做。鍋子已經熱了、裡面又有油，這時候拿布去擦，手很容易被燙到。'}else{o.classList.add("no");sp.textContent="這個動作沒有問題，再看看畫裡那隻拿著布的手。"}});
+}
+async function kz(key){
+ const $=id=>document.getElementById(id),bk=$("kzb");if(!bk)return;
+ const dec=async f=>{const b=new Uint8Array(await(await fetch(base+"kzz/"+f+"?v=1215")).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12))};
+ const mq=matchMedia("(max-width: 760px)"),quick=matchMedia("(prefers-reduced-motion: reduce)").matches,no=$("kno"),lf=$("kleaf"),lF=lf.querySelector(".f"),lB=lf.querySelector(".b"),mb=$("kmb");
+ const TOT=12;let got=0,PG;
+ try{PG=await Promise.all(Array.from({length:TOT},(_,i)=>dec("p"+String(i+1).padStart(2,"0")+".bin").then(a=>{got++;no.textContent="漫畫誌載入中……"+got+"／"+TOT;return URL.createObjectURL(new Blob([a],{type:"image/jpeg"}))})))}catch(e){no.textContent="漫畫誌打不開，請重新整理再試一次。";return}
+ let sp=0,busy=false;const N=Math.ceil((TOT+1)/2),L=k=>k>0?PG[2*k-1]:null,R=k=>PG[2*k]||null;
+ const set=(el,src)=>{el.style.backgroundImage=src?"url("+src+")":"none";el.classList.toggle("blank",!src)};
+ const paint=()=>{bk.classList.toggle("closed",sp===0);set($("kpl"),L(sp));set($("kpr"),R(sp));$("kbp").disabled=sp===0;$("kbn").disabled=sp===N-1;no.textContent=sp===0?"封面":"第 "+sp+"／"+(N-1)+" 翻"};
+ const turn=d=>{if(busy||sp+d<0||sp+d>N-1)return;const to=sp+d;if(quick){sp=to;paint();return}
+  busy=true;lf.style.transition="none";bk.classList.toggle("closed",to===0);const img=x=>x?"url("+x+")":"none";
+  if(d>0){lF.style.backgroundImage=img(R(sp));lB.style.backgroundImage=img(L(to));lf.classList.remove("back");set($("kpr"),R(to))}
+  else{lF.style.backgroundImage=img(R(to));lB.style.backgroundImage=img(L(sp));lf.classList.add("back");set($("kpl"),L(to))}
+  lf.style.visibility="visible";void lf.offsetWidth;lf.style.transition="";lf.classList.toggle("back",d>0);
+  setTimeout(()=>{sp=to;paint();lf.style.visibility="hidden";busy=false},1020)};
+ $("khn").onclick=()=>turn(1);$("khp").onclick=()=>turn(-1);
+ bk.addEventListener("keydown",e=>{if(e.key==="ArrowRight")turn(1);if(e.key==="ArrowLeft")turn(-1)});
+ let mi=0;const slides=PG.map((src,i)=>{const d=document.createElement("div");d.className="ks";const im=document.createElement("img");im.src=src;im.alt="《喀滋滋》第 "+(i+1)+" 頁";d.appendChild(im);d.addEventListener("click",e=>zoom(d,e));mb.appendChild(d);return d});
+ const mgo=k=>{k=Math.max(0,Math.min(slides.length-1,k));slides.forEach(x=>x.classList.remove("z"));mb.scrollTo({left:slides[k].offsetLeft-mb.offsetLeft-(mb.clientWidth-slides[k].clientWidth)/2,behavior:quick?"auto":"smooth"})};
+ const mpaint=()=>{$("kbp").disabled=mi===0;$("kbn").disabled=mi===slides.length-1;no.textContent=mi===0?"封面":"第 "+(mi+1)+"／"+slides.length+" 頁"};
+ mb.addEventListener("scroll",()=>{const c=mb.scrollLeft+mb.clientWidth/2;let k=0,best=1e9;slides.forEach((x,i)=>{const d=Math.abs(x.offsetLeft-mb.offsetLeft+x.clientWidth/2-c);if(d<best){best=d;k=i}});if(k!==mi){if(slides[mi])slides[mi].classList.remove("z");mi=k;mpaint()}},{passive:true});
+ const zoom=(x,e)=>{if(x.classList.contains("z")){x.classList.remove("z");x.scrollTo(0,0);return}
+  const r=x.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,im=x.querySelector("img");x.classList.add("z");im.style.transition="none";im.style.transform="none";
+  const W=im.clientWidth,H=im.clientHeight,k=r.width/W;x.scrollLeft=fx*W-(e.clientX-r.left);x.scrollTop=fy*H-(e.clientY-r.top);
+  const ox=x.scrollLeft+(e.clientX-r.left),oy=x.scrollTop+(e.clientY-r.top);
+  if(!quick){im.style.transformOrigin=ox+"px "+oy+"px";im.style.transform="scale("+k+")";void im.offsetWidth;im.style.transition="transform .35s cubic-bezier(.2,.7,.2,1)";im.style.transform="none"}};
+ $("kbn").onclick=()=>mq.matches?mgo(mi+1):turn(1);$("kbp").onclick=()=>mq.matches?mgo(mi-1):turn(-1);
+ mq.addEventListener("change",()=>{if(mq.matches)mpaint();else paint()});
+ if(mq.matches)mpaint();else paint();
+ const ov=$("kov"),shut=()=>{ov.hidden=true;document.body.style.overflow=""};
+ $("kbig").onclick=()=>{ov.firstElementChild.innerHTML=[L(sp),R(sp)].filter(Boolean).map(x=>'<img src="'+x+'" alt="">').join("");ov.hidden=false;ov.scrollTop=0;document.body.style.overflow="hidden"};
+ ov.onclick=shut;addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)shut()});
+ new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){o.disconnect();setTimeout(()=>{if(mq.matches){if(mi===0)mgo(1)}else if(sp===0)turn(1)},900)}}),{threshold:.6}).observe(mq.matches?mb:bk);
+ $("kpdf").onclick=async()=>{const bt=$("kpdf"),t0=bt.textContent;bt.disabled=true;bt.textContent="準備中……";
+  try{const a=await dec("pdf.bin"),u=URL.createObjectURL(new Blob([a],{type:"application/pdf"})),l=document.createElement("a");l.href=u;l.download="喀滋滋_煮食寫作漫畫誌.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);bt.textContent=t0}
+  catch(e){bt.textContent="下載失敗，再按一次"}bt.disabled=false};
 }})();
-(()=>{const V="1201-2030";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script><script src="/mulin/count.js?v=1" defer></script>
+(()=>{const V="1215-2130";document.querySelectorAll("a[href]").forEach(a=>{try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#")){u.searchParams.set("v",V);a.href=u.toString()}}catch(e){}})})();</script><script src="/mulin/assets/tap.js?v=2"></script><script src="/mulin/guide.js?v=5"></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "866b344ee68c495f9ba9ffd61e248069"}'></script><script src="/mulin/count.js?v=1" defer></script>
 </body></html>
