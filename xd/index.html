@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script>window.XD_V="12162130"</script>
+<head><script>window.XD_V="12161710"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咻——咚！文言小寶盒｜沐林國語文</title>
@@ -173,6 +173,22 @@ body.guest #goPlay,body.guest #goClass,body.guest #goPocket{display:none}
 .rpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .rpick .btn{min-height:42px;font-size:1rem;padding:.3em 1em}
 .ovc .rmsg{color:var(--bad);min-height:1.4em;font-weight:700;margin:6px 0}
+.rinvb{background:var(--leaf);color:#fff;border-radius:999px;padding:3px 14px;font-size:15px;font-weight:700;min-height:32px}
+.rinvb[hidden]{display:none}
+.rpanel .rrow{display:flex;justify-content:center;margin:10px 0 4px}
+.rinv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.rinvc{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--leaf);border-radius:999px;padding:6px 16px;font-size:18px;font-weight:700;min-height:44px}
+.rinvc i{width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.rinvc small{font-size:13px;font-weight:400;color:var(--soft)}
+.rinvc[disabled]{opacity:.55;border-color:#c9b48a}
+.iov{z-index:66}
+#itoast{position:fixed;left:50%;top:10px;transform:translate(-50%,-160%);z-index:71;display:flex;gap:8px;align-items:center;background:#eaf5e6;border:2px solid var(--leaf);border-radius:16px;padding:8px 10px 8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:min(94vw,560px);transition:transform .35s}
+#itoast.on{transform:translate(-50%,0)}
+#itoast .tt{display:flex;flex-direction:column;min-width:0;font-size:15px;line-height:1.4}
+#itoast .tt b{color:var(--leaf)}
+#itoast button{flex:none;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+#itoast .go{background:var(--leaf);color:#fff}
+#itoast .x{background:#e4eedf;color:var(--leaf)}
 @media (min-width:900px){
   .rmain{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);padding:0 12px 12px;align-items:start}
   .rpanel{border-radius:16px;max-height:calc(100dvh - 140px);overflow:auto}
@@ -548,7 +564,7 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 
 <section id="room" class="screen">
   <div class="bar"><button class="ib" id="roomBack" aria-label="離開房間"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="roomTitle"></h1><button class="ib snd" aria-label="聲音開關"></button></div>
-  <div class="rtop"><div class="rmem" id="rmem"></div><div class="rstones" id="rstones"></div></div>
+  <div class="rtop"><div class="rmem" id="rmem"></div><button class="rinvb" id="rinvb" hidden>👋 邀請朋友</button><div class="rstones" id="rstones"></div></div>
   <p class="rnet" id="rnet" hidden>網路不太穩，正在重新連線……</p>
   <div class="rmain">
     <div class="panel rpanel" id="rpanel"></div>
@@ -599,6 +615,6 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 }
 #xda2{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:470px;background:rgba(253,248,236,.96);color:#3b2a4f;border-radius:14px;padding:8px 4px 8px 10px;text-align:left;font-size:.95rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25)}#xda2 img{width:38px;height:38px;border-radius:9px;flex:none}#xda2 p{margin:0;flex:1}#xda2 svg{vertical-align:-3px}#xda2 .go{flex:none;background:#7E5499;color:#fff;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}#xda2 .x{flex:none;background:none;border:0;font-size:22px;line-height:1;color:#7a6a88;width:34px;height:34px;cursor:pointer}@media (min-width:1080px){#xda2{position:fixed;right:16px;bottom:16px;z-index:20;margin:0;max-width:330px;font-size:.88rem}}@media (max-width:1079px) and (orientation:landscape){#xda2{display:none}}@media (max-width:640px) and (orientation:portrait){#xda2{margin-top:10px;font-size:.86rem;padding:6px 2px 6px 8px;gap:8px}#xda2 img{width:32px;height:32px}#xda2 .go{padding:6px 11px}}
 </style>
-<script src="boot.js?v=12162130"></script>
+<script src="boot.js?v=12161710"></script>
 </body>
 </html>
