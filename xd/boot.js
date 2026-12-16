@@ -37,12 +37,28 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 try { navigator.serviceWorker.startMessages(); } catch (e) {}
 const hasKey = () => swAsk({q: 'has'}).then(r => !!r.has);
 
-/* ---------- 進度：雲端和這台裝置，誰比較新就用誰 ---------- */
+/* ---------- 進度：雲端和這台裝置合起來（同一個帳號可以在好幾台裝置玩） ----------
+   印章、開過的鎖、讀過的段落……只要有一台拿到就算有；數字取大的。
+   unlock（等著播的開鎖動畫）和 _ts 用這台自己的。 */
 const stateKey = m => 'xd_box_v1_' + m.role + (m.sid || '');
+function mergeObj(a, b, top) {
+  if (a == null) return b;
+  if (b == null) return a;
+  if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+    const o = Object.assign({}, a);
+    for (const k in b) if (!(top && (k === 'unlock' || k === '_ts'))) o[k] = mergeObj(a[k], b[k]);
+    return o;
+  }
+  if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  if (typeof a === 'boolean' || typeof b === 'boolean') return a || b;
+  return a;
+}
 function mergeState(st) {
   if (!me || !st || !st.s) return;
   let loc = null; try { loc = JSON.parse(localStorage.getItem(stateKey(me))); } catch (e) {}
-  if (!loc || (st.ts || 0) > (loc._ts || 0)) { const s = st.s; s._ts = st.ts; try { localStorage.setItem(stateKey(me), JSON.stringify(s)); } catch (e) {} }
+  const s = loc ? mergeObj(loc, st.s, true) : st.s;
+  s._ts = Math.max(st.ts || 0, (loc && loc._ts) || 0);
+  try { localStorage.setItem(stateKey(me), JSON.stringify(s)); } catch (e) {}
 }
 
 /* ---------- 密碼門 ---------- */
@@ -173,7 +189,21 @@ async function flush() {
   catch (e) { busy = false; }
 }
 let st = 0, lastS = null;
-function pushState() { if (!lastS || !me || me.role !== 's') return; api('/save', {tok: me.tok, ts: lastS._ts || now(), state: lastS}).catch(() => {}); }
+/* 存到雲端前，先把雲端那份合進來，別的裝置拿到的東西才不會被蓋掉 */
+let pushing = false, again = false;
+async function pushState() {
+  if (!lastS || !me || me.role !== 's') return;
+  if (pushing) { again = true; return; }
+  pushing = true; again = false;
+  try {
+    let s = lastS;
+    const info = await api('/me', {tok: me.tok});
+    if (info && info.state && info.state.s) s = mergeObj(s, info.state.s, true);
+    const ts = Math.max(now(), ((info && info.state && info.state.ts) || 0) + 1);
+    await api('/save', {tok: me.tok, ts, state: s});
+  } catch (e) { if (e.status !== 401) { clearTimeout(st); st = setTimeout(pushState, 15000); } }
+  finally { pushing = false; if (again) pushState(); }
+}
 
 /* ---------- 課堂紀錄（老師） ---------- */
 const LQ = 'xd_logq';
