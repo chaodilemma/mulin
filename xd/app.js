@@ -55,7 +55,8 @@ let GUEST = 0; // 體驗帳號：到期時間（不是體驗帳號就是 0）
 try { if (window.XD && XD.me && XD.me.role === 's') GUEST = +localStorage.getItem('xd_guest_' + XD.me.sid) || 0; } catch (e) {}
 const save = () => { S._ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.XD) XD.save(S); };
 const rec = (type, n, data) => { if (window.XD && !CL.on) XD.ev(type, n, data); };
-const isOpen = n => n === 1 || !!S.done[n - 1] || !!(window.XD && XD.isTeacher());
+const isOpen = n => n === 1 || (!GUEST && !!S.done[n - 1]) || !!(window.XD && XD.isTeacher());
+const GLOCK = '正式學員才能玩這一回。想繼續玩，請爸爸媽媽聯絡子蘇老師。';
 const nDone = () => CH.filter(c => S.done[c.n]).length;
 
 /* ---------- 聲音 ---------- */
@@ -152,10 +153,10 @@ document.addEventListener('click', e => {
 $('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
 function renderTitle() {
   const d = nDone();
-  $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。按「和朋友一起玩」，輸入朋友給你的房號。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
+  $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。第一回可以從頭玩到打開寶盒，也可以按「和朋友一起玩」。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
-    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : GUEST ? '' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
+    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
     w.querySelector('#wOut').onclick = () => { if (confirm('要換別人玩嗎？換人之後，要輸入另一個人的密碼。')) XD.logout(); };
     const ad = w.querySelector('#wAdmin'); if (ad) ad.onclick = () => XD.admin();
     $('#goClass').innerHTML = (m.role === 't' ? '' : '🔒 ') + '課堂模式';
@@ -198,13 +199,13 @@ function openMap() {
   });
   const cards = CH.map(c => {
     const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
-    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : '還沒開放';
+    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : GUEST ? '正式學員才能玩' : '還沒開放';
     return '<button class="cc ' + st + '" data-n="' + c.n + '"><img src="img/b/' + c.cover + '.webp" alt="" loading="lazy"><span class="t"><small>第' + NUM[c.n - 1] + '回・' + esc(c.place) + '</small><b>' + esc(c.title) + '</b><span class="st">' + lab + '</span></span></button>';
   });
   const fin = nDone() === 7 || !!(window.XD && XD.isTeacher());
-  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : '七枚印章到齊，出發！') : '集滿七枚印章才會開放') + '</span></span></button>');
+  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : '集滿七枚印章才會開放') + '</span></span></button>');
   $('#camps').innerHTML = cards.join('');
-  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
   mailSync();
   setTimeout(() => {
     if (!S.seen.map) { S.seen.map = 1; save(); gv('g01'); }
@@ -213,7 +214,7 @@ function openMap() {
 }
 function nope(el, t) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('whoosh'); bubble('xm', t); setTimeout(() => bubble(null), 2600); }
 function goCamp(n, el) {
-  if (!isOpen(n)) { nope(el, '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
+  if (!isOpen(n)) { nope(el, GUEST ? GLOCK : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
   enterCamp(n);
 }
 
@@ -658,7 +659,7 @@ async function openChest() {
   const img = d.querySelector('#oc'); img.src = 'img/chest_open.webp'; img.classList.remove('shake'); img.classList.add('glow', 'drop');
   d.querySelector('h2').textContent = '寶盒打開囉！'; d.querySelector('p').textContent = '裡面有一枚印章，還有一段音樂劇。';
   sfx('open'); await gv('g17');
-  S.done[n] = true; S.unlock = n < 7 ? n + 1 : 8; save();
+  S.done[n] = true; S.unlock = GUEST ? 0 : n < 7 ? n + 1 : 8; save();
   rec('chest', n);
   d = ov('<div class="slam" style="width:min(60%,240px);margin:0 auto">' + stampSVG(n, true) + '</div><h2>第' + NUM[n - 1] + '回的寶貝：' + esc(c.treasure) + '</h2><p>新的字卡、人物和故事相簿，也一起收進口袋了。</p><div class="row"><button class="btn" id="gf">看看寶盒裡的禮物</button></div>');
   sfx('stamp'); gv('g18');
@@ -678,10 +679,20 @@ function movie(n, then) {
 }
 async function tease(n) {
   const c = CH[n - 1];
-  const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">回到地圖</button></div>');
-  d.querySelector('#tm').onclick = () => { ovOff(); openMap(); };
+  const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">' + (GUEST ? '還想繼續玩' : '回到地圖') + '</button></div>');
+  d.querySelector('#tm').onclick = () => { if (GUEST) { stopVoice(); guestEnd(); } else { ovOff(); openMap(); } };
   const tk = token;
   for (const l of c.next) { if (tk !== token) break; await say(cha(n, l.id), '', null); }
+}
+
+/* 體驗帳號玩完第一回：請爸爸媽媽聯絡報名 */
+function guestEnd() {
+  const d = ov('<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(30%,120px)"><h2>第一回的寶盒打開了！</h2>' +
+    '<p>第二回到第七回要正式報名才能玩。大衛怎麼走進軍營、怎麼打倒巨人，都在後面的寶盒裡。</p><p>請爸爸媽媽加沐林的官方 LINE，跟子蘇老師聯絡。</p>' +
+    '<div class="row"><a class="btn green" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加沐林官方 LINE</a><button class="btn ghost" id="gmap">回到地圖</button></div>' +
+    '<p class="mn">LINE ID：@267ezyvn・體驗帳號可以玩到 ' + esc(mtime(GUEST)) + '</p>');
+  rec('signup', 1);
+  d.querySelector('#gmap').onclick = () => { ovOff(); openMap(); };
 }
 
 /* ---------- 印章 ---------- */
@@ -1023,7 +1034,7 @@ const ASK = {
   7: '如果你也在紙上寫下一個你想打贏的「巨人」，你會寫什麼？'
 };
 const MB = {threads: {}, unread: 0, at: 0, open: -1};
-function isKid() { return !GUEST && !!(window.XD && XD.me && XD.me.role === 's'); }
+function isKid() { return !!(window.XD && XD.me && XD.me.role === 's'); }
 async function mcall(path, body) {
   const tok = isKid() ? XD.me.tok : (window.XD && XD.teacherTok && XD.teacherTok());
   const r = await fetch(MAPI + path, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(Object.assign({tok}, body || {}))});

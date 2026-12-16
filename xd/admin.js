@@ -138,6 +138,7 @@ const EVT = {
   mv: e => '第' + NUM[e.n - 1] + '回看完音樂劇',
   story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段' + (e.d.room ? '（陪讀）' : ''),
   coop: e => '第' + NUM[e.n - 1] + '回和朋友一起開寶盒（' + (e.d.m || 2) + ' 個人）',
+  signup: e => '體驗帳號玩完第一回，看到報名卡',
   duel: e => '第' + NUM[e.n - 1] + '回和朋友對戰打巨人：第 ' + (e.d.p || '?') + ' 名（' + (e.d.m || 2) + ' 個人・' + (e.d.t || 0) + ' 秒・答錯 ' + (e.d.ng || 0) + ' 次）'
 };
 async function person(id, s) {
@@ -411,7 +412,7 @@ function quickEdit() {
 let roomTimer = 0, roomCache = null;
 const rcall = (p, b) => window.XDRoom ? XDRoom.rcall(p, b) : Promise.reject(new Error('房間功能還沒載入'));
 const PH = {lobby: '等人進來', play: '答題中', done: '這一輪結束'};
-const guestMsg = (g, iname) => g.name + '的家長您好：' + iname + '邀請' + g.name + '一起玩《咻——咚！》文言小寶盒。這是一天的體驗帳號，可以玩到 ' + dt(g.exp) + '：\n' + link(g.pw) + '\n密碼：' + g.pw + '\n打開後按「和朋友一起玩」，輸入' + iname + '給的房號，就能和' + iname + '一起闖關。體驗帳號到期後，紀錄會自動刪除。';
+const guestMsg = (g, iname) => g.name + '的家長您好：' + iname + '邀請' + g.name + '一起玩《咻——咚！》文言小寶盒。這是一天的體驗帳號，可以玩到 ' + dt(g.exp) + '：\n' + link(g.pw) + '\n密碼：' + g.pw + '\n打開後可以從頭玩第一回，也可以按「和朋友一起玩」，輸入' + iname + '給的房號，和' + iname + '一起闖關。體驗帳號到期後，紀錄會自動刪除。';
 const left = exp => { const h = (exp - Date.now()) / 36e5; return h <= 0 ? '已到期' : h < 1 ? '不到 1 小時' : '剩 ' + Math.floor(h) + ' 小時'; };
 async function guestTags() {
   if (!window.XDRoom) return;
