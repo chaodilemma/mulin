@@ -56,6 +56,15 @@ const css = `
 #xda .xtn{background:#b0412e;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:.8rem}
 #xda .xdel{background:none;border:0;color:#b0412e;font-size:.85rem;cursor:pointer;padding:0}
 #xda .xflt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#xda .xmod{position:fixed;inset:0;background:rgba(20,12,30,.55);z-index:5;display:flex;align-items:center;justify-content:center;padding:12px}
+#xda .xmodc{background:#fbf3e0;border-radius:16px;max-width:660px;width:100%;max-height:92vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#xda .xchat{max-height:46vh;overflow:auto;margin:8px 0;background:#fff;border-radius:12px;padding:4px 8px}
+#xda .xq{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#xda .xq button{background:#fff;border:1.5px solid #c9b48a;border-radius:999px;padding:4px 10px;font-size:.9rem;cursor:pointer;font-family:inherit}
+#xda .xq button:hover{background:#f6dd8f}
+#xda .xonl{display:inline-flex;align-items:center;gap:6px;background:#e8f3e4;border:1.5px solid #3d8a4a;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.95rem;margin:2px;font-family:inherit}
+#xda .xonl i{width:9px;height:9px;border-radius:50%;background:#3d8a4a;display:inline-block}
+#xda .xkids{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
 @media (max-width:700px){#xda .xhs{display:none}#xda th,#xda td{padding:7px 6px}}
 `;
 
@@ -81,7 +90,7 @@ function open() {
   if (!root) { root = document.createElement('div'); root.id = 'xda'; document.body.appendChild(root); }
   root.hidden = false;
   root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
-  root.querySelector('#xdaX').onclick = () => { root.hidden = true; if (window.XDMail) XDMail.sync(true); };
+  root.querySelector('#xdaX').onclick = () => { closeModal(); clearInterval(mailTimer); root.hidden = true; if (window.XDMail) XDMail.sync(true); };
   root.querySelectorAll('.xt button').forEach(b => b.onclick = () => go(b.dataset.t));
   cache = {};
   mailBadge();
@@ -230,18 +239,34 @@ async function logs() {
   twice(body().querySelector('#clr'), '確定全部清空？', async () => { try { await call('/t/logdel', {id: 'all'}); logs(); } catch (e) { toast('清空失敗'); } });
 }
 
-/* ---------- 信箱 ---------- */
-const MF = {sid: 0, n: 0, pend: false};
-async function mail() {
-  loading();
+/* ---------- 信箱：孩子的信、寫信給孩子、聊天視窗 ---------- */
+const MF = {sid: 0, n: -1, pend: false};
+const PLACE = n => n ? '第' + NUM[n - 1] + '回' : '和子蘇老師聊天';
+let QUICK = [], STU = {}, mailTimer = 0, chatTimer = 0, modalOpen = false, lastSig = '';
+function modal(html) {
+  closeModal();
+  const m = document.createElement('div'); m.className = 'xmod'; m.innerHTML = '<div class="xmodc">' + html + '</div>';
+  root.appendChild(m); modalOpen = true;
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  return m.firstChild;
+}
+function closeModal() { if (root) root.querySelectorAll('.xmod').forEach(x => x.remove()); modalOpen = false; clearInterval(chatTimer); }
+const dirty = () => !!body().querySelector('textarea[data-dirty]');
+async function mail(silent) {
+  if (!silent) loading();
   if (!window.XDMail) { body().innerHTML = '<div class="xcard">信箱還沒載入，請重新整理一次。</div>'; return; }
-  let r; try { r = await XDMail.mcall('/t/mail'); } catch (e) { fail(e); return; }
+  let r; try { r = await XDMail.mcall('/t/mail'); } catch (e) { if (!silent) fail(e); return; }
   mailBadge();
-  const stu = {}; r.students.forEach(s => { stu[s.id] = s; });
+  QUICK = r.quick || []; STU = {}; r.students.forEach(s => { STU[s.id] = s; });
+  clearInterval(mailTimer);
+  mailTimer = setInterval(() => { if (root.hidden || tab !== 'mail') { clearInterval(mailTimer); return; } mail(true); }, 15000);
+  const sig = JSON.stringify([r.letters.map(m => m.id + ':' + m.done + ':' + m.seen + ':' + (m.draft ? 1 : 0)), r.online, r.cfg]);
+  if (silent && (sig === lastSig || modalOpen || dirty())) return;
+  lastSig = sig;
   const off = new Set(r.cfg.filter(c => !c.xm).map(c => c.sid));
   const th = {};
   r.letters.forEach(m => { const k = m.sid + '-' + m.n; (th[k] = th[k] || {sid: m.sid, n: m.n, msgs: []}).msgs.push(m); });
-  let list = Object.values(th).filter(t => stu[t.sid]).map(t => {
+  let list = Object.values(th).filter(t => STU[t.sid]).map(t => {
     const ss = t.msgs.filter(m => m.who === 's');
     t.pend = ss.some(m => !m.done); t.flag = ss.some(m => m.flag && !m.done); t.everFlag = ss.some(m => m.flag);
     t.last = t.msgs[t.msgs.length - 1].ts; t.lastS = ss[ss.length - 1];
@@ -249,34 +274,43 @@ async function mail() {
   });
   const all = list.length;
   if (MF.sid) list = list.filter(t => t.sid === MF.sid);
-  if (MF.n) list = list.filter(t => t.n === MF.n);
+  if (MF.n >= 0) list = list.filter(t => t.n === MF.n);
   if (MF.pend) list = list.filter(t => t.pend);
   list.sort((a, b) => b.flag - a.flag || b.pend - a.pend || b.last - a.last);
-  const kids = r.students.filter(s => s.active || th[Object.keys(th).find(k => th[k].sid === s.id)]);
-  body().innerHTML = '<div class="xcard"><div class="xflt">' +
+  const online = (r.online || []).filter(o => STU[o.sid] && STU[o.sid].active);
+  const kids = r.students.filter(s => s.active || list.some(t => t.sid === s.id));
+  body().innerHTML = '<div class="xcard"><div class="xflt"><button class="xb" id="cmp">✉ 寫信給孩子</button><button class="xb xg" id="qed">編輯快速鼓勵句</button></div>' +
+    '<div style="margin-top:4px"><b>現在在玩：</b>' + (online.length ? online.map(o => '<button class="xonl" data-sid="' + o.sid + '"><i></i>' + esc(STU[o.sid].name) + '</button>').join('') : '<span class="xmut">目前沒有孩子在玩</span>') + '</div>' +
+    '<p class="xmut" style="margin:6px 0 0">點「現在在玩」的名字，就能打開聊天視窗。這一頁和聊天視窗開著時，孩子的回覆不另外寄 Email（標示「請優先看」的信例外）。</p></div>' +
+    '<div class="xcard"><div class="xflt">' +
     '<select id="fs"><option value="0">全部孩子</option>' + kids.map(s => '<option value="' + s.id + '"' + (MF.sid === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' +
-    '<select id="fn"><option value="0">全部回次</option>' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (MF.n === n ? ' selected' : '') + '>第' + NUM[n - 1] + '回</option>').join('') + '</select>' +
+    '<select id="fn"><option value="-1">全部</option><option value="0"' + (MF.n === 0 ? ' selected' : '') + '>和子蘇老師聊天</option>' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (MF.n === n ? ' selected' : '') + '>第' + NUM[n - 1] + '回</option>').join('') + '</select>' +
     '<label><input type="checkbox" id="fp"' + (MF.pend ? ' checked' : '') + '> 只看還沒回的</label>' +
     '<button class="xb xg" id="frf">重新整理</button></div>' +
-    '<p class="xmut" style="margin:4px 0 0">孩子寄出每一回的第一封信，小沐會先回一句；之後每封信都會先擬好回信草稿放在下面，改好再按「送出回信」，孩子才看得到。' + (r.ai ? '' : '<br><b>Claude 金鑰還沒設定：目前沒有小沐回應，也沒有草稿。</b>') + '</p></div>' +
-    (list.length ? list.map(t => threadHtml(t, stu[t.sid], off.has(t.sid), r.ai, r.ask)).join('') : '<div class="xcard">' + (all ? '沒有符合條件的信。' : '還沒有孩子寫信來。') + '</div>');
+    '<p class="xmut" style="margin:4px 0 0">孩子寄出每一回的第一封信，小沐會先回一句；孩子的信會先擬好回信草稿放在下面，改好再按「送出回信」，孩子才看得到。' + (r.ai ? '' : '<br><b>Claude 金鑰還沒設定：目前沒有小沐回應，也沒有草稿。</b>') + '</p></div>' +
+    (list.length ? list.map(t => threadHtml(t, STU[t.sid], off.has(t.sid), r.ai, r.ask)).join('') : '<div class="xcard">' + (all ? '沒有符合條件的信。' : '還沒有信件。可以按「寫信給孩子」先寫給他們。') + '</div>');
   const B = body();
+  B.querySelector('#cmp').onclick = () => compose(r.students);
+  B.querySelector('#qed').onclick = quickEdit;
+  B.querySelectorAll('.xonl').forEach(b => b.onclick = () => chat(+b.dataset.sid, 0));
   B.querySelector('#fs').onchange = e => { MF.sid = +e.target.value; mail(); };
   B.querySelector('#fn').onchange = e => { MF.n = +e.target.value; mail(); };
   B.querySelector('#fp').onchange = e => { MF.pend = e.target.checked; mail(); };
   B.querySelector('#frf').onclick = () => mail();
+  B.querySelectorAll('textarea').forEach(t => t.oninput = () => { t.dataset.dirty = 1; });
   B.querySelectorAll('.xth').forEach(card => {
     const sid = +card.dataset.sid, n = +card.dataset.n, tx = card.querySelector('textarea'), Q = a => card.querySelector('[data-a="' + a + '"]');
+    Q('chat').onclick = () => chat(sid, n);
     Q('xm').onclick = async () => { const on = off.has(sid); try { await XDMail.mcall('/t/mail/xm', {sid, on}); toast(on ? '小沐回應打開了' : '小沐回應關掉了'); mail(); } catch (e) { toast('切換失敗'); } };
     Q('send').onclick = async () => {
       const v = tx.value.trim(); if (!v) { toast('回信是空的'); return; }
       const b = Q('send'); b.disabled = true; b.textContent = '寄出中……';
-      try { await XDMail.mcall('/t/mail/reply', {sid, n, text: v}); toast('回信送出了，孩子打開信箱就會看到'); mail(); }
+      try { await XDMail.mcall('/t/mail/send', {sids: [sid], n, text: v}); toast('回信送出了，孩子打開信箱就會看到'); delete tx.dataset.dirty; mail(); }
       catch (e) { b.disabled = false; b.textContent = '送出回信'; toast('送出失敗：' + e.message); }
     };
     if (Q('re')) Q('re').onclick = async () => {
       const b = Q('re'); b.disabled = true; b.textContent = '重擬中……';
-      try { const x = await XDMail.mcall('/t/mail/redraft', {sid, n}); tx.value = x.draft || ''; toast('草稿重擬好了'); }
+      try { const x = await XDMail.mcall('/t/mail/redraft', {sid, n}); tx.value = x.draft || ''; tx.dataset.dirty = 1; toast('草稿重擬好了'); }
       catch (e) { toast('重擬失敗：' + e.message); }
       b.disabled = false; b.textContent = '重擬草稿';
     };
@@ -285,18 +319,88 @@ async function mail() {
   });
 }
 function threadHtml(t, s, xmOff, ai, ask) {
-  const c = CH[t.n - 1] || {}, W = {s: s.name + '寫的', x: '小沐回的', t: '我的回信'};
+  const c = t.n ? CH[t.n - 1] || {} : {}, W = {s: s.name + '寫的', x: '小沐回的', t: '我寫的'};
   const draft = t.pend && t.lastS ? (t.lastS.draft || '') : '';
   const badge = t.flag ? '<span class="xbad r">！請優先看</span>' : t.pend ? '<span class="xbad o">待回</span>' : '<span class="xbad g">已回</span>';
   return '<div class="xcard xth' + (t.flag ? ' xflag' : '') + '" data-sid="' + t.sid + '" data-n="' + t.n + '">' +
-    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>' + esc(s.name) + '</b>・第' + NUM[t.n - 1] + '回' + (c.title ? '　<span class="xmut">' + esc(c.title) + '</span>' : '') + badge + (t.everFlag && !t.flag ? '<span class="xbad">曾標示關心</span>' : '') + '</div>' +
-    '<button class="xb xg" data-a="xm">小沐回應：' + (xmOff ? '關' : '開') + '</button></div>' +
-    '<div class="xmut" style="margin-top:4px">這一回的問題：' + esc((ask || {})[t.n] || '') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>' + esc(s.name) + '</b>・' + PLACE(t.n) + (c.title ? '　<span class="xmut">' + esc(c.title) + '</span>' : '') + badge + (t.everFlag && !t.flag ? '<span class="xbad">曾標示關心</span>' : '') + '</div>' +
+    '<div><button class="xb xg" data-a="chat">聊天視窗</button><button class="xb xg" data-a="xm">小沐回應：' + (xmOff ? '關' : '開') + '</button></div></div>' +
+    (t.n ? '<div class="xmut" style="margin-top:4px">這一回的問題：' + esc((ask || {})[t.n] || '') + '</div>' : '') +
     t.msgs.map(m => '<div class="xmsg xw-' + m.who + (m.flag ? ' xfl' : '') + '"><div class="xmut"><span>' + W[m.who] + '　' + dt(m.ts) + (m.who === 't' ? (m.seen ? '　孩子看過了' : '　孩子還沒看') : '') + (m.flag ? '　<b style="color:#b0412e">需要關心</b>' : '') + '</span><button class="xdel" data-del="' + m.id + '">刪</button></div>' + esc(m.text) + '</div>').join('') +
     '<textarea rows="6" placeholder="' + (xmOff || !ai ? '在這裡寫回信。' : t.pend ? '草稿還在擬，過一下按「重新整理」或「重擬草稿」。' : '想再寫給孩子，可以在這裡寫。') + '">' + esc(draft) + '</textarea>' +
-    '<div style="margin-top:6px"><button class="xb" data-a="send">送出回信</button>' + (ai && !xmOff ? '<button class="xb xg" data-a="re">重擬草稿</button>' : '') + (t.pend ? '<button class="xb xg" data-a="done">不用回，標記已處理</button>' : '') + '</div>' +
+    '<div style="margin-top:6px"><button class="xb" data-a="send">送出回信</button>' + (ai && !xmOff && t.lastS ? '<button class="xb xg" data-a="re">重擬草稿</button>' : '') + (t.pend ? '<button class="xb xg" data-a="done">不用回，標記已處理</button>' : '') + '</div>' +
     (xmOff ? '<p class="xmut">這個孩子的小沐回應關著：他的信不交給 Claude，沒有小沐回應和草稿，請親自回信。</p>' : '') +
     '</div>';
+}
+const quickHtml = () => QUICK.map((q, i) => '<button type="button" data-q="' + i + '">' + esc(q) + '</button>').join('');
+function chat(sid, n) {
+  const s = STU[sid] || {name: ''};
+  const m = modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">' + esc(s.name) + '・' + PLACE(n) + '</h3><button class="xb xg" id="cx">關閉</button></div>' +
+    '<div class="xmut" id="cst"></div><div class="xchat" id="cl"><p class="xmut">讀取中……</p></div>' +
+    '<div class="xmut">快速鼓勵：按一下就直接送出</div><div class="xq" id="cq">' + quickHtml() + '</div>' +
+    '<textarea id="ct" rows="3" placeholder="打字回孩子，按 Ctrl＋Enter 也能送出"></textarea>' +
+    '<div style="text-align:right;margin-top:6px"><button class="xb xg" id="cdr" hidden>放入草稿</button><button class="xb" id="cs">送出</button></div>');
+  const cl = m.querySelector('#cl'), ct = m.querySelector('#ct'), cst = m.querySelector('#cst'), cdr = m.querySelector('#cdr');
+  let sig = '', draft = '';
+  const W = {s: s.name, x: '小沐', t: '我'};
+  const load = async () => {
+    let r; try { r = await XDMail.mcall('/t/mail/thread', {sid, n}); } catch (e) { cst.textContent = '連不上網路，稍後會再試。'; return; }
+    const on = r.last && r.last > Date.now() - 150000;
+    cst.innerHTML = on ? '<b style="color:#3d8a4a">● 正在玩</b>' : r.last ? '最後在玩：' + dt(r.last) : '還沒玩過';
+    const k = r.msgs.map(x => x.id + ':' + x.seen + ':' + (x.draft ? 1 : 0)).join(',');
+    if (k === sig) return; sig = k;
+    cl.innerHTML = r.msgs.length ? r.msgs.map(x => '<div class="xmsg xw-' + x.who + (x.flag ? ' xfl' : '') + '"><div class="xmut"><span>' + W[x.who] + '　' + dt(x.ts) + (x.who === 't' ? (x.seen ? '　看過了' : '　還沒看') : '') + (x.flag ? '　<b style="color:#b0412e">需要關心</b>' : '') + '</span></div>' + esc(x.text) + '</div>').join('') : '<p class="xmut">還沒有信。寫第一句給' + esc(s.name) + '吧。</p>';
+    cl.scrollTop = cl.scrollHeight;
+    const ss = r.msgs.filter(x => x.who === 's'), last = ss[ss.length - 1];
+    draft = last && !last.done && last.draft ? last.draft : '';
+    cdr.hidden = !draft;
+  };
+  const send = async text => {
+    text = String(text || '').trim(); if (!text) return;
+    try { await XDMail.mcall('/t/mail/send', {sids: [sid], n, text}); ct.value = ''; await load(); }
+    catch (e) { toast('送出失敗：' + e.message); }
+  };
+  m.querySelector('#cx').onclick = () => { closeModal(); mail(); };
+  m.querySelector('#cs').onclick = () => send(ct.value);
+  ct.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(ct.value); } };
+  cdr.onclick = () => { ct.value = draft; ct.focus(); };
+  m.querySelectorAll('#cq [data-q]').forEach(b => b.onclick = () => send(QUICK[+b.dataset.q]));
+  load(); chatTimer = setInterval(load, 10000);
+  setTimeout(() => ct.focus(), 100);
+}
+function compose(students) {
+  const act = students.filter(s => s.active);
+  const m = modal('<h3 style="margin:0 0 6px">寫信給孩子</h3>' +
+    '<div><label><input type="checkbox" id="ca"> <b>全班</b>（' + act.length + ' 位）</label></div>' +
+    '<div class="xkids">' + act.map(s => '<label><input type="checkbox" class="ck" value="' + s.id + '"> ' + esc(s.name) + '</label>').join('') + '</div>' +
+    '<div style="margin:6px 0">放在：<select id="cn"><option value="0">和子蘇老師聊天</option>' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '">第' + NUM[n - 1] + '回</option>').join('') + '</select></div>' +
+    '<div class="xmut">快速鼓勵：按一下加進信裡</div><div class="xq" id="cq">' + quickHtml() + '</div>' +
+    '<textarea id="ct" rows="6" placeholder="寫給孩子的話。寄給好幾位時，每個孩子各收到一封，回信也各自分開。"></textarea>' +
+    '<p class="xmut" id="cmsg"></p><div style="text-align:right"><button class="xb xg" id="cx">取消</button><button class="xb" id="cs">寄出</button></div>');
+  const ca = m.querySelector('#ca'), cks = [...m.querySelectorAll('.ck')], ct = m.querySelector('#ct'), msg = m.querySelector('#cmsg');
+  ca.onchange = () => cks.forEach(c => { c.checked = ca.checked; });
+  cks.forEach(c => c.onchange = () => { ca.checked = cks.every(x => x.checked); });
+  m.querySelectorAll('#cq [data-q]').forEach(b => b.onclick = () => { ct.value = (ct.value ? ct.value.replace(/\s*$/, '') + '\n' : '') + QUICK[+b.dataset.q]; ct.focus(); });
+  m.querySelector('#cx').onclick = closeModal;
+  m.querySelector('#cs').onclick = async () => {
+    const sids = cks.filter(c => c.checked).map(c => +c.value), text = ct.value.trim(), n = +m.querySelector('#cn').value;
+    if (!sids.length) { msg.textContent = '先勾選要寄給哪些孩子。'; return; }
+    if (!text) { msg.textContent = '信還是空的。'; return; }
+    const b = m.querySelector('#cs'); b.disabled = true; b.textContent = '寄出中……';
+    try { const x = await XDMail.mcall('/t/mail/send', ca.checked ? {all: 1, n, text} : {sids, n, text}); closeModal(); toast('寄給 ' + x.count + ' 位孩子了'); mail(); }
+    catch (e) { b.disabled = false; b.textContent = '寄出'; msg.textContent = '寄出失敗：' + e.message; }
+  };
+}
+function quickEdit() {
+  const m = modal('<h3 style="margin:0 0 6px">快速鼓勵句</h3><p class="xmut">一行一句，最多 12 句。聊天視窗裡按一下就直接送出；寫信時按一下會加進信裡。</p>' +
+    '<textarea id="qt" rows="10">' + esc(QUICK.join('\n')) + '</textarea>' +
+    '<div style="text-align:right;margin-top:6px"><button class="xb xg" id="cx">取消</button><button class="xb" id="cs">儲存</button></div>');
+  m.querySelector('#cx').onclick = closeModal;
+  m.querySelector('#cs').onclick = async () => {
+    const list = m.querySelector('#qt').value.split('\n').map(x => x.trim()).filter(Boolean);
+    try { const x = await XDMail.mcall('/t/mail/quick', {list}); QUICK = x.quick; closeModal(); toast('快速鼓勵句存好了'); }
+    catch (e) { toast('儲存失敗：' + e.message); }
+  };
 }
 
 window.XDAdmin = {open};
