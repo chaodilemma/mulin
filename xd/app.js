@@ -730,7 +730,8 @@ function renderTab() {
   if (tab === 'stamp') {
     pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
       (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n]) + '</div>').join('') + '</div>' +
-        '<h3 class="ptitle">同伴印章</h3><p class="mn" style="text-align:center">和朋友一起玩，湊齊五顆石頭，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + coopSVG(c.n, !!(S.coop || {})[c.n]) + '</div>').join('') + '</div>' : '');
+        '<h3 class="ptitle">同伴印章</h3><p class="mn" style="text-align:center">和朋友一起玩，湊齊五顆石頭，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + coopSVG(c.n, !!(S.coop || {})[c.n]) + '</div>').join('') + '</div>' +
+        '<h3 class="ptitle">對戰印章</h3><p class="mn" style="text-align:center">和朋友比賽，打倒自己的巨人，就會蓋上一枚；拿過第一名，印章上多一頂皇冠。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + duelSVG(c.n, !!(S.duel || {})[c.n], !!(S.duelw || {})[c.n]) + '</div>').join('') + '</div>' : '');
   } else if (tab === 'card') {
     const cs = allCards();
     pk.innerHTML = cs.length ? '<div class="cards">' + cs.map((x, i) => '<button class="card" data-i="' + i + '"><span class="c">' + esc(x.c) + '</span><span class="m">' + esc(x.list[x.list.length - 1].mean) + '</span><span class="w">第' + x.list.map(l => NUM[l.n - 1]).join('、') + '回</span>' + (x.list.length > 1 ? '<span class="of">老朋友</span>' : '') + '<span class="s">' + x.list.map(l => '第' + NUM[l.n - 1] + '回：' + esc(l.mean) + '<br>' + esc(l.s)).join('<br>') + '</span></button>').join('') + '</div>' : '<p class="empty">打開寶盒，學過的文言字就會變成字卡收在這裡。</p>';
@@ -1243,10 +1244,10 @@ function roomHome() {
   let saved = ''; try { saved = localStorage.getItem(RK()) || ''; } catch (e) {}
   const opens = CH.filter(c => isOpen(c.n)), later = laterGet().filter(v => v.code !== saved);
   const d = ov('<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(30%,120px)"><h2>和朋友一起玩</h2>' +
-    '<p>兩到六個人一起玩：可以合作開寶盒，也可以一起看讀一讀，每段看完搶答。</p>' +
+    '<p>兩到六個人一起玩：合作開寶盒、一起看讀一讀搶答，或比賽打巨人。</p>' +
     (saved ? '<div class="row"><button class="btn green" id="rback">回到房間 ' + esc(saved) + '</button></div>' : '') +
     (later.length ? '<h3 class="ptitle">朋友的邀請</h3><div class="rlater">' + later.map((v, i) => '<button class="btn green" data-i="' + i + '">進' + esc(v.fname) + '的房間<small>' + esc(invPlace(v)) + '・房號 ' + esc(v.code) + '</small></button>').join('') + '</div>' : '') +
-    (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><div class="rmodes"><button class="rmodeb on" data-m="coop">🧺 合作開寶盒<small>輪流答題，湊齊五顆石頭</small></button><button class="rmodeb" data-m="read">📖 陪讀搶答<small>一起看讀一讀，每段看完搶答</small></button></div><p class="mn">再選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
+    (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><div class="rmodes"><button class="rmodeb on" data-m="coop">🧺 合作開寶盒<small>輪流答題，湊齊五顆石頭</small></button><button class="rmodeb" data-m="read">📖 陪讀搶答<small>一起看讀一讀，每段看完搶答</small></button><button class="rmodeb" data-m="duel">⚔️ 對戰打巨人<small>各打各的巨人，先打倒的贏</small></button></div><p class="mn">再選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
     '<h3 class="ptitle">進朋友的房間</h3><div class="gform"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" aria-label="房號"><button class="btn" id="rjoin">進去</button></div>' +
     '<p class="rmsg" id="rmsg" role="status"></p>' +
     (GUEST ? '' : '<p class="mn">朋友還沒有帳號？請爸爸媽媽跟子蘇老師要一個「體驗帳號」，可以玩一天。</p>') +
@@ -1329,18 +1330,19 @@ async function roomPoll() {
   renderMembers();
   const st = RM.st || {}, t = (st.order || [])[st.turn], tm = RM.mem.find(m => m.sid === t);
   const hm = RM.mem.find(m => m.sid === RM.host);
-  const sig = RM.ver + '|' + (st.phase === 'lobby' || st.phase === 'done' ? RM.mem.map(m => m.sid + ':' + m.on).join(',') + RM.host : st.mode === 'read' ? RM.host + ':' + (hm ? hm.on : 'x') : (tm ? tm.on : 'x'));
+  const sig = RM.ver + '|' + (st.phase === 'lobby' || st.phase === 'done' || st.mode === 'duel' ? RM.mem.map(m => m.sid + ':' + m.on).join(',') + RM.host : st.mode === 'read' ? RM.host + ':' + (hm ? hm.on : 'x') : (tm ? tm.on : 'x'));
   if (sig !== RM.sig) { RM.sig = sig; renderRoom(); }
 }
 const memName = sid => { const m = RM.mem.find(x => x.sid === sid && x.role !== 't'); return m ? m.name : '朋友'; };
 function renderMembers() {
-  const st = RM.st || {}, turn = st.mode !== 'read' && st.phase === 'play' && !st.reveal ? (st.order || [])[st.turn] : -1, rd = st.mode === 'read' && st.score;
+  const st = RM.st || {}, turn = st.mode === 'coop' && st.phase === 'play' && !st.reveal ? (st.order || [])[st.turn] : -1, rd = st.mode === 'read' && st.score;
+  const dl = st.mode === 'duel' && st.phase !== 'lobby' && st.pl;
   const el = $('#rmem');
-  const html = RM.mem.filter(m => m.role !== 't').map(m => '<span class="rmc' + (m.on ? '' : ' off') + (m.sid === turn ? ' turn' : '') + (m.sid === meSid() ? ' me' : '') + '" data-sid="' + m.sid + '"><i></i>' + esc(m.name) + (m.sid === RM.host ? '<small>房主</small>' : '') + (rd ? '<b class="rsc">' + (st.score[m.sid] || 0) + '</b>' : '') + '</span>').join('');
+  const html = RM.mem.filter(m => m.role !== 't').map(m => '<span class="rmc' + (m.on ? '' : ' off') + (m.sid === turn ? ' turn' : '') + (m.sid === meSid() ? ' me' : '') + '" data-sid="' + m.sid + '"><i></i>' + esc(m.name) + (m.sid === RM.host ? '<small>房主</small>' : '') + (rd ? '<b class="rsc">' + (st.score[m.sid] || 0) + '</b>' : '') + (dl && st.pl[m.sid] ? '<b class="rsc">' + st.pl[m.sid].ok + '</b>' : '') + '</span>').join('');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
 }
-function stones(k) {
-  $('#rstones').innerHTML = '<span class="rsl">牧羊袋</span>' + [0, 1, 2, 3, 4].map(i => '<span class="rst' + (i < k ? ' on' : '') + '"></span>').join('');
+function stones(k, lab) {
+  $('#rstones').innerHTML = '<span class="rsl">' + (lab || '牧羊袋') + '</span>' + [0, 1, 2, 3, 4].map(i => '<span class="rst' + (i < k ? ' on' : '') + '"></span>').join('');
 }
 /* 題目：每個人手上的題庫都一樣，房間裡只傳「第幾題」 */
 function rqOf(ref) {
@@ -1362,13 +1364,14 @@ async function act(body) {
 function renderRoom() {
   const st = RM.st, pn = $('#rpanel');
   if (!st) return;
-  if (st.mode === 'read') $('#rstones').innerHTML = '<span class="rsl">全房答對</span><b class="rgot">' + (st.got || 0) + '／' + (st.asked || 0) + '</b>';
+  const players = RM.mem.filter(m => m.role !== 't'), host = RM.host === meSid(), rdm = st.mode === 'read', dlm = st.mode === 'duel';
+  if (rdm) $('#rstones').innerHTML = '<span class="rsl">全房答對</span><b class="rgot">' + (st.got || 0) + '／' + (st.asked || 0) + '</b>';
+  else if (dlm) stones(st.phase === 'lobby' || !st.pl || !st.pl[meSid()] ? 0 : st.pl[meSid()].ok, '打中巨人');
   else stones(st.phase === 'lobby' ? 0 : st.stones || 0);
-  const players = RM.mem.filter(m => m.role !== 't'), host = RM.host === meSid(), rdm = st.mode === 'read';
-  $('#rquick').classList.toggle('rplay', !rdm && st.phase === 'play' && !st.reveal);
+  $('#rquick').classList.toggle('rplay', !rdm && !dlm && st.phase === 'play' && !st.reveal);
   if (st.phase === 'lobby') {
     const rdy = (st.ready || []).map(s => esc(memName(s)));
-    pn.innerHTML = '<h2 class="rh">等朋友進來</h2><p class="rmode">' + (rdm ? '📖 陪讀搶答：一起看讀一讀影片，每段看完搶答' : '🧺 合作開寶盒：輪流答題，湊齊五顆石頭') + '</p><div class="rcode">房號<b>' + esc(RM.code) + '</b></div>' +
+    pn.innerHTML = '<h2 class="rh">等朋友進來</h2><p class="rmode">' + (rdm ? '📖 陪讀搶答：一起看讀一讀影片，每段看完搶答' : dlm ? '⚔️ 對戰打巨人：每人一個巨人，答對甩一顆石頭，先打倒的贏' : '🧺 合作開寶盒：輪流答題，湊齊五顆石頭') + '</p><div class="rcode">房號<b>' + esc(RM.code) + '</b></div>' +
       (rdm ? '<div class="rrow"><button class="btn' + (RM.unlocked ? ' ghost' : '') + '" id="rready">' + (RM.unlocked ? '✓ 聲音打開了' : '🔊 我準備好了') + '</button></div><p class="mn">每個人先按「我準備好了」，影片才會有聲音。' + (rdy.length ? '準備好了：' + rdy.join('、') : '') + '</p>' : '') +
       (GUEST ? '<p>朋友到齊以後，房主會按「開始」。</p>' : '<div class="rrow"><button class="btn green" id="rinvite">👋 邀請正在玩的朋友</button></div><p>點朋友的名字，他的遊戲就會跳出邀請；沒在玩的朋友，就把房號告訴他，請他按「和朋友一起玩」輸入房號。</p>') +
       '<p class="mn">現在有 ' + players.length + ' 個人：' + players.map(m => esc(m.name)).join('、') + '</p>' +
@@ -1380,6 +1383,7 @@ function renderRoom() {
     RM.qi = -1; return;
   }
   if (rdm) { if (st.phase === 'done') readDone(st, pn); else renderRead(st, pn); return; }
+  if (dlm) { if (st.phase === 'done') duelDone(st, pn); else renderDuel(st, pn); return; }
   if (st.phase === 'done') { roomDone(st, pn, host); RM.qi = -1; return; }
   const ref = st.qs[st.qi], q = rqOf(ref), turn = st.order[st.turn], mine = turn === meSid() && !st.reveal;
   const keep = RM.qi === st.qi ? pn.scrollTop : 0; RM.qi = st.qi;
@@ -1431,6 +1435,7 @@ function roomDone(st, pn, host) {
 function stateFx(old, st) {
   if (!old) return;
   if (st.mode === 'read') { readFx(old, st); return; }
+  if (st.mode === 'duel') { duelFx(old, st); return; }
   if (old.phase !== 'play' && st.phase === 'play') { sfx('chime'); return; }
   if (st.phase === 'done' && old.phase === 'play') { sfx(st.stones >= 5 ? 'stamp' : 'clink'); return; }
   if (st.phase !== 'play') return;
@@ -1564,6 +1569,135 @@ function readDone(st, pn) {
     (RM.ticks ? '<p class="mn">這次一起看完的段落，「讀故事」都幫你打勾了。</p>' : '') +
     '<div class="nav">' + (RM.host === meSid() ? '<button class="btn" id="rgo">再陪讀一次</button>' : '<p class="rwait">想再玩，請 ' + esc(memName(RM.host)) + ' 按「再陪讀一次」。題目會換成沒做過的。</p>') + '</div>';
   const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', segs: STORY[RM.n]}); };
+}
+
+/* ---------- 對戰打巨人：每人一個五格血的巨人，各答各的題，答對甩一顆石頭，先打倒的贏 ---------- */
+const DHP = 5, DQ = {key: '', fb: null, busy: false, foot: ''};
+const DMED = ['🥇', '🥈', '🥉'];
+const dsecs = ms => { const t = Math.max(0, Math.round(ms / 1000)); return t >= 60 ? Math.floor(t / 60) + ' 分 ' + (t % 60) + ' 秒' : t + ' 秒'; };
+function duelQ(st, k) {
+  const x = st.qs[k];
+  if (x.t !== 'b') return rqOf(x);
+  return {kind: x.kind || '搶答題', bank: 1, mat: (x.mat || []).map(t => '<p' + (/^注：/.test(t) ? ' class="mn"' : '') + '>' + esc(t) + '</p>').join(''), q: x.q, opts: x.opts};
+}
+function duelEndOk(st) {
+  const now = sNow(), f = (st.fin || []).length ? st.pl[st.fin[0]].done : 0;
+  return (f && now - f >= 60000) || now - st.t0 >= 6e5;
+}
+function duelBoard(st) {
+  const now = sNow();
+  return '<div class="dbd">' + Object.keys(st.pl || {}).map(Number).map(sid => {
+    const p = st.pl[sid], m = RM.mem.find(x => x.sid === sid && x.role !== 't'), place = st.fin.indexOf(sid) + 1;
+    return '<div class="dbr' + (sid === meSid() ? ' me' : '') + (p.done ? ' fin' : '') + (m && m.on ? '' : ' off') + '"><img src="img/s/goliath_' + (p.done ? 'fallen' : 'roar') + '.webp" alt=""><span class="dnm">' + esc(m ? m.name : '朋友') + '</span>' +
+      '<span class="dhp" aria-label="巨人還剩 ' + (DHP - p.ok) + ' 格血">' + [0, 1, 2, 3, 4].map(i => '<i' + (i < DHP - p.ok ? ' class="on"' : '') + '></i>').join('') + '</span>' +
+      '<span class="dst">' + (p.done ? (DMED[place - 1] || '第 ' + place + ' 名') : p.lock > now ? '😵' : !m ? '離開了' : '') + '</span></div>';
+  }).join('') + '</div>';
+}
+function duelFoot(st) {
+  if (!readBoss() || !(st.fin || []).length) return '';
+  return duelEndOk(st) ? '<div class="nav"><button class="btn ghost" id="dend">結束這一場</button></div>' : '<p class="mn" style="text-align:right">第一名打倒巨人一分鐘後，房主可以按「結束這一場」。</p>';
+}
+function duelKey(st) {
+  const me = st.pl[meSid()], now = sNow();
+  if (now < st.t0) return st.round + '|cd';
+  if (!me) return st.round + '|see';
+  if (me.done) return st.round + '|done';
+  const fb = DQ.fb && DQ.fb.round === st.round && now < DQ.fb.until ? 'f' + DQ.fb.at : '';
+  return st.round + '|' + me.pos + '|' + fb;
+}
+function renderDuel(st, pn) {
+  if (!pn.querySelector('#dbd') || !pn.querySelector('#dme')) { pn.innerHTML = '<div id="dbd"></div><div id="dfoot"></div><div id="dme"></div>'; DQ.key = ''; DQ.foot = ''; }
+  pn.querySelector('#dbd').innerHTML = duelBoard(st);
+  const foot = duelFoot(st);
+  if (foot !== DQ.foot) {
+    DQ.foot = foot; pn.querySelector('#dfoot').innerHTML = foot;
+    const e = pn.querySelector('#dend'); if (e) e.onclick = () => { e.disabled = true; act({act: 'end'}); };
+  }
+  const key = duelKey(st);
+  if (key === DQ.key) return;
+  DQ.key = key;
+  const box = pn.querySelector('#dme'), me = st.pl[meSid()], now = sNow();
+  if (now < st.t0) { box.innerHTML = '<div class="rbig dcd">準備……' + Math.ceil((st.t0 - now) / 1000) + '</div><p class="mn" style="text-align:center">每個人有自己的巨人和題目。答對甩一顆石頭，答錯要停 3 秒。</p>'; return; }
+  if (!me) { box.innerHTML = '<p class="rturn">這一場開始以後你才進來，先看大家打巨人，下一場就能一起比！</p>'; return; }
+  if (me.done) {
+    const place = st.fin.indexOf(meSid()) + 1, n = RM.n, ak = RM.code + ':' + st.round;
+    let fresh = false;
+    if (RM.dawarded !== ak) {
+      RM.dawarded = ak;
+      S.duel = S.duel || {}; S.duelw = S.duelw || {};
+      if (!S.duel[n] || (place === 1 && !S.duelw[n])) { S.duel[n] = 1; if (place === 1) S.duelw[n] = 1; save(); fresh = true; RM.dfresh = ak; }
+      rec('duel', n, {p: place, m: Object.keys(st.pl).length, t: Math.round((me.done - st.t0) / 1000), ng: me.ng});
+      sfx('stamp');
+    }
+    box.innerHTML = '<div class="' + (fresh ? 'slam ' : '') + 'rcoop">' + duelSVG(n, true, place === 1 || !!(S.duelw || {})[n]) + '</div><h2 class="rh">' + (DMED[place - 1] || '') + '你打倒巨人了！第 ' + place + ' 名</h2>' +
+      '<p>用了 ' + dsecs(me.done - st.t0) + (me.ng ? '，答錯 ' + me.ng + ' 次' : '，一題都沒答錯') + '。' + (RM.dfresh === ak ? '第' + NUM[n - 1] + '回的「對戰印章」收進口袋了' + (place === 1 ? '，還多一頂皇冠！' : '。') : '') + '</p><p class="rwait">等大家打完……</p>';
+    return;
+  }
+  const fb = DQ.fb && DQ.fb.round === st.round && now < DQ.fb.until ? DQ.fb : null;
+  if (fb) {
+    const q = fb.q;
+    box.innerHTML = fb.ok ? '<div class="dhit"><img class="dsl" src="img/s/stone.webp" alt=""><img class="dgo" src="img/s/goliath_roar.webp" alt="巨人"></div><p class="rturn ok">咻——咚！打中了！巨人還剩 ' + (DHP - me.ok) + ' 格血。</p>'
+      : '<p class="rturn">答錯了，停 <b class="dlk">' + Math.ceil((fb.until - now) / 1000) + '</b> 秒。這一題等一下還會再來。</p><p class="q">' + esc(q.q) + '</p><div class="opts">' + q.opts.map((o, i) => '<button class="op' + (i === fb.ans ? ' ok' : '') + (i === fb.pick ? ' used rbad' : '') + '" disabled>（' + ABCD[i] + '）' + esc(o) + '</button>').join('') + '</div>' +
+        '<div class="exp"><b>答案是（' + ABCD[fb.ans] + '）</b>' + esc(fb.why || '') + (fb.expo && fb.expo[fb.pick] ? '<p>你選的（' + ABCD[fb.pick] + '）：' + esc(fb.expo[fb.pick]) + '</p>' : '') + '</div>';
+    return;
+  }
+  const k = me.ord[me.pos], q = duelQ(st, k);
+  box.innerHTML = '<div class="rqh"><span class="lab">' + esc(q.kind) + (q.head && q.head !== q.kind ? '・' + esc(q.head) : '') + '</span><small>打中 ' + me.ok + '／' + DHP + '</small></div>' +
+    (q.mat ? '<div class="mat">' + q.mat + '</div>' : '') + '<p class="q">' + esc(q.q) + '</p><div class="opts">' + q.opts.map((o, i) => '<button class="op" data-i="' + i + '">（' + ABCD[i] + '）' + esc(o) + '</button>').join('') + '</div>';
+  box.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    if (DQ.busy) return;
+    box.querySelectorAll('.op').forEach(x => { x.disabled = true; });
+    b.classList.add('rpick');
+    duelAns(st.round, k, +b.dataset.i, q);
+  });
+}
+async function duelAns(round, k, pick, q) {
+  DQ.busy = true;
+  let r;
+  try { r = await rcall('/room/act', {code: RM.code, ver: RM.ver, act: 'ans', k, pick, ok: !q.bank && pick === q.ans}); }
+  catch (e) { DQ.busy = false; DQ.key = ''; RM.sig = ''; roomPoll(); return; }
+  DQ.busy = false;
+  const fx = r.fx || {}, st = r.st, me = st && st.pl && st.pl[meSid()];
+  if (me && !me.done) DQ.fb = {round, at: Date.now(), ok: !!fx.ok, q, pick, ans: q.bank ? fx.ans : q.ans, why: q.bank ? fx.why : q.why, expo: q.bank ? fx.expo : q.expo, until: fx.ok ? sNow() + 1300 : me.lock};
+  sfx(fx.ok ? 'thud' : 'buzz');
+  if (st) { const old = RM.st; RM.st = st; RM.ver = r.ver; stateFx(old, st); }
+  RM.sig = ''; renderMembers(); renderRoom();
+}
+function duelFx(old, st) {
+  if (old.phase !== 'play' && st.phase === 'play') { DQ.fb = null; sfx('chime'); return; }
+  if (st.phase === 'done' && old.phase === 'play') { sfx('open'); return; }
+  const f0 = (old.fin || []).length, f1 = (st.fin || []).length;
+  if (st.phase === 'play' && f1 > f0 && st.fin[f1 - 1] !== meSid()) sfx('tap');
+}
+setInterval(() => {
+  const st = RM.st;
+  if (cur !== 'room' || !st || st.mode !== 'duel' || st.phase !== 'play') return;
+  const pn = $('#rpanel'), now = sNow();
+  const cd = pn.querySelector('.dcd'); if (cd && now < st.t0) cd.textContent = '準備……' + Math.ceil((st.t0 - now) / 1000);
+  const lk = pn.querySelector('.dlk'); if (lk && DQ.fb) lk.textContent = Math.max(1, Math.ceil((DQ.fb.until - now) / 1000));
+  if (duelKey(st) !== DQ.key || duelFoot(st) !== DQ.foot) renderDuel(st, pn);
+}, 250);
+function duelDone(st, pn) {
+  DQ.key = ''; DQ.foot = '';
+  const ids = Object.keys(st.pl || {}).map(Number), fin = st.fin || [];
+  const rest = ids.filter(s => !fin.includes(s)).sort((a, b) => st.pl[b].ok - st.pl[a].ok);
+  const me = st.pl[meSid()], place = fin.indexOf(meSid()) + 1, n = RM.n;
+  pn.innerHTML = (place ? '<div class="rcoop">' + duelSVG(n, true, place === 1 || !!(S.duelw || {})[n]) + '</div>' : '') +
+    '<h2 class="rh">這一場打完了！</h2>' +
+    (me ? '<p>' + (place ? (DMED[place - 1] || '') + '你是第 ' + place + ' 名，用了 ' + dsecs(me.done - st.t0) + '。' : '你打中了 ' + me.ok + ' 顆石頭，下一場再加油！') + '</p>' : '') +
+    '<ol class="rrank">' + fin.concat(rest).map((sid, i) => {
+      const p = st.pl[sid], f = i < fin.length;
+      return '<li' + (sid === meSid() ? ' class="me"' : '') + '><span>' + (f ? DMED[i] || '' : '') + '</span>' + esc(memName(sid)) + '<b>' + (f ? dsecs(p.done - st.t0) : '打中 ' + p.ok + '／' + DHP) + '</b></li>';
+    }).join('') + '</ol>' +
+    '<div class="nav">' + (RM.host === meSid() ? '<button class="btn" id="rgo">再比一場</button>' : '<p class="rwait">想再比，請 ' + esc(memName(RM.host)) + ' 按「再比一場」。</p>') + '</div>';
+  const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', qs: buildQs(n)}); };
+}
+function duelSVG(n, on, crown) {
+  const col = on ? '#b5452f' : '#cbbd9f';
+  return '<svg viewBox="0 0 200 200" style="color:' + col + ';' + (on ? 'transform:rotate(4deg)' : '') + '" role="img" aria-label="第' + NUM[n - 1] + '回對戰印章' + (on ? (crown ? '（有皇冠）' : '') : '（還沒拿到）') + '"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' stroke-dasharray="7 7"') + '><circle cx="100" cy="104" r="84" stroke-width="7"/><circle cx="100" cy="104" r="70" stroke-width="2.5"/>' +
+    (on ? '<circle cx="118" cy="104" r="14" fill="currentColor"/><path d="M48 92h40M56 104h30M48 116h40"/><path d="M140 84l8-8M144 104h11M140 124l8 8"/>' : '<text x="100" y="126" text-anchor="middle" font-size="50" stroke="none" fill="currentColor">' + NUM[n - 1] + '</text>') +
+    '<text x="100" y="64" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">第' + NUM[n - 1] + '回</text><text x="100" y="164" text-anchor="middle" font-size="' + (on ? 21 : 17) + '" font-weight="700" stroke="none" fill="currentColor">' + (on ? '對戰' : '還沒拿到') + '</text></g>' +
+    (on && crown ? '<path d="M70 30l8-22 22 16 22-16 8 22z" fill="#e7b416" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round"/>' : '') + '</svg>';
 }
 
 /* 聊天 */
