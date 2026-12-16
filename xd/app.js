@@ -1334,7 +1334,7 @@ function enterRoom(code) {
   roomPoll();
   clearInterval(RM.timer); RM.timer = setInterval(roomPoll, 1200);
 }
-function roomStop() { clearInterval(RM.timer); RM.timer = 0; RM.code = ''; RV.pause(); }
+function roomStop() { vReset(); clearInterval(RM.timer); RM.timer = 0; RM.code = ''; RV.pause(); }
 function roomGone(t) {
   roomStop(); try { localStorage.removeItem(RK()); } catch (e) {}
   const d = ov('<h2>' + esc(t) + '</h2><p>想再一起玩，就重新開一個房間吧。</p><div class="row"><button class="btn" id="ovb">回到封面</button></div>');
@@ -1367,6 +1367,7 @@ async function roomPoll() {
   RM.net = 0; $('#rnet').hidden = true;
   if (r.closed) { roomGone('這個房間已經關了。'); return; }
   RM.mem = r.mem; RM.host = r.host;
+  VC.on = !!r.voice; VC.talk = r.talk || null; vRender();
   if (RM.n !== r.n || !RM.loaded) { RM.n = r.n; $('#room').style.backgroundImage = 'url(img/bg/' + r.n + '.webp)'; $('#roomTitle').textContent = '第' + NUM[r.n - 1] + '回・房號 ' + code; }
   if (r.st) { const old = RM.st; RM.st = r.st; RM.ver = r.ver; if (RM.loaded) stateFx(old, r.st); }
   if (r.msgs.length) { RM.since = r.msgs[r.msgs.length - 1].id; r.msgs.forEach(addMsg); }
@@ -1744,6 +1745,134 @@ function duelSVG(n, on, crown) {
     (on && crown ? '<path d="M70 30l8-22 22 16 22-16 8 22z" fill="#e7b416" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round"/>' : '') + '</svg>';
 }
 
+/* ---------- 語音：對講機式。按住說話，放開或 3 秒沒聲音就送出；一個房間同時只有一個人說話 ---------- */
+const VC = {on: false, talk: null, rec: null, stream: null, chunks: [], t0: 0, dur: 0, heard: false, last: 0, timer: 0, ctx: null, an: null, src: null, busy: false, held: false, q: [], playing: 0, unlocked: false};
+const VAUD = new Audio(); VAUD.preload = 'auto';
+const VURL = {};
+const TALK = $('#rtalk'), TKS = $('#rtks');
+function vMime() {
+  if (!window.MediaRecorder) return null;
+  for (const m of ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+  return '';
+}
+function vRender() {
+  const ok = VC.on && !!window.MediaRecorder && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  TALK.hidden = !ok;
+  if (!ok) { if (!VC.rec) TKS.textContent = ''; return; }
+  if (VC.rec) { TALK.classList.add('on'); TALK.disabled = false; TALK.textContent = '🔴 放開就送出'; return; }
+  TALK.classList.remove('on'); TALK.textContent = '🎤 按住說話';
+  const other = VC.talk && VC.talk.sid !== meSid();
+  TALK.disabled = !!other;
+  if (other) TKS.textContent = '🎤 ' + VC.talk.name + '正在說話……';
+  else if (/正在說話/.test(TKS.textContent)) TKS.textContent = '';
+}
+function vUnlock() {
+  if (VC.unlocked) return;
+  VC.unlocked = true;
+  try { VAUD.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; const p = VAUD.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+$('#room').addEventListener('pointerdown', vUnlock);
+async function vStart(e) {
+  if (e) e.preventDefault();
+  if (VC.rec || VC.busy || TALK.disabled || !RM.code) return;
+  VC.busy = true; VC.held = true;
+  vUnlock(); vHush();
+  try {
+    if (!VC.stream || !VC.stream.active) VC.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+  } catch (err) { VC.busy = false; TKS.textContent = '麥克風沒有打開。請允許這個網站使用麥克風，再按一次。'; return; }
+  if (!VC.held) { VC.busy = false; TKS.textContent = '要一直按住，邊按邊說。'; return; }
+  try { await rcall('/room/talk/begin', {code: RM.code}); }
+  catch (err) { VC.busy = false; TKS.textContent = err.code === 'busy' ? '有人正在說話，等他說完再說。' : err.code === 'voice' ? '你的語音還沒打開。' : '連不上網路，再試一次。'; return; }
+  if (!VC.held) { VC.busy = false; rcall('/room/talk/end', {code: RM.code}).catch(() => {}); TKS.textContent = '要一直按住，邊按邊說。'; return; }
+  const mime = vMime();
+  let rec;
+  try { rec = new MediaRecorder(VC.stream, Object.assign({audioBitsPerSecond: 32000}, mime ? {mimeType: mime} : {})); }
+  catch (err) { try { rec = new MediaRecorder(VC.stream); } catch (x) { VC.busy = false; TKS.textContent = '這台裝置不能錄音。'; rcall('/room/talk/end', {code: RM.code}).catch(() => {}); return; } }
+  VC.chunks = [];
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) VC.chunks.push(ev.data); };
+  rec.onstop = vSend;
+  VC.rec = rec; VC.t0 = Date.now(); VC.heard = false; VC.last = Date.now();
+  rec.start(250);
+  try {
+    VC.ctx = VC.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (VC.ctx.state === 'suspended') VC.ctx.resume();
+    VC.src = VC.ctx.createMediaStreamSource(VC.stream); VC.an = VC.ctx.createAnalyser(); VC.an.fftSize = 2048; VC.src.connect(VC.an);
+  } catch (err) { VC.an = null; }
+  VC.busy = false;
+  clearInterval(VC.timer); VC.timer = setInterval(vTick, 45);
+  vRender(); vTick();
+}
+function vTick() {
+  if (!VC.rec) return;
+  const now = Date.now(), el = now - VC.t0;
+  if (VC.an) {
+    const a = new Uint8Array(VC.an.fftSize); VC.an.getByteTimeDomainData(a);
+    let s = 0; for (let i = 0; i < a.length; i++) { const d = (a[i] - 128) / 128; s += d * d; }
+    if (Math.sqrt(s / a.length) > .02) { VC.heard = true; VC.last = now; }
+  } else { VC.heard = true; VC.last = now; }
+  TKS.textContent = '🔴 錄音中 ' + Math.ceil(el / 1000) + ' 秒，放開就送出（最長 20 秒，3 秒沒聲音會自己停）';
+  if (el >= 20000 || now - VC.last >= 3000) vStop();
+}
+function vStop() {
+  VC.held = false;
+  if (!VC.rec || VC.rec.state === 'inactive') return;
+  clearInterval(VC.timer);
+  VC.dur = Math.min(20000, Date.now() - VC.t0);
+  if (VC.src) { try { VC.src.disconnect(); } catch (e) {} VC.src = null; }
+  try { VC.rec.stop(); } catch (e) { vSend(); }
+}
+async function vSend() {
+  const rec = VC.rec; VC.rec = null; vRender();
+  const dur = VC.dur, heard = VC.heard, chunks = VC.chunks, code = RM.code; VC.chunks = [];
+  if (!code) return;
+  if (!heard || dur < 600 || !chunks.length) {
+    TKS.textContent = !heard ? '沒有聽到聲音，靠近一點再說一次。' : '太短了，按住久一點再說。';
+    rcall('/room/talk/end', {code}).catch(() => {}); vNext(); return;
+  }
+  const type = (chunks[0].type || (rec && rec.mimeType) || 'audio/mp4').split(';')[0];
+  TKS.textContent = '送出中……';
+  try {
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(new Blob(chunks, {type})); });
+    await rcall('/room/talk/send', {code, mime: type, dur, data});
+    TKS.textContent = ''; sfx('tap'); RM.sig = ''; roomPoll();
+  } catch (e) { TKS.textContent = e.code === 'fast' ? '說得太快了，等一下再說。' : e.code === 'bad' ? '這段錄音太長了，說短一點。' : '沒有送出去，再試一次。'; rcall('/room/talk/end', {code}).catch(() => {}); }
+  vNext();
+}
+function vReset() {
+  VC.held = false; VC.q = []; vHush();
+  if (VC.rec) { const r = VC.rec; r.onstop = null; VC.rec = null; try { r.stop(); } catch (e) {} clearInterval(VC.timer); if (RM.code) rcall('/room/talk/end', {code: RM.code}).catch(() => {}); }
+  if (VC.stream) { VC.stream.getTracks().forEach(t => t.stop()); VC.stream = null; }
+  VC.on = false; VC.talk = null; TKS.textContent = ''; vRender();
+}
+TALK.addEventListener('pointerdown', e => { try { TALK.setPointerCapture(e.pointerId); } catch (x) {} vStart(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => TALK.addEventListener(t, () => { if (VC.rec) vStop(); else VC.held = false; }));
+TALK.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && VC.rec) vStop(); });
+/* 播放：別人的話自動播，聊天欄的 ▶ 可以重聽 */
+async function vLoad(id, code) {
+  if (VURL[id]) return VURL[id];
+  const r = await rcall('/room/voice', {code, id});
+  const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return (VURL[id] = URL.createObjectURL(new Blob([u8], {type: r.mime})));
+}
+function vMark(id, on) { $('#rlog').querySelectorAll('.vpl[data-v="' + id + '"]').forEach(b => b.classList.toggle('playing', on)); }
+function vHush() { if (VC.playing) { vMark(VC.playing, false); VC.playing = 0; } try { VAUD.pause(); } catch (e) {} }
+async function vPlay(id) {
+  vHush();
+  let u; try { u = await vLoad(id, RM.code); } catch (e) { $('#rlog').querySelectorAll('.vpl[data-v="' + id + '"]').forEach(b => { b.disabled = true; b.textContent = '🎤 錄音已刪除'; }); vNext(); return; }
+  VC.playing = id; vMark(id, true);
+  VAUD.onended = VAUD.onerror = () => { vMark(id, false); if (VC.playing === id) VC.playing = 0; vNext(); };
+  VAUD.src = u;
+  const p = VAUD.play();
+  if (p && p.catch) p.catch(() => { vMark(id, false); VC.playing = 0; TKS.textContent = '有新的語音，點聊天欄的 ▶ 來聽。'; });
+}
+function vNext() {
+  if (VC.playing || VC.rec || !VC.q.length || cur !== 'room') return;
+  vPlay(VC.q.shift());
+}
+$('#rlog').addEventListener('click', e => { const b = e.target.closest('.vpl'); if (b && !b.disabled) { VC.q = VC.q.filter(x => x !== +b.dataset.v); vPlay(+b.dataset.v); } });
+
 /* 聊天 */
 function quickBar() {
   $('#rquick').innerHTML = RQ.map(t => '<button data-k="q">' + t + '</button>').join('') +
@@ -1765,6 +1894,7 @@ function addMsg(m) {
   let h;
   if (m.kind === 'sys') h = '<p class="rs">' + esc(m.text) + '</p>';
   else if (m.kind === 'T') h = '<div class="rm T"><b>子蘇老師</b>' + esc(m.text) + '</div>';
+  else if (m.kind === 'v') { const v = String(m.text).split('|'); h = '<div class="rm v' + (me ? ' me' : '') + '"><b>' + esc(me ? '我' : m.name) + '</b><button class="vpl" data-v="' + (+v[0]) + '">▶ 🎤 ' + (+v[1] || 1) + ' 秒</button></div>'; }
   else if (m.kind === 'e') h = '<div class="rm e' + (me ? ' me' : '') + '"><b>' + esc(m.name) + '</b><span>' + esc(m.text) + '</span></div>';
   else h = '<div class="rm' + (me ? ' me' : '') + (m.kind === 'h' ? ' h' : '') + '"><b>' + esc(me ? '我' : m.name) + '</b>' + esc(m.text) + '</div>';
   log.insertAdjacentHTML('beforeend', h);
@@ -1772,9 +1902,10 @@ function addMsg(m) {
   log.scrollTop = log.scrollHeight;
   if (!RM.loaded) return;
   if (m.kind === 'T') sfx('chime');
-  if (m.kind === 'e' || m.kind === 'h' || m.kind === 'q' || m.kind === 't') {
+  if (m.kind === 'v' && !me) { VC.q.push(+String(m.text).split('|')[0]); vNext(); }
+  if (m.kind === 'e' || m.kind === 'h' || m.kind === 'q' || m.kind === 't' || m.kind === 'v') {
     const chip = $('#rmem').querySelector('[data-sid="' + m.sid + '"]');
-    if (chip) { const f = document.createElement('span'); f.className = 'flo'; f.textContent = m.kind === 'e' ? m.text : '💬'; chip.appendChild(f); setTimeout(() => f.remove(), 1800); }
+    if (chip) { const f = document.createElement('span'); f.className = 'flo'; f.textContent = m.kind === 'e' ? m.text : m.kind === 'v' ? '🎤' : '💬'; chip.appendChild(f); setTimeout(() => f.remove(), 1800); }
   }
 }
 function coopSVG(n, on) {

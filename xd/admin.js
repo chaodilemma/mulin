@@ -201,11 +201,11 @@ async function roster() {
   let r; try { r = await call('/t/overview', {since: monday()}); } catch (e) { fail(e); return; }
   const list = r.students.slice().sort((a, b) => b.active - a.active || a.id - b.id);
   body().innerHTML = '<div class="xcard"><div class="xadd"><input id="nn" maxlength="20" placeholder="孩子的名字（不用全名）"><button class="xb" id="addb">新增</button></div><p class="xmut">新增後系統會給一組 6 位數字密碼。按「複製 LINE 訊息」貼給家長，裡面有專屬連結和密碼。</p></div>' +
-    (list.length ? '<table><thead><tr><th>名字</th><th>密碼</th><th>傳給家長</th><th>管理</th></tr></thead><tbody>' + list.map(s =>
+    (list.length ? '<table><thead><tr><th>名字</th><th>密碼</th><th>傳給家長</th><th>語音</th><th>管理</th></tr></thead><tbody>' + list.map(s =>
       '<tr class="' + (s.active ? '' : 'xoff') + '" data-id="' + s.id + '"><td><b>' + esc(s.name) + '</b>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td class="xpw">' + esc(s.pw) + '</td><td>' +
-      (s.active ? '<button class="xb" data-a="msg">複製 LINE 訊息</button><button class="xb xg" data-a="link">複製連結</button>' : '') + '</td><td>' +
+      (s.active ? '<button class="xb" data-a="msg">複製 LINE 訊息</button><button class="xb xg" data-a="link">複製連結</button>' : '') + '</td><td class="xv" data-sid="' + s.id + '"><span class="xmut">…</span></td><td>' +
       '<button class="xb xg" data-a="ren">改名</button><button class="xb xg" data-a="pw">換密碼</button><button class="xb xg" data-a="act">' + (s.active ? '停用' : '啟用') + '</button><button class="xb xr" data-a="del">刪除</button></td></tr>').join('') + '</tbody></table>' : '') +
-    '<p class="xmut">停用：孩子暫時進不去，紀錄留著。刪除：連同所有紀錄一起刪掉，不能復原。換密碼：舊密碼和舊連結立刻失效，要把新的傳給家長。</p>';
+    '<p class="xmut">語音：「和朋友一起玩」房間裡的「按住說話」。正式學員預設開，體驗帳號預設關，按一下就切換。</p><p class="xmut">停用：孩子暫時進不去，紀錄留著。刪除：連同所有紀錄一起刪掉，不能復原。換密碼：舊密碼和舊連結立刻失效，要把新的傳給家長。</p>';
   const add = async () => {
     const v = body().querySelector('#nn').value.trim(); if (!v) return;
     try { const x = await call('/t/add', {name: v}); toast(x.name + ' 的密碼：' + x.pw); roster(); } catch (e) { toast('新增失敗：' + e.message); }
@@ -221,7 +221,29 @@ async function roster() {
     B('act').onclick = async () => { try { await call('/t/upd', {sid: s.id, active: !s.active}); roster(); } catch (e) { toast('失敗'); } };
     twice(B('del'), '確定刪除？', async () => { try { await call('/t/del', {sid: s.id}); toast('刪除了'); roster(); } catch (e) { toast('刪除失敗'); } });
   });
-  guestTags();
+  guestTags(); voiceCol();
+}
+/* 語音開關：正式學員預設開、體驗帳號預設關；老師按一下切換 */
+async function voiceCol() {
+  if (!window.XDRoom) return;
+  let c, g; try { [c, g] = await Promise.all([rcall('/t/voice/list'), rcall('/t/room/guest/list')]); } catch (e) { body().querySelectorAll('td.xv').forEach(td => { td.innerHTML = '<span class="xmut">讀不到</span>'; }); return; }
+  const cfg = {}; c.cfg.forEach(x => { cfg[x.sid] = !!x.ok; });
+  const gs = new Set(g.guests.map(x => x.sid));
+  body().querySelectorAll('td.xv').forEach(td => {
+    const sid = +td.dataset.sid, on = sid in cfg ? cfg[sid] : !gs.has(sid);
+    td.innerHTML = '<button class="xb' + (on ? '' : ' xg') + '">' + (on ? '🎤 開' : '🔇 關') + '</button>';
+    td.firstChild.onclick = async () => { td.firstChild.disabled = true; try { await rcall('/t/voice/set', {sid, ok: !on}); toast((on ? '關掉' : '打開') + '語音了'); voiceCol(); } catch (e) { toast('切換失敗'); td.firstChild.disabled = false; } };
+  });
+}
+/* 房間裡的語音：老師在「看房間」點來聽；房間關了就刪掉 */
+const vHtml = x => { const v = String(x.text).split('|'); return '<button class="xb xg xvp" data-v="' + (+v[0]) + '">▶ 🎤 ' + (+v[1] || 1) + ' 秒</button>'; };
+let xAud = null;
+async function xvPlay(code, b) {
+  try {
+    const r = await rcall('/room/voice', {code, id: +b.dataset.v});
+    if (xAud) xAud.pause();
+    xAud = new Audio('data:' + r.mime + ';base64,' + r.data); xAud.play().catch(() => toast('這台電腦播不了這段錄音'));
+  } catch (e) { b.disabled = true; b.textContent = '🎤 錄音已刪除'; }
 }
 
 /* ---------- 課堂紀錄 ---------- */
@@ -483,7 +505,7 @@ async function roomView(code) {
     if (r.msgs.length) {
       since = r.msgs[r.msgs.length - 1].id;
       if (rvl.querySelector('.xmut.ph')) rvl.innerHTML = '';
-      rvl.insertAdjacentHTML('beforeend', r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + hm(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + esc(x.text) + '</div>').join(''));
+      rvl.insertAdjacentHTML('beforeend', r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + hm(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + (x.kind === 'v' ? vHtml(x) : esc(x.text)) + '</div>').join(''));
       rvl.scrollTop = rvl.scrollHeight;
     } else if (!rvl.innerHTML) rvl.innerHTML = '<p class="xmut ph">還沒有人說話。</p>';
   };
@@ -491,7 +513,8 @@ async function roomView(code) {
     text = String(text || '').trim(); if (!text) return;
     try { await rcall('/room/say', {code, text: text.slice(0, 80)}); ct.value = ''; load(); } catch (e) { toast('送出失敗：' + e.message); }
   };
-  m.querySelector('#cx').onclick = () => { closeModal(); rooms(true); };
+  rvl.onclick = e => { const b = e.target.closest('.xvp'); if (b && !b.disabled) xvPlay(code, b); };
+  m.querySelector('#cx').onclick = () => { if (xAud) xAud.pause(); closeModal(); rooms(true); };
   m.querySelector('#cs').onclick = () => send(ct.value);
   ct.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(ct.value); } };
   m.querySelectorAll('#cq [data-q]').forEach(b => b.onclick = () => send(QUICK[+b.dataset.q]));
@@ -501,7 +524,7 @@ async function roomView(code) {
 async function roomLog(code) {
   let r; try { r = await rcall('/t/room/msgs', {code}); } catch (e) { toast('讀不到紀錄'); return; }
   const m = modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">房號 ' + code + ' 的聊天紀錄</h3><button class="xb xg" id="cx">關閉</button></div><div class="xchat">' +
-    r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + dt(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + esc(x.text) + '</div>').join('') + '</div>');
+    r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + dt(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + (x.kind === 'v' ? '🎤 說了 ' + (+String(x.text).split('|')[1] || 1) + ' 秒的話<span class="xmut">（房間關了，錄音已刪除）</span>' : esc(x.text)) + '</div>').join('') + '</div>');
   m.querySelector('#cx').onclick = closeModal;
 }
 
