@@ -89,8 +89,8 @@ function open() {
   root = document.getElementById('xda');
   if (!root) { root = document.createElement('div'); root.id = 'xda'; document.body.appendChild(root); }
   root.hidden = false;
-  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
-  root.querySelector('#xdaX').onclick = () => { closeModal(); clearInterval(mailTimer); root.hidden = true; if (window.XDMail) XDMail.sync(true); };
+  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['room', '房間'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
+  root.querySelector('#xdaX').onclick = () => { closeModal(); clearInterval(mailTimer); clearInterval(roomTimer); root.hidden = true; if (window.XDMail) XDMail.sync(true); };
   root.querySelectorAll('.xt button').forEach(b => b.onclick = () => go(b.dataset.t));
   cache = {};
   mailBadge();
@@ -103,7 +103,7 @@ async function mailBadge() {
     if (b) b.innerHTML = '信箱' + (r.pending ? '<span class="xtn">' + (r.flag ? '！' : '') + r.pending + '</span>' : '');
   } catch (e) {}
 }
-function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; ({all: overview, mail, q: questions, ro: roster, log: logs})[t](); }
+function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; clearInterval(roomTimer); ({all: overview, mail, room: rooms, q: questions, ro: roster, log: logs})[t](); }
 
 /* ---------- 總表 ---------- */
 const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
@@ -127,6 +127,7 @@ async function overview() {
       return '<tr class="' + (s.active ? '' : 'xoff') + '"><td><button class="xnm" data-id="' + s.id + '">' + esc(s.name) + '</button>' + (s.active ? '' : '<br><span class="xmut">已停用</span>') + '</td><td>' + dt(x.last) + '</td><td>' + (x.week || 0) + ' 分</td><td class="xhs">' + (x.total || 0) + ' 分</td><td><div class="xcs">' + (mvChips(p) || '<span class="xmut">—</span>') + '</div></td><td><div class="xcs">' + (stChips(p) || '<span class="xmut">—</span>') + '</div></td><td>' + done + '／7' + (p.final ? '・收成' : '') + '</td><td><div class="xcs">' + (chips || '<span class="xmut">還沒挑戰</span>') + '</div></td></tr>';
     }).join('') + '</tbody></table>';
   body().querySelectorAll('.xnm').forEach(b => b.onclick = () => person(+b.dataset.id, list.find(s => s.id === +b.dataset.id)));
+  guestTags();
 }
 const EVT = {
   lock: e => '第' + NUM[e.n - 1] + '回打開「' + ['找一找', '動詞配對', '唸唸看', '巨人出題', '答一答'][e.d.li] + '」' + (e.d.first ? '' : '（再玩一次）'),
@@ -135,7 +136,8 @@ const EVT = {
   qa: e => '第' + NUM[e.n - 1] + '回答一答：第一次就' + (e.d.ok ? '選對' : '選錯（選了 ' + ABC[e.d.f] + '）'),
   final: () => '收成關：打倒巨人',
   mv: e => '第' + NUM[e.n - 1] + '回看完音樂劇',
-  story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段'
+  story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段',
+  coop: e => '第' + NUM[e.n - 1] + '回和朋友一起開寶盒（' + (e.d.m || 2) + ' 個人）'
 };
 async function person(id, s) {
   loading();
@@ -217,6 +219,7 @@ async function roster() {
     B('act').onclick = async () => { try { await call('/t/upd', {sid: s.id, active: !s.active}); roster(); } catch (e) { toast('失敗'); } };
     twice(B('del'), '確定刪除？', async () => { try { await call('/t/del', {sid: s.id}); toast('刪除了'); roster(); } catch (e) { toast('刪除失敗'); } });
   });
+  guestTags();
 }
 
 /* ---------- 課堂紀錄 ---------- */
@@ -401,6 +404,103 @@ function quickEdit() {
     try { const x = await XDMail.mcall('/t/mail/quick', {list}); QUICK = x.quick; closeModal(); toast('快速鼓勵句存好了'); }
     catch (e) { toast('儲存失敗：' + e.message); }
   };
+}
+
+/* ---------- 房間：和朋友一起玩、體驗帳號 ---------- */
+let roomTimer = 0, roomCache = null;
+const rcall = (p, b) => window.XDRoom ? XDRoom.rcall(p, b) : Promise.reject(new Error('房間功能還沒載入'));
+const PH = {lobby: '等人進來', play: '答題中', done: '這一輪結束'};
+const guestMsg = (g, iname) => g.name + '的家長您好：' + iname + '邀請' + g.name + '一起玩《咻——咚！》文言小寶盒。這是一天的體驗帳號，可以玩到 ' + dt(g.exp) + '：\n' + link(g.pw) + '\n密碼：' + g.pw + '\n打開後按「和朋友一起玩」，輸入' + iname + '給的房號，就能和' + iname + '一起闖關。體驗帳號到期後，紀錄會自動刪除。';
+const left = exp => { const h = (exp - Date.now()) / 36e5; return h <= 0 ? '已到期' : h < 1 ? '不到 1 小時' : '剩 ' + Math.floor(h) + ' 小時'; };
+async function guestTags() {
+  if (!window.XDRoom) return;
+  let r; try { r = await rcall('/t/room/guest/list'); } catch (e) { return; }
+  r.guests.forEach(g => {
+    const t = '<span class="xbad o">體驗帳號・' + esc(left(g.exp)) + '</span>';
+    body().querySelectorAll('tr[data-id="' + g.sid + '"] td:first-child, .xnm[data-id="' + g.sid + '"]').forEach(el => { if (!el.parentNode.querySelector('.xbad.o')) el.insertAdjacentHTML(el.tagName === 'TD' ? 'beforeend' : 'afterend', t); });
+  });
+}
+async function rooms(silent) {
+  if (!silent) loading();
+  let r, g, o;
+  try { [r, g, o] = await Promise.all([rcall('/t/room/list'), rcall('/t/room/guest/list'), roomCache && silent ? Promise.resolve(roomCache) : call('/t/overview', {since: monday()})]); }
+  catch (e) { if (!silent) fail(e); return; }
+  roomCache = o;
+  if (tab !== 'room') return;
+  if (silent && (modalOpen || body().querySelector('input:focus,select:focus'))) return;
+  const gs = new Set(g.guests.map(x => x.sid));
+  const kids = o.students.filter(s => s.active && !gs.has(s.id));
+  const open = r.rooms.filter(x => !x.closed), shut = r.rooms.filter(x => x.closed);
+  const memHtml = x => x.mem.filter(m => m.role !== 't').map(m => '<span class="xonl"' + (m.on ? '' : ' style="opacity:.5;border-color:#c9b48a;background:#fff"') + '><i' + (m.on ? '' : ' style="background:#bbb"') + '></i>' + esc(m.name) + (gs.has(m.sid) ? '<small>（體驗）</small>' : '') + '</span>').join('') || '<span class="xmut">沒有人</span>';
+  const keep = body().querySelector('#gname') ? {n: body().querySelector('#gname').value, i: body().querySelector('#ginv').value} : null;
+  body().innerHTML =
+    '<div class="xcard"><h3 style="margin:0 0 6px">正在開的房間</h3>' + (open.length ? open.map(x => '<div class="xcard" data-code="' + x.code + '"><b>房號 ' + x.code + '</b>　第' + NUM[x.n - 1] + '回　<span class="xbad' + (x.phase === 'play' ? ' g' : '') + '">' + (PH[x.phase] || '') + (x.phase === 'play' ? '・第 ' + x.round + ' 輪・石頭 ' + x.stones + '／5' : '') + '</span><span class="xmut">　開房 ' + dt(x.created) + '・' + x.msgs + ' 則訊息</span><div style="margin:6px 0">' + memHtml(x) + '</div><button class="xb" data-a="see">看房間、說話</button><button class="xb xr" data-a="close">關閉房間</button></div>').join('') : '<p class="xmut">現在沒有房間開著。孩子在封面按「和朋友一起玩」就能開房間。</p>') + '</div>' +
+    '<div class="xcard"><h3 style="margin:0 0 6px">體驗帳號（給還沒報名的朋友）</h3><p class="xmut">開好後把 LINE 訊息傳給朋友的家長。體驗帳號可以玩 24 小時，只能進邀請人開的房間，到期後帳號和紀錄自動刪除。</p>' +
+    '<div class="xadd"><input id="gname" maxlength="20" placeholder="朋友的名字"><select id="ginv"><option value="">誰邀請的？</option>' + kids.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('') + '</select><button class="xb" id="gadd">開體驗帳號</button></div><div id="gres"></div>' +
+    (g.guests.length ? '<table><thead><tr><th>名字</th><th>邀請人</th><th>密碼</th><th>時間</th><th>管理</th></tr></thead><tbody>' + g.guests.map(x => '<tr data-g="' + x.sid + '"><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.iname || '') + '</td><td class="xpw">' + esc(x.pw) + '</td><td>' + esc(left(x.exp)) + '<br><span class="xmut">到 ' + dt(x.exp) + '</span></td><td><button class="xb" data-a="msg">複製 LINE 訊息</button><button class="xb xr" data-a="del">刪除</button></td></tr>').join('') + '</tbody></table>' : '') + '</div>' +
+    (shut.length ? '<div class="xcard"><h3 style="margin:0 0 6px">最近關掉的房間</h3><table><thead><tr><th>房號</th><th>回</th><th>最後有人</th><th>訊息</th><th></th></tr></thead><tbody>' + shut.map(x => '<tr data-code="' + x.code + '"><td>' + x.code + '</td><td>第' + NUM[x.n - 1] + '回</td><td>' + dt(x.last) + '</td><td>' + x.msgs + ' 則</td><td>' + (x.msgs ? '<button class="xb xg" data-a="log">看聊天紀錄</button>' : '') + '</td></tr>').join('') + '</tbody></table><p class="xmut">聊天紀錄留 30 天。</p></div>' : '');
+  if (keep) { body().querySelector('#gname').value = keep.n; body().querySelector('#ginv').value = keep.i; }
+  body().querySelectorAll('[data-code]').forEach(el => {
+    const code = el.dataset.code, B = a => el.querySelector('[data-a="' + a + '"]');
+    if (B('see')) B('see').onclick = () => roomView(code);
+    if (B('close')) twice(B('close'), '確定關閉？', async () => { try { await rcall('/t/room/close', {code}); toast('房間關了'); rooms(); } catch (e) { toast('關閉失敗'); } });
+    if (B('log')) B('log').onclick = () => roomLog(code);
+  });
+  body().querySelectorAll('tr[data-g]').forEach(tr => {
+    const x = g.guests.find(y => y.sid === +tr.dataset.g), B = a => tr.querySelector('[data-a="' + a + '"]');
+    B('msg').onclick = () => copy(guestMsg(x, x.iname || '朋友'), '複製好了，貼到 LINE 就可以');
+    twice(B('del'), '確定刪除？', async () => { try { await rcall('/t/room/guest/del', {sid: x.sid}); toast('刪除了'); rooms(); } catch (e) { toast('刪除失敗'); } });
+  });
+  body().querySelector('#gadd').onclick = async () => {
+    const name = body().querySelector('#gname').value.trim(), inv = +body().querySelector('#ginv').value, res = body().querySelector('#gres');
+    if (!name) { res.innerHTML = '<p class="xmut">先填朋友的名字。</p>'; return; }
+    if (!inv) { res.innerHTML = '<p class="xmut">選一下是誰邀請的。體驗帳號只能進這個孩子開的房間。</p>'; return; }
+    let x; try { x = await rcall('/t/room/guest/add', {name, inviter: inv}); } catch (e) { res.innerHTML = '<p class="xmut">開帳號失敗：' + esc(e.message) + '</p>'; return; }
+    const iname = (kids.find(s => s.id === inv) || {}).name || '朋友';
+    body().querySelector('#gname').value = '';
+    await rooms(true);
+    const r2 = body().querySelector('#gres');
+    if (r2) { r2.innerHTML = '<div class="xcard" style="border:2px solid #3d8a4a"><b>' + esc(x.name) + '</b> 的體驗帳號開好了：密碼 <span class="xpw">' + esc(x.pw) + '</span>，可以玩到 ' + dt(x.exp) + '。<br><button class="xb" id="gcp">複製 LINE 訊息</button><button class="xb xg" id="gln">複製連結</button></div>'; r2.querySelector('#gcp').onclick = () => copy(guestMsg(x, iname), '複製好了，貼到 LINE 就可以'); r2.querySelector('#gln').onclick = () => copy(link(x.pw), '連結複製好了'); }
+  };
+  clearInterval(roomTimer); roomTimer = setInterval(() => { if (tab === 'room' && !root.hidden) rooms(true); else clearInterval(roomTimer); }, 10000);
+}
+async function roomView(code) {
+  if (!QUICK.length && window.XDMail) { try { QUICK = (await XDMail.mcall('/t/mail')).quick || []; } catch (e) {} }
+  const m = modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">房號 ' + code + '</h3><button class="xb xg" id="cx">關閉視窗</button></div>' +
+    '<div id="rvs" class="xmut">讀取中……</div><div class="xchat" id="rvl"></div>' +
+    (QUICK.length ? '<div class="xmut">快速鼓勵：按一下就送進房間</div><div class="xq" id="cq">' + quickHtml() + '</div>' : '') +
+    '<textarea id="ct" rows="2" maxlength="80" placeholder="說一句話給房間裡的孩子（80 字內），按 Ctrl＋Enter 也能送出"></textarea>' +
+    '<div style="text-align:right;margin-top:6px"><button class="xb xr" id="rcl">關閉這個房間</button><button class="xb" id="cs">送出</button></div>');
+  const rvs = m.querySelector('#rvs'), rvl = m.querySelector('#rvl'), ct = m.querySelector('#ct');
+  let since = 0;
+  const W = {sys: '', T: '我', q: '', t: '', e: '', h: ''};
+  const load = async () => {
+    let r; try { r = await rcall('/room/poll', {code, ver: -1, since}); } catch (e) { rvs.textContent = e.status === 404 ? '這個房間已經關了。' : '連不上網路，稍後會再試。'; return; }
+    const st = r.st || {}, nm = sid => (r.mem.find(x => x.sid === sid) || {}).name || '';
+    rvs.innerHTML = (r.closed ? '<b>房間已關閉</b>　' : '') + '第' + NUM[r.n - 1] + '回・' + (PH[st.phase] || '') + (st.phase === 'play' ? '・第 ' + (st.qi + 1) + '／' + st.qs.length + ' 題・石頭 ' + st.stones + '／5' + (st.reveal ? '・看答案中' : '・輪到 ' + esc(nm(st.order[st.turn]))) : st.phase === 'done' ? '・湊到 ' + st.stones + ' 顆石頭' : '') + '<br>' + r.mem.filter(x => x.role !== 't').map(x => (x.on ? '● ' : '○ ') + esc(x.name)).join('　');
+    if (r.msgs.length) {
+      since = r.msgs[r.msgs.length - 1].id;
+      if (rvl.querySelector('.xmut.ph')) rvl.innerHTML = '';
+      rvl.insertAdjacentHTML('beforeend', r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + hm(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + esc(x.text) + '</div>').join(''));
+      rvl.scrollTop = rvl.scrollHeight;
+    } else if (!rvl.innerHTML) rvl.innerHTML = '<p class="xmut ph">還沒有人說話。</p>';
+  };
+  const send = async text => {
+    text = String(text || '').trim(); if (!text) return;
+    try { await rcall('/room/say', {code, text: text.slice(0, 80)}); ct.value = ''; load(); } catch (e) { toast('送出失敗：' + e.message); }
+  };
+  m.querySelector('#cx').onclick = () => { closeModal(); rooms(true); };
+  m.querySelector('#cs').onclick = () => send(ct.value);
+  ct.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(ct.value); } };
+  m.querySelectorAll('#cq [data-q]').forEach(b => b.onclick = () => send(QUICK[+b.dataset.q]));
+  twice(m.querySelector('#rcl'), '確定關閉？', async () => { try { await rcall('/t/room/close', {code}); toast('房間關了'); closeModal(); rooms(); } catch (e) { toast('關閉失敗'); } });
+  load(); chatTimer = setInterval(load, 2500);
+}
+async function roomLog(code) {
+  let r; try { r = await rcall('/t/room/msgs', {code}); } catch (e) { toast('讀不到紀錄'); return; }
+  const m = modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">房號 ' + code + ' 的聊天紀錄</h3><button class="xb xg" id="cx">關閉</button></div><div class="xchat">' +
+    r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + dt(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + esc(x.text) + '</div>').join('') + '</div>');
+  m.querySelector('#cx').onclick = closeModal;
 }
 
 window.XDAdmin = {open};

@@ -51,6 +51,8 @@ function player(v) {
 const KEY = window.XD && XD.me ? XD.stateKey(XD.me) : 'xd_box_v1';
 let S = {done:{}, locks:{}, seen:{}, final:false, unlock:0};
 try { const t = JSON.parse(localStorage.getItem(KEY)); if (t) S = Object.assign(S, t); } catch (e) {}
+let GUEST = 0; // 體驗帳號：到期時間（不是體驗帳號就是 0）
+try { if (window.XD && XD.me && XD.me.role === 's') GUEST = +localStorage.getItem('xd_guest_' + XD.me.sid) || 0; } catch (e) {}
 const save = () => { S._ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.XD) XD.save(S); };
 const rec = (type, n, data) => { if (window.XD && !CL.on) XD.ev(type, n, data); };
 const isOpen = n => n === 1 || !!S.done[n - 1] || !!(window.XD && XD.isTeacher());
@@ -150,15 +152,16 @@ document.addEventListener('click', e => {
 $('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
 function renderTitle() {
   const d = nDone();
-  $('#titleProg').textContent = d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
+  $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。按「和朋友一起玩」，輸入朋友給你的房號。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
-    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
+    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : GUEST ? '' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
     w.querySelector('#wOut').onclick = () => { if (confirm('要換別人玩嗎？換人之後，要輸入另一個人的密碼。')) XD.logout(); };
     const ad = w.querySelector('#wAdmin'); if (ad) ad.onclick = () => XD.admin();
     $('#goClass').innerHTML = (m.role === 't' ? '' : '🔒 ') + '課堂模式';
   }
   document.body.classList.toggle('kid', isKid());
+  document.body.classList.toggle('guest', !!GUEST);
   mailSync();
 }
 $('#goPlay').onclick = () => { music('M0'); openMap(); };
@@ -726,7 +729,8 @@ function renderTab() {
   const pk = $('#pk');
   if (tab === 'stamp') {
     pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
-      (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n]) + '</div>').join('') + '</div>' : '');
+      (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n]) + '</div>').join('') + '</div>' +
+        '<h3 class="ptitle">同伴印章</h3><p class="mn" style="text-align:center">和朋友一起玩，湊齊五顆石頭，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + coopSVG(c.n, !!(S.coop || {})[c.n]) + '</div>').join('') + '</div>' : '');
   } else if (tab === 'card') {
     const cs = allCards();
     pk.innerHTML = cs.length ? '<div class="cards">' + cs.map((x, i) => '<button class="card" data-i="' + i + '"><span class="c">' + esc(x.c) + '</span><span class="m">' + esc(x.list[x.list.length - 1].mean) + '</span><span class="w">第' + x.list.map(l => NUM[l.n - 1]).join('、') + '回</span>' + (x.list.length > 1 ? '<span class="of">老朋友</span>' : '') + '<span class="s">' + x.list.map(l => '第' + NUM[l.n - 1] + '回：' + esc(l.mean) + '<br>' + esc(l.s)).join('<br>') + '</span></button>').join('') + '</div>' : '<p class="empty">打開寶盒，學過的文言字就會變成字卡收在這裡。</p>';
@@ -1018,7 +1022,7 @@ const ASK = {
   7: '如果你也在紙上寫下一個你想打贏的「巨人」，你會寫什麼？'
 };
 const MB = {threads: {}, unread: 0, at: 0, open: -1};
-function isKid() { return !!(window.XD && XD.me && XD.me.role === 's'); }
+function isKid() { return !GUEST && !!(window.XD && XD.me && XD.me.role === 's'); }
 async function mcall(path, body) {
   const tok = isKid() ? XD.me.tok : (window.XD && XD.teacherTok && XD.teacherTok());
   const r = await fetch(MAPI + path, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(Object.assign({tok}, body || {}))});
@@ -1206,6 +1210,261 @@ let mtick = 0;
 setInterval(() => { if (!isKid() || document.visibilityState !== 'visible') return; mtick++; if ((MB.open >= 0 && mtick % 2 === 0) || mtick % 5 === 0) mailSync(true); }, 4000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mailSync(true); });
 window.XDMail = {sync: mailSync, mcall, ASK};
+
+/* ---------- 和朋友一起玩：房間、合作開寶盒、聊天 ---------- */
+const RAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8789' : 'https://xd-room.chaodilemma.workers.dev';
+const RQ = ['我知道！', '等我一下', '好難喔', '加油！', '換你了', '再想想看', '謝謝！'];
+const REMO = ['👍', '😂', '😮', '🎉', '❤️', '🤔', '👏', '😅'];
+const RM = {code: '', ver: -1, since: 0, st: null, mem: [], host: 0, n: 1, timer: 0, busy: false, loaded: false, awarded: '', fresh: '', sig: '', qi: -1, net: 0};
+const meSid = () => (window.XD && XD.me ? XD.me.sid : 0);
+const isPlayer = () => !!(window.XD && XD.me && XD.me.role === 's');
+const RK = () => 'xd_room_' + meSid();
+async function rcall(path, body) {
+  const tok = window.XD && XD.me ? (XD.me.role === 't' ? XD.teacherTok() : XD.me.tok) : '';
+  const r = await fetch(RAPI + path, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(Object.assign({tok}, body || {}))});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.err || 'http' + r.status); e.status = r.status; e.code = j.err; throw e; }
+  return j;
+}
+/* 體驗帳號：登入後問一次伺服器，記在這台裝置，下次打開就不會先閃出完整的遊戲 */
+async function guestCheck() {
+  if (!isPlayer()) return;
+  try {
+    const r = await rcall('/room/me'), g = r.guest ? r.exp : 0;
+    if (g !== GUEST) { GUEST = g; try { localStorage.setItem('xd_guest_' + meSid(), String(g)); } catch (e) {} renderTitle(); }
+  } catch (e) {}
+}
+const hhmm = ts => { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+$('#goRoom').onclick = () => { music('M0'); roomHome(); };
+
+function roomHome() {
+  if (!isPlayer()) return;
+  stopVoice();
+  let saved = ''; try { saved = localStorage.getItem(RK()) || ''; } catch (e) {}
+  const opens = CH.filter(c => isOpen(c.n));
+  const d = ov('<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(30%,120px)"><h2>和朋友一起玩</h2>' +
+    '<p>兩到六個人一起開同一個寶盒：輪流答題，答錯了換朋友來救，一起湊齊五顆石頭。</p>' +
+    (saved ? '<div class="row"><button class="btn green" id="rback">回到房間 ' + esc(saved) + '</button></div>' : '') +
+    (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><p class="mn">選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
+    '<h3 class="ptitle">進朋友的房間</h3><div class="gform"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" aria-label="房號"><button class="btn" id="rjoin">進去</button></div>' +
+    '<p class="rmsg" id="rmsg" role="status"></p>' +
+    (GUEST ? '' : '<p class="mn">朋友還沒有帳號？請爸爸媽媽跟子蘇老師要一個「體驗帳號」，可以玩一天。</p>') +
+    '<div class="row"><button class="btn ghost" id="ovb">關閉</button></div>');
+  const msg = d.querySelector('#rmsg'), inp = d.querySelector('#rcode');
+  const err = e => e.code === 'noroom' ? '找不到這個房間，房號再看一次。' : e.code === 'guest' ? '體驗帳號只能進邀請你的朋友開的房間。' : e.code === 'full' ? '這個房間已經坐滿六個人了。' : e.status === 401 ? '登入過期了，請重新打開小寶盒。' : '連不上網路，請再試一次。';
+  d.querySelector('#ovb').onclick = ovOff;
+  d.querySelectorAll('.rpick button').forEach(b => b.onclick = async () => {
+    d.querySelectorAll('.rpick button').forEach(x => { x.disabled = true; });
+    msg.textContent = '開房間中……';
+    try { const r = await rcall('/room/create', {n: +b.dataset.n}); enterRoom(r.code); }
+    catch (e) { msg.textContent = err(e); d.querySelectorAll('.rpick button').forEach(x => { x.disabled = false; }); }
+  });
+  const join = async code => {
+    code = String(code || '').replace(/\D/g, '');
+    if (code.length !== 4) { msg.textContent = '房號是四個數字。'; inp.focus(); return; }
+    msg.textContent = '找房間中……';
+    try { await rcall('/room/join', {code}); enterRoom(code); }
+    catch (e) { msg.textContent = err(e); if (code === saved) { try { localStorage.removeItem(RK()); } catch (x) {} } }
+  };
+  d.querySelector('#rjoin').onclick = () => join(inp.value);
+  inp.onkeydown = e => { if (e.key === 'Enter') join(inp.value); };
+  const rb = d.querySelector('#rback'); if (rb) rb.onclick = () => join(saved);
+}
+
+function enterRoom(code) {
+  ovOff(); quiet();
+  Object.assign(RM, {code, ver: -1, since: 0, st: null, mem: [], loaded: false, sig: '', qi: -1});
+  try { localStorage.setItem(RK(), code); } catch (e) {}
+  show('room');
+  $('#roomTitle').textContent = '房號 ' + code;
+  $('#rlog').innerHTML = '';
+  $('#rpanel').innerHTML = '<p class="mn">進房間中……</p>';
+  $('#rmem').innerHTML = ''; stones(0);
+  quickBar();
+  roomPoll();
+  clearInterval(RM.timer); RM.timer = setInterval(roomPoll, 1200);
+}
+function roomStop() { clearInterval(RM.timer); RM.timer = 0; RM.code = ''; }
+function roomGone(t) {
+  roomStop(); try { localStorage.removeItem(RK()); } catch (e) {}
+  const d = ov('<h2>' + esc(t) + '</h2><p>想再一起玩，就重新開一個房間吧。</p><div class="row"><button class="btn" id="ovb">回到封面</button></div>');
+  d.querySelector('#ovb').onclick = () => { ovOff(); renderTitle(); show('title'); };
+}
+$('#roomBack').onclick = async () => {
+  if (!confirm('要離開這個房間嗎？')) return;
+  const code = RM.code; roomStop();
+  try { localStorage.removeItem(RK()); } catch (e) {}
+  rcall('/room/leave', {code}).catch(() => {});
+  renderTitle(); show('title');
+};
+async function roomPoll() {
+  if (cur !== 'room' || !RM.code || RM.busy || document.visibilityState !== 'visible') return;
+  RM.busy = true;
+  const code = RM.code;
+  let r;
+  try { r = await rcall('/room/poll', {code, ver: RM.ver, since: RM.since}); }
+  catch (e) {
+    RM.busy = false; if (code !== RM.code) return;
+    if (e.status === 404) roomGone('這個房間已經關了。');
+    else if (e.status === 403) roomGone('你已經不在這個房間了。');
+    else if (e.status === 401) roomGone('登入過期了，請重新打開小寶盒。');
+    else { RM.net++; if (RM.net === 3) $('#rnet').hidden = false; }
+    return;
+  }
+  RM.busy = false; if (code !== RM.code) return;
+  RM.net = 0; $('#rnet').hidden = true;
+  if (r.closed) { roomGone('這個房間已經關了。'); return; }
+  RM.mem = r.mem; RM.host = r.host;
+  if (RM.n !== r.n || !RM.loaded) { RM.n = r.n; $('#room').style.backgroundImage = 'url(img/bg/' + r.n + '.webp)'; $('#roomTitle').textContent = '第' + NUM[r.n - 1] + '回・房號 ' + code; }
+  if (r.st) { const old = RM.st; RM.st = r.st; RM.ver = r.ver; if (RM.loaded) stateFx(old, r.st); }
+  if (r.msgs.length) { RM.since = r.msgs[r.msgs.length - 1].id; r.msgs.forEach(addMsg); }
+  RM.loaded = true;
+  renderMembers();
+  const st = RM.st || {}, t = (st.order || [])[st.turn], tm = RM.mem.find(m => m.sid === t);
+  const sig = RM.ver + '|' + (st.phase === 'lobby' || st.phase === 'done' ? RM.mem.map(m => m.sid + ':' + m.on).join(',') + RM.host : (tm ? tm.on : 'x'));
+  if (sig !== RM.sig) { RM.sig = sig; renderRoom(); }
+}
+const memName = sid => { const m = RM.mem.find(x => x.sid === sid && x.role !== 't'); return m ? m.name : '朋友'; };
+function renderMembers() {
+  const st = RM.st || {}, turn = st.phase === 'play' && !st.reveal ? (st.order || [])[st.turn] : -1;
+  const el = $('#rmem');
+  const html = RM.mem.filter(m => m.role !== 't').map(m => '<span class="rmc' + (m.on ? '' : ' off') + (m.sid === turn ? ' turn' : '') + (m.sid === meSid() ? ' me' : '') + '" data-sid="' + m.sid + '"><i></i>' + esc(m.name) + (m.sid === RM.host ? '<small>房主</small>' : '') + '</span>').join('');
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+}
+function stones(k) {
+  $('#rstones').innerHTML = '<span class="rsl">牧羊袋</span>' + [0, 1, 2, 3, 4].map(i => '<span class="rst' + (i < k ? ' on' : '') + '"></span>').join('');
+}
+/* 題目：每個人手上的題庫都一樣，房間裡只傳「第幾題」 */
+function rqOf(ref) {
+  const c = CH[RM.n - 1];
+  if (ref.t === 'z') { const q = c.quiz[ref.i]; return {kind: '巨人出題', head: q.src, q: q.q, opts: q.opts, ans: q.ans, expo: q.expo, why: q.expo ? q.expo[q.ans] : q.exp}; }
+  if (ref.t === 'a') { const q = c.qa; return {kind: '答一答', q: q.q.replace(/（\d+字以內）/, ''), opts: q.opts, ans: q.ans, expo: q.expo, why: q.why}; }
+  const q = c.reading[ref.i]; return {kind: '閱讀挑戰', mat: matHtml(q), q: q.q, opts: q.opts, ans: q.ans, expo: q.expo, why: q.why, src: q.src};
+}
+function buildQs(n) {
+  const c = CH[n - 1];
+  const z = shuf((c.quiz || []).map((q, i) => ({t: 'z', i}))).slice(0, 4);
+  const r = shuf((c.reading || []).map((q, i) => ({t: 'r', i}))).slice(0, 4);
+  return shuf(z.concat(c.qa ? [{t: 'a', i: 0}] : [], r));
+}
+async function act(body) {
+  try { const r = await rcall('/room/act', Object.assign({code: RM.code, ver: RM.ver}, body)); if (r.st) { const old = RM.st; RM.st = r.st; RM.ver = r.ver; stateFx(old, r.st); RM.sig = ''; renderMembers(); renderRoom(); } return true; }
+  catch (e) { RM.sig = ''; roomPoll(); return false; }
+}
+function renderRoom() {
+  const st = RM.st, pn = $('#rpanel');
+  if (!st) return;
+  stones(st.phase === 'lobby' ? 0 : st.stones || 0);
+  const players = RM.mem.filter(m => m.role !== 't'), host = RM.host === meSid();
+  $('#rquick').classList.toggle('rplay', st.phase === 'play' && !st.reveal);
+  if (st.phase === 'lobby') {
+    pn.innerHTML = '<h2 class="rh">等朋友進來</h2><div class="rcode">房號<b>' + esc(RM.code) + '</b></div>' +
+      '<p>把房號告訴朋友，朋友打開小寶盒，按「和朋友一起玩」，輸入房號就能進來。</p>' +
+      '<p class="mn">現在有 ' + players.length + ' 個人：' + players.map(m => esc(m.name)).join('、') + '</p>' +
+      (host ? '<div class="nav"><button class="btn" id="rgo"' + (players.length < 2 ? ' disabled' : '') + '>開始！</button></div>' + (players.length < 2 ? '<p class="mn" style="text-align:right">至少要兩個人才能開始。</p>' : '') : '<p class="rwait">等 ' + esc(memName(RM.host)) + ' 按「開始」……</p>');
+    const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', qs: buildQs(RM.n)}); };
+    RM.qi = -1; return;
+  }
+  if (st.phase === 'done') { roomDone(st, pn, host); RM.qi = -1; return; }
+  const ref = st.qs[st.qi], q = rqOf(ref), turn = st.order[st.turn], mine = turn === meSid() && !st.reveal;
+  const keep = RM.qi === st.qi ? pn.scrollTop : 0; RM.qi = st.qi;
+  const tm = RM.mem.find(m => m.sid === turn);
+  const hist = (st.hist || []).map(h => h.pick < 0 ? '<p class="exp">' + esc(memName(h.sid)) + '沒有作答，換下一位。</p>' : h.ok ? '' : '<p class="exp"><b>' + esc(memName(h.sid)) + '選了（' + ABCD[h.pick] + '）</b>　' + esc(q.expo && q.expo[h.pick] || '不是這一個。') + '</p>').join('');
+  let head;
+  if (st.reveal) head = st.res && st.res.ok ? '<p class="rturn ok">' + esc(memName(st.res.sid)) + '答對了！牧羊袋多一顆石頭。</p>' : '<p class="rturn">這一題大家都試過了，看看答案吧。</p>';
+  else if (mine) head = '<p class="rturn me">' + ((st.tried || []).length ? '換你來救援！' : '輪到你了！') + '</p>';
+  else head = '<p class="rturn">' + ((st.tried || []).length ? '換 ' : '輪到 ') + esc(memName(turn)) + (st.tried.length ? ' 來救援' : ' 作答') + '，你可以在旁邊出主意。</p>';
+  pn.innerHTML = '<div class="rqh"><span class="lab">第 ' + (st.qi + 1) + ' 題・' + q.kind + (q.head && q.head !== q.kind ? '・' + esc(q.head) : '') + '</span><small>' + (st.qi + 1) + '／' + st.qs.length + '</small></div>' + head +
+    (q.mat ? '<div class="mat">' + q.mat + '</div>' : '') +
+    '<p class="q">' + esc(q.q) + '</p><div class="opts">' + q.opts.map((o, i) => {
+      const bad = (st.wrong || []).includes(i), ok = st.reveal && i === q.ans;
+      return '<button class="op' + (bad ? ' used rbad' : '') + (ok ? ' ok' : '') + '" data-i="' + i + '"' + (mine && !bad ? '' : ' disabled') + '>（' + ABCD[i] + '）' + esc(o) + '</button>';
+    }).join('') + '</div>' + hist +
+    (st.reveal ? '<div class="exp"><b>答案是（' + ABCD[q.ans] + '）</b>' + esc(q.why || '') + (q.src ? '<p class="srcl">原文依據：' + esc(q.src) + '</p>' : '') + '</div>' : '') +
+    '<div class="nav" id="rnav"></div>';
+  pn.scrollTop = keep;
+  const nav = pn.querySelector('#rnav');
+  if (st.reveal) {
+    const last = st.stones >= 5 || st.qi + 1 >= st.qs.length;
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = last ? '看看結果' : '下一題';
+    b.onclick = () => { b.disabled = true; act({act: 'next'}); }; nav.appendChild(b);
+  } else if (!mine && tm && !tm.on || !mine && !tm) {
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = memName(turn) + '好像離開了，換下一位';
+    b.onclick = () => { b.disabled = true; act({act: 'skip'}); }; nav.appendChild(b);
+  }
+  pn.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    const i = +b.dataset.i;
+    pn.querySelectorAll('.op').forEach(x => { x.disabled = true; });
+    if (i === q.ans) b.classList.add('ok'); else wrongFx(b);
+    act({act: 'pick', pick: i, ok: i === q.ans});
+  });
+}
+function roomDone(st, pn, host) {
+  const n = RM.n, win = st.stones >= 5, key = RM.code + ':' + st.round;
+  let fresh = false;
+  if (win && RM.awarded !== key) {
+    RM.awarded = key;
+    if (!(S.coop || {})[n]) { S.coop = S.coop || {}; S.coop[n] = 1; save(); fresh = true; RM.fresh = key; }
+    rec('coop', n, {k: st.stones, m: RM.mem.filter(m => m.role !== 't').length});
+  }
+  pn.innerHTML = (win ? '<div class="' + (fresh ? 'slam ' : '') + 'rcoop">' + coopSVG(n, true) + '</div><h2 class="rh">五顆石頭到齊，寶盒打開了！</h2><p>' + (RM.fresh === key ? '第' + NUM[n - 1] + '回的「同伴印章」收進口袋了。' : '大家一起又開了一次寶盒！') + '</p>'
+    : '<h2 class="rh">這一輪湊到 ' + st.stones + ' 顆石頭</h2><p>差一點點！再一起玩一輪，五顆就能開寶盒。</p>') +
+    '<div class="nav">' + (host ? '<button class="btn" id="rgo">再玩一輪</button>' : '<p class="rwait">想再玩，請 ' + esc(memName(RM.host)) + ' 按「再玩一輪」。</p>') + '</div>';
+  const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', qs: buildQs(n)}); };
+}
+function stateFx(old, st) {
+  if (!old) return;
+  if (old.phase !== 'play' && st.phase === 'play') { sfx('chime'); return; }
+  if (st.phase === 'done' && old.phase === 'play') { sfx(st.stones >= 5 ? 'stamp' : 'clink'); return; }
+  if (st.phase !== 'play') return;
+  if (st.qi === old.qi && st.reveal && !old.reveal) { sfx(st.res && st.res.ok ? 'clink' : 'whoosh'); return; }
+  if (st.qi === old.qi && (st.hist || []).length > (old.hist || []).length) sfx('whoosh');
+  const t = st.order[st.turn];
+  if (!st.reveal && t === meSid() && (st.qi !== old.qi || old.order[old.turn] !== t)) sfx('chime');
+}
+/* 聊天 */
+function quickBar() {
+  $('#rquick').innerHTML = RQ.map(t => '<button data-k="q">' + t + '</button>').join('') +
+    '<span class="rabc">我覺得是' + [0, 1, 2, 3].map(i => '<button data-k="h" data-t="我覺得是（' + ABCD[i] + '）">' + ABCD[i] + '</button>').join('') + '</span>' +
+    '<span class="remo">' + REMO.map(e => '<button data-k="e">' + e + '</button>').join('') + '</span>';
+  $('#rquick').querySelectorAll('button').forEach(b => b.onclick = () => rsay(b.dataset.k, b.dataset.t || b.textContent));
+}
+let lastSay = 0;
+async function rsay(kind, text) {
+  if (!RM.code || !text) return;
+  if (Date.now() - lastSay < 900) return;
+  lastSay = Date.now();
+  try { await rcall('/room/say', {code: RM.code, kind, text}); roomPoll(); } catch (e) {}
+}
+$('#rsend').onclick = () => { const i = $('#rtx'), t = i.value.trim(); if (!t) return; i.value = ''; rsay('t', t); };
+$('#rtx').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#rsend').click(); } };
+function addMsg(m) {
+  const log = $('#rlog'), me = m.sid === meSid() && m.kind !== 'T';
+  let h;
+  if (m.kind === 'sys') h = '<p class="rs">' + esc(m.text) + '</p>';
+  else if (m.kind === 'T') h = '<div class="rm T"><b>子蘇老師</b>' + esc(m.text) + '</div>';
+  else if (m.kind === 'e') h = '<div class="rm e' + (me ? ' me' : '') + '"><b>' + esc(m.name) + '</b><span>' + esc(m.text) + '</span></div>';
+  else h = '<div class="rm' + (me ? ' me' : '') + (m.kind === 'h' ? ' h' : '') + '"><b>' + esc(me ? '我' : m.name) + '</b>' + esc(m.text) + '</div>';
+  log.insertAdjacentHTML('beforeend', h);
+  while (log.children.length > 120) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+  if (!RM.loaded) return;
+  if (m.kind === 'T') sfx('chime');
+  if (m.kind === 'e' || m.kind === 'h' || m.kind === 'q' || m.kind === 't') {
+    const chip = $('#rmem').querySelector('[data-sid="' + m.sid + '"]');
+    if (chip) { const f = document.createElement('span'); f.className = 'flo'; f.textContent = m.kind === 'e' ? m.text : '💬'; chip.appendChild(f); setTimeout(() => f.remove(), 1800); }
+  }
+}
+function coopSVG(n, on) {
+  const col = on ? '#3d8a4a' : '#cbbd9f';
+  return '<svg viewBox="0 0 200 200" style="color:' + col + ';' + (on ? 'transform:rotate(-4deg)' : '') + '" role="img" aria-label="第' + NUM[n - 1] + '回同伴印章' + (on ? '' : '（還沒拿到）') + '"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' stroke-dasharray="7 7"') + '><path d="M100 8l82 47v90l-82 47-82-47V55z" stroke-width="7"/>' +
+    (on ? '<circle cx="76" cy="86" r="13"/><circle cx="124" cy="86" r="13"/><path d="M50 138q2-28 26-28q14 0 20 10M150 138q-2-28-26-28q-14 0-20 10M92 124h16"/>' : '<text x="100" y="122" text-anchor="middle" font-size="50" stroke="none" fill="currentColor">' + NUM[n - 1] + '</text>') +
+    '<text x="100" y="58" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">第' + NUM[n - 1] + '回</text><text x="100" y="166" text-anchor="middle" font-size="' + (on ? 21 : 17) + '" font-weight="700" stroke="none" fill="currentColor">' + (on ? '同伴' : '還沒拿到') + '</text></g></svg>';
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur === 'room') roomPoll(); });
+window.XDRoom = {rcall, RAPI};
+guestCheck();
 
 renderTitle(); show('title');
 }

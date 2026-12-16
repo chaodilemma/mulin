@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script>window.XD_V="12161830"</script>
+<head><script>window.XD_V="12162130"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咻——咚！文言小寶盒｜沐林國語文</title>
@@ -112,6 +112,73 @@ body.kid .ib.mailb{display:grid}
 #mtoast button{flex:none;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
 #mtoast .go{background:var(--orange);color:#fff}
 #mtoast .x{background:#efe6d2;color:var(--grape)}
+/* ---------- 和朋友一起玩 ---------- */
+#goRoom{display:none}
+body.kid #goRoom,body.guest #goRoom{display:inline-flex}
+body.guest #goPlay,body.guest #goClass,body.guest #goPocket{display:none}
+#room{background:var(--grape) center/cover no-repeat;position:relative}
+#room::before{content:"";position:fixed;inset:0;background:rgba(29,20,40,.55);pointer-events:none}
+#room>*{position:relative}
+.rtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:0 12px 8px}
+.rmem{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rmc{position:relative;display:inline-flex;align-items:center;gap:6px;background:rgba(251,243,224,.95);color:var(--ink);border-radius:999px;padding:3px 12px;font-size:16px;font-weight:700;border:2px solid transparent}
+.rmc i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.rmc.off{opacity:.6}
+.rmc.off i{background:#aaa}
+.rmc.me{border-color:var(--gold)}
+.rmc.turn{background:var(--orange);color:#fff;animation:pulse 1.6s infinite}
+.rmc small{font-size:12px;font-weight:400;opacity:.8}
+.rmc .flo{position:absolute;left:50%;bottom:100%;font-size:26px;animation:flo 1.8s ease-out forwards;pointer-events:none}
+@keyframes flo{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-34px)}}
+.rstones{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px}
+.rst{width:26px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);border:1.5px dashed rgba(255,255,255,.6)}
+.rst.on{background:radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%);border:0;animation:pop .5s}
+.rnet{text-align:center;color:#ffd98a;margin:0 0 6px;font-weight:700}
+.rnet[hidden]{display:none}
+.rmain{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:1300px;width:100%;margin:0 auto;padding:0 0 12px;align-content:start}
+.rpanel{min-height:200px}
+.rh{color:var(--grape);margin:.2em 0;font-size:clamp(22px,5vw,28px);text-align:center}
+.rpanel>p{text-align:center}
+.rcode{text-align:center;font-size:18px;margin:6px 0 10px}
+.rcode b{display:block;font-size:clamp(48px,12vw,72px);letter-spacing:.15em;color:var(--orange);line-height:1.1;font-family:ui-monospace,Consolas,monospace}
+.rwait{text-align:center;color:var(--soft);width:100%}
+.rqh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rqh small{color:var(--soft);font-size:14px}
+.rpanel .rturn{font-weight:700;color:var(--grape);background:#efe3f7;border-radius:12px;padding:6px 12px;margin:8px 0;text-align:left}
+.rpanel .rturn.me{background:var(--orange);color:#fff}
+.rpanel .rturn.ok{background:#dff0da;color:var(--ok)}
+.op.rbad{text-decoration:line-through}
+.op[disabled]{cursor:default}
+.rcoop{width:min(48%,190px);margin:0 auto}
+.rchat{background:rgba(251,243,224,.97);padding:10px;display:flex;flex-direction:column;gap:8px}
+.rlog{height:clamp(160px,30dvh,320px);overflow:auto;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:8px}
+.rs{text-align:center;font-size:13px;color:var(--soft);margin:0}
+.rm{align-self:flex-start;max-width:88%;background:#f2e4c4;border-radius:14px;padding:4px 12px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.rm b{display:block;font-size:12px;color:var(--soft);font-weight:400}
+.rm.me{align-self:flex-end;background:#e6f0fa}
+.rm.h{border:2px solid var(--orange)}
+.rm.e span{font-size:30px;line-height:1.2}
+.rm.T{background:#fff6dc;border-left:5px solid var(--orange)}
+.rm.T b{color:var(--orange);font-weight:700}
+.rquick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rquick button{background:#fff;border:1.5px solid #e4d3ad;border-radius:999px;padding:4px 10px;font-size:15px;min-height:36px}
+.rquick .rabc{display:none;align-items:center;gap:4px;font-size:14px;color:var(--soft)}
+.rquick.rplay .rabc{display:inline-flex}
+.rquick .rabc button{min-width:36px;padding:4px 6px}
+.rquick .remo{display:flex;flex-wrap:wrap;gap:2px}
+.rquick .remo button{font-size:22px;padding:0 5px;border:0;background:none;min-height:36px}
+.rsay{display:flex;gap:8px}
+.rsay input{flex:1;font:inherit;font-size:17px;min-height:44px;border-radius:12px;border:2px solid #e4d3ad;padding:0 10px;background:#fff}
+.rsay .btn{min-height:44px;padding:0 1em}
+.rpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rpick .btn{min-height:42px;font-size:1rem;padding:.3em 1em}
+.ovc .rmsg{color:var(--bad);min-height:1.4em;font-weight:700;margin:6px 0}
+@media (min-width:900px){
+  .rmain{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);padding:0 12px 12px;align-items:start}
+  .rpanel{border-radius:16px;max-height:calc(100dvh - 140px);overflow:auto}
+  .rchat{border-radius:16px;position:sticky;top:8px}
+  .rlog{height:calc(100dvh - 400px);min-height:200px}
+}
 </style>
 </head>
 <body>
@@ -152,6 +219,7 @@ body.kid .ib.mailb{display:grid}
     <p class="note">七個營地，七個寶盒。打開聲音，跟著小沐出發吧！</p>
     <div class="row">
       <button class="btn" id="goPlay">開始闖關</button>
+      <button class="btn green" id="goRoom">👫 和朋友一起玩</button>
       <button class="btn ghost" id="goClass">課堂模式</button>
       <button class="btn ghost" id="goPocket">牧童的口袋</button>
       <button class="btn ghost" id="goSong">♪ 唱主題曲</button>
@@ -477,6 +545,20 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 .recw .del{min-height:40px;font-size:15px;padding:0 14px}
 .dx span{font-size:13px;color:var(--soft)}
 </style>
+
+<section id="room" class="screen">
+  <div class="bar"><button class="ib" id="roomBack" aria-label="離開房間"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="roomTitle"></h1><button class="ib snd" aria-label="聲音開關"></button></div>
+  <div class="rtop"><div class="rmem" id="rmem"></div><div class="rstones" id="rstones"></div></div>
+  <p class="rnet" id="rnet" hidden>網路不太穩，正在重新連線……</p>
+  <div class="rmain">
+    <div class="panel rpanel" id="rpanel"></div>
+    <div class="rchat">
+      <div class="rlog" id="rlog" aria-live="polite"></div>
+      <div class="rquick" id="rquick"></div>
+      <div class="rsay"><input id="rtx" maxlength="30" placeholder="想說的話（30 字內），也可以按🎤" autocomplete="off" aria-label="想說的話"><button class="btn" id="rsend">說</button></div>
+    </div>
+  </div>
+</section>
 <div class="ov" id="ov"><div class="ovc" id="ovc"></div></div>
 
 <style>
@@ -489,7 +571,7 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
   #title .sub{font-size:24px}
   #title p.note{font-size:14px;margin:.3em 0 1em}
   #title .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}
-  #title .row #goPlay{grid-column:1/-1}
+  #title .row #goPlay,#title .row #goRoom{grid-column:1/-1}
   #title .row .btn{min-height:46px;font-size:.95rem;padding:.3em .3em;white-space:nowrap}
   .ubar{margin-top:14px;gap:8px;font-size:.88rem}
   .ubar>span,.ubar .wb{padding:3px 12px}
@@ -517,6 +599,6 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 }
 #xda2{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:470px;background:rgba(253,248,236,.96);color:#3b2a4f;border-radius:14px;padding:8px 4px 8px 10px;text-align:left;font-size:.95rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25)}#xda2 img{width:38px;height:38px;border-radius:9px;flex:none}#xda2 p{margin:0;flex:1}#xda2 svg{vertical-align:-3px}#xda2 .go{flex:none;background:#7E5499;color:#fff;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}#xda2 .x{flex:none;background:none;border:0;font-size:22px;line-height:1;color:#7a6a88;width:34px;height:34px;cursor:pointer}@media (min-width:1080px){#xda2{position:fixed;right:16px;bottom:16px;z-index:20;margin:0;max-width:330px;font-size:.88rem}}@media (max-width:1079px) and (orientation:landscape){#xda2{display:none}}@media (max-width:640px) and (orientation:portrait){#xda2{margin-top:10px;font-size:.86rem;padding:6px 2px 6px 8px;gap:8px}#xda2 img{width:32px;height:32px}#xda2 .go{padding:6px 11px}}
 </style>
-<script src="boot.js?v=12161830"></script>
+<script src="boot.js?v=12162130"></script>
 </body>
 </html>
