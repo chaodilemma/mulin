@@ -1241,10 +1241,11 @@ function roomHome() {
   if (!isPlayer()) return;
   stopVoice();
   let saved = ''; try { saved = localStorage.getItem(RK()) || ''; } catch (e) {}
-  const opens = CH.filter(c => isOpen(c.n));
+  const opens = CH.filter(c => isOpen(c.n)), later = laterGet().filter(v => v.code !== saved);
   const d = ov('<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(30%,120px)"><h2>和朋友一起玩</h2>' +
     '<p>兩到六個人一起開同一個寶盒：輪流答題，答錯了換朋友來救，一起湊齊五顆石頭。</p>' +
     (saved ? '<div class="row"><button class="btn green" id="rback">回到房間 ' + esc(saved) + '</button></div>' : '') +
+    (later.length ? '<h3 class="ptitle">朋友的邀請</h3><div class="rlater">' + later.map((v, i) => '<button class="btn green" data-i="' + i + '">進' + esc(v.fname) + '的房間<small>' + esc(invPlace(v)) + '・房號 ' + esc(v.code) + '</small></button>').join('') + '</div>' : '') +
     (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><p class="mn">選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
     '<h3 class="ptitle">進朋友的房間</h3><div class="gform"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" aria-label="房號"><button class="btn" id="rjoin">進去</button></div>' +
     '<p class="rmsg" id="rmsg" role="status"></p>' +
@@ -1269,6 +1270,7 @@ function roomHome() {
   d.querySelector('#rjoin').onclick = () => join(inp.value);
   inp.onkeydown = e => { if (e.key === 'Enter') join(inp.value); };
   const rb = d.querySelector('#rback'); if (rb) rb.onclick = () => join(saved);
+  d.querySelectorAll('.rlater button').forEach(b => b.onclick = () => { b.disabled = true; msg.textContent = '找房間中……'; invAccept(later[+b.dataset.i], (t, e) => { msg.textContent = t; if (e && e.code === 'noroom') b.remove(); else b.disabled = false; }); });
 }
 
 function enterRoom(code) {
@@ -1495,26 +1497,38 @@ const itoast = document.createElement('div'); itoast.id = 'itoast'; document.bod
 function iovOff() { IOV.classList.remove('on'); }
 function itoastOff() { itoast.classList.remove('on'); }
 const INV = {card: new Set(), win: new Set(), busy: false};
+/* 收過的邀請記在這台裝置 30 分鐘：按了「等一下」，之後還能從「和朋友一起玩」找回房間 */
+const LK = () => 'xd_invl_' + meSid();
+function laterGet() { let a = []; try { a = JSON.parse(localStorage.getItem(LK()) || '[]'); } catch (e) {} return a.filter(v => v && Date.now() - v.ts < 18e5); }
+function laterSave(a) { try { localStorage.setItem(LK(), JSON.stringify(a.slice(0, 5))); } catch (e) {} laterDot(); }
+function laterAdd(v) { laterSave([{id: v.id, code: v.code, fname: v.fname, n: v.n, ts: v.ts || Date.now()}].concat(laterGet().filter(x => x.code !== v.code))); }
+function laterDel(code) { laterSave(laterGet().filter(x => x.code !== code)); }
+function laterDot() { const b = $('#goRoom'); if (b) b.classList.toggle('hasinv', laterGet().some(x => x.code !== RM.code)); }
 const invPlace = v => '第' + NUM[v.n - 1] + '回・' + (CH[v.n - 1] ? CH[v.n - 1].title : '');
 async function invAccept(v, say) {
   try { await rcall('/room/join', {code: v.code}); }
-  catch (e) { say(e.code === 'noroom' ? '這個房間已經關了。' : e.code === 'full' ? '房間已經坐滿六個人了。' : e.code === 'guest' ? '體驗帳號只能進邀請你的人開的房間。' : '連不上網路，請再試一次。'); return; }
+  catch (e) { if (e.code === 'noroom') laterDel(v.code); say(e.code === 'noroom' ? '這個房間已經關了。' : e.code === 'full' ? '房間已經坐滿六個人了。' : e.code === 'guest' ? '體驗帳號只能進邀請你的人開的房間。' : '連不上網路，請再試一次。', e); return; }
+  laterDel(v.code);
   rcall('/room/answer', {id: v.id, yes: 1}).catch(() => {});
   iovOff(); itoastOff(); ovOff(); if (MOV.classList.contains('on')) movOff();
   enterRoom(v.code);
 }
-function invNo(v) { iovOff(); itoastOff(); rcall('/room/answer', {id: v.id, yes: 0}).catch(() => {}); }
+function invNo(v) {
+  iovOff(); itoastOff(); laterAdd(v);
+  rcall('/room/answer', {id: v.id, yes: 0}).catch(() => {});
+  bubble('xm', '想玩的時候，按封面的「和朋友一起玩」，就找得到' + v.fname + '的房間。'); setTimeout(() => bubble(null), 4500);
+}
 function invWin(v) {
-  INV.win.add(v.id); itoastOff(); hideToast(); stopVoice();
+  INV.win.add(v.id); itoastOff(); hideToast(); stopVoice(); laterAdd(v);
   const d = IOV.firstChild;
-  d.innerHTML = '<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(28%,110px)"><h2>' + esc(v.fname) + '邀請你一起玩！</h2><p>' + esc(invPlace(v)) + '</p><p class="mn">房號 ' + esc(v.code) + '</p><p class="rmsg" id="ivm" role="status"></p><div class="row"><button class="btn ghost" id="ivn">等一下</button><button class="btn green" id="ivy">進去一起玩</button></div>';
+  d.innerHTML = '<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(28%,110px)"><h2>' + esc(v.fname) + '邀請你一起玩！</h2><p>' + esc(invPlace(v)) + '</p><p class="mn">房號 ' + esc(v.code) + '</p><p class="rmsg" id="ivm" role="status"></p><div class="row"><button class="btn ghost" id="ivn">等一下</button><button class="btn green" id="ivy">進去一起玩</button></div><p class="mn">按「等一下」也沒關係，半小時內在封面的「和朋友一起玩」還找得到這個邀請。</p>';
   IOV.classList.add('on'); sfx('chime');
   const y = d.querySelector('#ivy');
   y.onclick = () => { y.disabled = true; invAccept(v, t => { d.querySelector('#ivm').textContent = t; y.disabled = false; }); };
   d.querySelector('#ivn').onclick = () => invNo(v);
 }
 function invCard(v) {
-  INV.card.add(v.id); hideToast();
+  INV.card.add(v.id); hideToast(); laterAdd(v);
   itoast.innerHTML = '<div class="tt"><b>👫 ' + esc(v.fname) + '邀請你一起玩</b><span>' + esc(invPlace(v)) + '・房號 ' + esc(v.code) + '</span></div><button class="go">進去</button><button class="x">等一下</button>';
   itoast.classList.add('on'); sfx('chime');
   itoast.querySelector('.go').onclick = () => invAccept(v, t => { itoast.querySelector('.tt span').textContent = t; });
@@ -1525,13 +1539,14 @@ async function invCheck() {
   if (!isPlayer() || document.visibilityState !== 'visible' || cur === 'room' || CL.on || INV.busy || IOV.classList.contains('on')) return;
   INV.busy = true;
   let r; try { r = await rcall('/room/inbox'); } catch (e) { INV.busy = false; return; }
-  INV.busy = false;
+  INV.busy = false; laterDot();
   const v = (r.inv || [])[0];
   if (!v || cur === 'room' || INV.win.has(v.id)) return;
   if (cur === 'play') { if (!INV.card.has(v.id)) invCard(v); return; }
   invWin(v);
 }
 setInterval(invCheck, 5000);
+laterDot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur === 'room') roomPoll(); });
 window.XDRoom = {rcall, RAPI};
 guestCheck();
