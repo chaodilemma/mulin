@@ -89,7 +89,7 @@ function open() {
   root = document.getElementById('xda');
   if (!root) { root = document.createElement('div'); root.id = 'xda'; document.body.appendChild(root); }
   root.hidden = false;
-  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['room', '房間'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
+  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['room', '房間'], ['qz', '搶答題庫'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
   root.querySelector('#xdaX').onclick = () => { closeModal(); clearInterval(mailTimer); clearInterval(roomTimer); root.hidden = true; if (window.XDMail) XDMail.sync(true); };
   root.querySelectorAll('.xt button').forEach(b => b.onclick = () => go(b.dataset.t));
   cache = {};
@@ -103,7 +103,7 @@ async function mailBadge() {
     if (b) b.innerHTML = '信箱' + (r.pending ? '<span class="xtn">' + (r.flag ? '！' : '') + r.pending + '</span>' : '');
   } catch (e) {}
 }
-function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; clearInterval(roomTimer); ({all: overview, mail, room: rooms, q: questions, ro: roster, log: logs})[t](); }
+function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; clearInterval(roomTimer); ({all: overview, mail, room: rooms, qz: quizTab, q: questions, ro: roster, log: logs})[t](); }
 
 /* ---------- 總表 ---------- */
 const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
@@ -136,7 +136,7 @@ const EVT = {
   qa: e => '第' + NUM[e.n - 1] + '回答一答：第一次就' + (e.d.ok ? '選對' : '選錯（選了 ' + ABC[e.d.f] + '）'),
   final: () => '收成關：打倒巨人',
   mv: e => '第' + NUM[e.n - 1] + '回看完音樂劇',
-  story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段',
+  story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段' + (e.d.room ? '（陪讀）' : ''),
   coop: e => '第' + NUM[e.n - 1] + '回和朋友一起開寶盒（' + (e.d.m || 2) + ' 個人）'
 };
 async function person(id, s) {
@@ -434,7 +434,7 @@ async function rooms(silent) {
   const memHtml = x => x.mem.filter(m => m.role !== 't').map(m => '<span class="xonl"' + (m.on ? '' : ' style="opacity:.5;border-color:#c9b48a;background:#fff"') + '><i' + (m.on ? '' : ' style="background:#bbb"') + '></i>' + esc(m.name) + (gs.has(m.sid) ? '<small>（體驗）</small>' : '') + '</span>').join('') || '<span class="xmut">沒有人</span>';
   const keep = body().querySelector('#gname') ? {n: body().querySelector('#gname').value, i: body().querySelector('#ginv').value} : null;
   body().innerHTML =
-    '<div class="xcard"><h3 style="margin:0 0 6px">正在開的房間</h3>' + (open.length ? open.map(x => '<div class="xcard" data-code="' + x.code + '"><b>房號 ' + x.code + '</b>　第' + NUM[x.n - 1] + '回　<span class="xbad' + (x.phase === 'play' ? ' g' : '') + '">' + (PH[x.phase] || '') + (x.phase === 'play' ? '・第 ' + x.round + ' 輪・石頭 ' + x.stones + '／5' : '') + '</span><span class="xmut">　開房 ' + dt(x.created) + '・' + x.msgs + ' 則訊息</span><div style="margin:6px 0">' + memHtml(x) + '</div><button class="xb" data-a="see">看房間、說話</button><button class="xb xr" data-a="close">關閉房間</button></div>').join('') : '<p class="xmut">現在沒有房間開著。孩子在封面按「和朋友一起玩」就能開房間。</p>') + '</div>' +
+    '<div class="xcard"><h3 style="margin:0 0 6px">正在開的房間</h3>' + (open.length ? open.map(x => '<div class="xcard" data-code="' + x.code + '"><b>房號 ' + x.code + '</b>　第' + NUM[x.n - 1] + '回・' + (x.mode === 'read' ? '陪讀搶答' : '合作開寶盒') + '　<span class="xbad' + (x.phase === 'play' ? ' g' : '') + '">' + (PH[x.phase] || '') + (x.phase === 'play' ? (x.mode === 'read' ? '・第 ' + x.seg + '／' + x.segs + ' 段・答對 ' + x.got + '／' + x.asked : '・第 ' + x.round + ' 輪・石頭 ' + x.stones + '／5') : '') + '</span><span class="xmut">　開房 ' + dt(x.created) + '・' + x.msgs + ' 則訊息</span><div style="margin:6px 0">' + memHtml(x) + '</div><button class="xb" data-a="see">看房間、說話</button><button class="xb xr" data-a="close">關閉房間</button></div>').join('') : '<p class="xmut">現在沒有房間開著。孩子在封面按「和朋友一起玩」就能開房間。</p>') + '</div>' +
     '<div class="xcard"><h3 style="margin:0 0 6px">體驗帳號（給還沒報名的朋友）</h3><p class="xmut">開好後把 LINE 訊息傳給朋友的家長。體驗帳號可以玩 24 小時，只能進邀請人開的房間，到期後帳號和紀錄自動刪除。</p>' +
     '<div class="xadd"><input id="gname" maxlength="20" placeholder="朋友的名字"><select id="ginv"><option value="">誰邀請的？</option>' + kids.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('') + '</select><button class="xb" id="gadd">開體驗帳號</button></div><div id="gres"></div>' +
     (g.guests.length ? '<table><thead><tr><th>名字</th><th>邀請人</th><th>密碼</th><th>時間</th><th>管理</th></tr></thead><tbody>' + g.guests.map(x => '<tr data-g="' + x.sid + '"><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.iname || '') + '</td><td class="xpw">' + esc(x.pw) + '</td><td>' + esc(left(x.exp)) + '<br><span class="xmut">到 ' + dt(x.exp) + '</span></td><td><button class="xb" data-a="msg">複製 LINE 訊息</button><button class="xb xr" data-a="del">刪除</button></td></tr>').join('') + '</tbody></table>' : '') + '</div>' +
@@ -477,7 +477,7 @@ async function roomView(code) {
   const load = async () => {
     let r; try { r = await rcall('/room/poll', {code, ver: -1, since}); } catch (e) { rvs.textContent = e.status === 404 ? '這個房間已經關了。' : '連不上網路，稍後會再試。'; return; }
     const st = r.st || {}, nm = sid => (r.mem.find(x => x.sid === sid) || {}).name || '';
-    rvs.innerHTML = (r.closed ? '<b>房間已關閉</b>　' : '') + '第' + NUM[r.n - 1] + '回・' + (PH[st.phase] || '') + (st.phase === 'play' ? '・第 ' + (st.qi + 1) + '／' + st.qs.length + ' 題・石頭 ' + st.stones + '／5' + (st.reveal ? '・看答案中' : '・輪到 ' + esc(nm(st.order[st.turn]))) : st.phase === 'done' ? '・湊到 ' + st.stones + ' 顆石頭' : '') + '<br>' + r.mem.filter(x => x.role !== 't').map(x => (x.on ? '● ' : '○ ') + esc(x.name)).join('　');
+    rvs.innerHTML = (r.closed ? '<b>房間已關閉</b>　' : '') + '第' + NUM[r.n - 1] + '回・' + (st.mode === 'read' ? '陪讀搶答・' + (PH[st.phase] || '') + (st.phase === 'play' ? '・第 ' + st.seg + '／' + st.segs + ' 段・' + ({video: '看影片', quiz: '搶答中', result: '看答案'}[st.step] || '') + '・答對 ' + st.got + '／' + st.asked : '') : (PH[st.phase] || '') + (st.phase === 'play' ? '・第 ' + (st.qi + 1) + '／' + st.qs.length + ' 題・石頭 ' + st.stones + '／5' + (st.reveal ? '・看答案中' : '・輪到 ' + esc(nm(st.order[st.turn]))) : st.phase === 'done' ? '・湊到 ' + st.stones + ' 顆石頭' : '')) + '<br>' + r.mem.filter(x => x.role !== 't').map(x => (x.on ? '● ' : '○ ') + esc(x.name)).join('　');
     if (r.msgs.length) {
       since = r.msgs[r.msgs.length - 1].id;
       if (rvl.querySelector('.xmut.ph')) rvl.innerHTML = '';
@@ -501,6 +501,57 @@ async function roomLog(code) {
   const m = modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">房號 ' + code + ' 的聊天紀錄</h3><button class="xb xg" id="cx">關閉</button></div><div class="xchat">' +
     r.msgs.map(x => x.kind === 'sys' ? '<div class="xmut" style="text-align:center">' + dt(x.ts) + '　' + esc(x.text) + '</div>' : '<div class="xmsg ' + (x.kind === 'T' ? 'xw-t' : 'xw-s') + '"><div class="xmut"><span>' + (x.kind === 'T' ? '我' : esc(x.name)) + '　' + hm(x.ts) + '</span></div>' + esc(x.text) + '</div>').join('') + '</div>');
   m.querySelector('#cx').onclick = closeModal;
+}
+
+/* ---------- 搶答題庫（陪讀搶答用） ---------- */
+let qzN = 1, qzList = [];
+const QZ_MOD = {M01: '字音辨識', M02: '字形辨正', M03: '詞語運用', M04: '標點符號', M05: '語句填空', M06: '白話文意', M07: '文言文意', M08: '涵義詮釋', M09: '寫作手法', M10: '韻文分析', M11: '圖表判讀', M12: '跨文本比較', M13: '造字原則', M14: '觀點立場', M15: '情境應用'};
+const QZ_SEGS = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
+async function quizTab() {
+  loading();
+  let r; try { r = await rcall('/t/quiz/list', {n: qzN}); } catch (e) { fail(e); return; }
+  qzList = r.list;
+  const bySeg = {};
+  qzList.forEach(q => { (bySeg[q.seg] = bySeg[q.seg] || []).push(q); });
+  const segs = Math.max(QZ_SEGS[qzN] || 9, ...Object.keys(bySeg).map(Number));
+  body().innerHTML = '<div class="xflt">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<button class="xb' + (n === qzN ? '' : ' xg') + '" data-n="' + n + '">第' + NUM[n - 1] + '回</button>').join('') + '<button class="xb" id="qadd">＋ 新增題目</button></div>' +
+    '<p class="xmut">陪讀搶答時，每一段影片看完，從這一段的題目裡挑房間裡的孩子最近沒做過的那一題，選項順序每次打亂。停用的題目不會出現。</p>' +
+    Array.from({length: segs}, (_, i) => i + 1).map(k => '<h4 style="margin:16px 0 4px">讀一讀第 ' + k + ' 段 <span class="xmut">（' + (bySeg[k] || []).filter(q => q.active).length + ' 題）</span></h4>' +
+      ((bySeg[k] || []).map(q => '<div class="xcard" data-id="' + q.id + '"' + (q.active ? '' : ' style="opacity:.55"') + '><div class="xmut">' + esc(q.mod + ' ' + (QZ_MOD[q.mod] || '')) + '・' + esc(q.diff || '') + '・' + esc(q.kind || '') + (q.active ? '' : '・<b>已停用</b>') + '・出過 ' + q.seen + ' 人次</div>' +
+        (q.mat.length ? '<div style="background:#f7f1e3;border-radius:8px;padding:4px 10px;margin:4px 0">' + q.mat.map(esc).join('<br>') + '</div>' : '') +
+        '<div><b>' + esc(q.q) + '</b></div><div>' + q.opts.map((o, i) => '<div' + (i === q.ans ? ' style="color:#3d8a4a;font-weight:700"' : '') + '>（' + ABC[i] + '）' + esc(o) + (i === q.ans ? '　✓' : '') + '</div>').join('') + '</div>' +
+        (q.why ? '<div class="xmut">說明：' + esc(q.why) + '</div>' : '') +
+        '<div style="text-align:right"><button class="xb xg" data-a="edit">修改</button><button class="xb xg" data-a="act">' + (q.active ? '停用' : '啟用') + '</button><button class="xb xr" data-a="del">刪除</button></div></div>').join('') || '<p class="xmut">這一段還沒有題目。</p>')).join('');
+  body().querySelectorAll('.xflt [data-n]').forEach(b => b.onclick = () => { qzN = +b.dataset.n; quizTab(); });
+  body().querySelector('#qadd').onclick = () => quizEdit(null);
+  body().querySelectorAll('.xcard[data-id]').forEach(c => {
+    const q = qzList.find(x => x.id === +c.dataset.id), B = a => c.querySelector('[data-a="' + a + '"]');
+    B('edit').onclick = () => quizEdit(q);
+    B('act').onclick = async () => { try { await rcall('/t/quiz/save', Object.assign({}, q, {active: q.active ? 0 : 1})); quizTab(); } catch (e) { toast('儲存失敗'); } };
+    twice(B('del'), '確定刪除？', async () => { try { await rcall('/t/quiz/del', {id: q.id}); toast('刪除了'); quizTab(); } catch (e) { toast('刪除失敗'); } });
+  });
+}
+function quizEdit(q) {
+  q = q || {n: qzN, seg: 1, mod: 'M08', diff: '中等', kind: '涵義', mat: [], q: '', opts: ['', '', '', ''], ans: 0, why: '', expo: ['', '', '', ''], active: 1};
+  const opt = (v, list) => list.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+  const m = modal('<h3 style="margin:0 0 6px">' + (q.id ? '修改搶答題' : '新增搶答題') + '</h3>' +
+    '<div class="xflt">第<select id="qn">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (n === q.n ? ' selected' : '') + '>' + NUM[n - 1] + '</option>').join('') + '</select>回　讀一讀第<input id="qs" type="number" min="1" max="12" value="' + q.seg + '" style="width:70px">段</div>' +
+    '<div class="xflt"><select id="qm">' + Object.keys(QZ_MOD).map(k => '<option value="' + k + '"' + (k === q.mod ? ' selected' : '') + '>' + k + ' ' + QZ_MOD[k] + '</option>').join('') + '</select><select id="qd">' + opt(q.diff, ['簡單', '中等', '困難']) + '</select><select id="qk">' + opt(q.kind, ['字音', '字形', '詞語', '文言', '涵義', '造字', '其他']) + '</select></div>' +
+    '<div class="xmut">閱讀材料（一行一段，可空白；注釋請用「注：」開頭）</div><textarea id="qmat" rows="3">' + esc(q.mat.join('\n')) + '</textarea>' +
+    '<div class="xmut">題目</div><textarea id="qq" rows="2">' + esc(q.q) + '</textarea>' +
+    '<div class="xmut">選項：點圓圈標出正確答案；每個錯的選項，下面寫一句為什麼錯（孩子答錯時會看到）</div>' +
+    [0, 1, 2, 3].map(i => '<div style="margin:6px 0"><label><input type="radio" name="qa" value="' + i + '"' + (i === q.ans ? ' checked' : '') + '> （' + ABC[i] + '）</label><input class="qo" style="width:80%" value="' + esc(q.opts[i] || '') + '"><input class="qe" style="width:94%;margin-top:4px;font-size:.9rem" placeholder="這個選項為什麼錯" value="' + esc((q.expo || [])[i] || '') + '"></div>').join('') +
+    '<div class="xmut">答案說明（公布答案時顯示）</div><textarea id="qw" rows="2">' + esc(q.why || '') + '</textarea>' +
+    '<p class="xmut" id="qmsg"></p><div style="text-align:right"><button class="xb xg" id="cx">取消</button><button class="xb" id="cs">儲存</button></div>');
+  m.querySelector('#cx').onclick = closeModal;
+  m.querySelector('#cs').onclick = async () => {
+    const ans = +(m.querySelector('input[name="qa"]:checked') || {}).value;
+    const body = {id: q.id || 0, n: +m.querySelector('#qn').value, seg: +m.querySelector('#qs').value, mod: m.querySelector('#qm').value, diff: m.querySelector('#qd').value, kind: m.querySelector('#qk').value,
+      mat: m.querySelector('#qmat').value.split('\n').map(x => x.trim()).filter(Boolean), q: m.querySelector('#qq').value.trim(),
+      opts: [...m.querySelectorAll('.qo')].map(x => x.value.trim()), expo: [...m.querySelectorAll('.qe')].map(x => x.value.trim()), ans, why: m.querySelector('#qw').value.trim(), active: q.active};
+    if (!body.q || body.opts.some(x => !x)) { m.querySelector('#qmsg').textContent = '題目和四個選項都要填。'; return; }
+    try { await rcall('/t/quiz/save', body); closeModal(); qzN = body.n; toast('存好了'); quizTab(); } catch (e) { m.querySelector('#qmsg').textContent = '儲存失敗：' + e.message; }
+  };
 }
 
 window.XDAdmin = {open};

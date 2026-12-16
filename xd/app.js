@@ -1243,10 +1243,10 @@ function roomHome() {
   let saved = ''; try { saved = localStorage.getItem(RK()) || ''; } catch (e) {}
   const opens = CH.filter(c => isOpen(c.n)), later = laterGet().filter(v => v.code !== saved);
   const d = ov('<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(30%,120px)"><h2>和朋友一起玩</h2>' +
-    '<p>兩到六個人一起開同一個寶盒：輪流答題，答錯了換朋友來救，一起湊齊五顆石頭。</p>' +
+    '<p>兩到六個人一起玩：可以合作開寶盒，也可以一起看讀一讀，每段看完搶答。</p>' +
     (saved ? '<div class="row"><button class="btn green" id="rback">回到房間 ' + esc(saved) + '</button></div>' : '') +
     (later.length ? '<h3 class="ptitle">朋友的邀請</h3><div class="rlater">' + later.map((v, i) => '<button class="btn green" data-i="' + i + '">進' + esc(v.fname) + '的房間<small>' + esc(invPlace(v)) + '・房號 ' + esc(v.code) + '</small></button>').join('') + '</div>' : '') +
-    (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><p class="mn">選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
+    (GUEST ? '' : '<h3 class="ptitle">開一個房間</h3><div class="rmodes"><button class="rmodeb on" data-m="coop">🧺 合作開寶盒<small>輪流答題，湊齊五顆石頭</small></button><button class="rmodeb" data-m="read">📖 陪讀搶答<small>一起看讀一讀，每段看完搶答</small></button></div><p class="mn">再選一回，開好以後把房號告訴朋友。</p><div class="rpick">' + opens.map(c => '<button class="btn ghost" data-n="' + c.n + '">第' + NUM[c.n - 1] + '回</button>').join('') + '</div>') +
     '<h3 class="ptitle">進朋友的房間</h3><div class="gform"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" aria-label="房號"><button class="btn" id="rjoin">進去</button></div>' +
     '<p class="rmsg" id="rmsg" role="status"></p>' +
     (GUEST ? '' : '<p class="mn">朋友還沒有帳號？請爸爸媽媽跟子蘇老師要一個「體驗帳號」，可以玩一天。</p>') +
@@ -1254,10 +1254,12 @@ function roomHome() {
   const msg = d.querySelector('#rmsg'), inp = d.querySelector('#rcode');
   const err = e => e.code === 'noroom' ? '找不到這個房間，房號再看一次。' : e.code === 'guest' ? '體驗帳號只能進邀請你的朋友開的房間。' : e.code === 'full' ? '這個房間已經坐滿六個人了。' : e.status === 401 ? '登入過期了，請重新打開小寶盒。' : '連不上網路，請再試一次。';
   d.querySelector('#ovb').onclick = ovOff;
+  let mode = 'coop';
+  d.querySelectorAll('.rmodeb').forEach(b => b.onclick = () => { mode = b.dataset.m; d.querySelectorAll('.rmodeb').forEach(x => x.classList.toggle('on', x === b)); });
   d.querySelectorAll('.rpick button').forEach(b => b.onclick = async () => {
     d.querySelectorAll('.rpick button').forEach(x => { x.disabled = true; });
     msg.textContent = '開房間中……';
-    try { const r = await rcall('/room/create', {n: +b.dataset.n}); enterRoom(r.code); }
+    try { const r = await rcall('/room/create', {n: +b.dataset.n, mode}); enterRoom(r.code); }
     catch (e) { msg.textContent = err(e); d.querySelectorAll('.rpick button').forEach(x => { x.disabled = false; }); }
   });
   const join = async code => {
@@ -1275,7 +1277,7 @@ function roomHome() {
 
 function enterRoom(code) {
   ovOff(); quiet();
-  Object.assign(RM, {code, ver: -1, since: 0, st: null, mem: [], loaded: false, sig: '', qi: -1});
+  Object.assign(RM, {code, ver: -1, since: 0, st: null, mem: [], loaded: false, sig: '', qi: -1, ticks: 0, vseg: 0, vmax: 0});
   try { localStorage.setItem(RK(), code); } catch (e) {}
   show('room');
   $('#roomTitle').textContent = '房號 ' + code;
@@ -1287,7 +1289,7 @@ function enterRoom(code) {
   roomPoll();
   clearInterval(RM.timer); RM.timer = setInterval(roomPoll, 1200);
 }
-function roomStop() { clearInterval(RM.timer); RM.timer = 0; RM.code = ''; }
+function roomStop() { clearInterval(RM.timer); RM.timer = 0; RM.code = ''; RV.pause(); }
 function roomGone(t) {
   roomStop(); try { localStorage.removeItem(RK()); } catch (e) {}
   const d = ov('<h2>' + esc(t) + '</h2><p>想再一起玩，就重新開一個房間吧。</p><div class="row"><button class="btn" id="ovb">回到封面</button></div>');
@@ -1305,6 +1307,7 @@ async function roomPoll() {
   RM.busy = true;
   const code = RM.code;
   let r;
+  const t1 = Date.now();
   try { r = await rcall('/room/poll', {code, ver: RM.ver, since: RM.since}); }
   catch (e) {
     RM.busy = false; if (code !== RM.code) return;
@@ -1315,6 +1318,7 @@ async function roomPoll() {
     return;
   }
   RM.busy = false; if (code !== RM.code) return;
+  if (r.now) { const o = r.now - (t1 + Date.now()) / 2; RM.off = RM.offOk ? RM.off * .7 + o * .3 : o; RM.offOk = 1; }
   RM.net = 0; $('#rnet').hidden = true;
   if (r.closed) { roomGone('這個房間已經關了。'); return; }
   RM.mem = r.mem; RM.host = r.host;
@@ -1324,14 +1328,15 @@ async function roomPoll() {
   RM.loaded = true;
   renderMembers();
   const st = RM.st || {}, t = (st.order || [])[st.turn], tm = RM.mem.find(m => m.sid === t);
-  const sig = RM.ver + '|' + (st.phase === 'lobby' || st.phase === 'done' ? RM.mem.map(m => m.sid + ':' + m.on).join(',') + RM.host : (tm ? tm.on : 'x'));
+  const hm = RM.mem.find(m => m.sid === RM.host);
+  const sig = RM.ver + '|' + (st.phase === 'lobby' || st.phase === 'done' ? RM.mem.map(m => m.sid + ':' + m.on).join(',') + RM.host : st.mode === 'read' ? RM.host + ':' + (hm ? hm.on : 'x') : (tm ? tm.on : 'x'));
   if (sig !== RM.sig) { RM.sig = sig; renderRoom(); }
 }
 const memName = sid => { const m = RM.mem.find(x => x.sid === sid && x.role !== 't'); return m ? m.name : '朋友'; };
 function renderMembers() {
-  const st = RM.st || {}, turn = st.phase === 'play' && !st.reveal ? (st.order || [])[st.turn] : -1;
+  const st = RM.st || {}, turn = st.mode !== 'read' && st.phase === 'play' && !st.reveal ? (st.order || [])[st.turn] : -1, rd = st.mode === 'read' && st.score;
   const el = $('#rmem');
-  const html = RM.mem.filter(m => m.role !== 't').map(m => '<span class="rmc' + (m.on ? '' : ' off') + (m.sid === turn ? ' turn' : '') + (m.sid === meSid() ? ' me' : '') + '" data-sid="' + m.sid + '"><i></i>' + esc(m.name) + (m.sid === RM.host ? '<small>房主</small>' : '') + '</span>').join('');
+  const html = RM.mem.filter(m => m.role !== 't').map(m => '<span class="rmc' + (m.on ? '' : ' off') + (m.sid === turn ? ' turn' : '') + (m.sid === meSid() ? ' me' : '') + '" data-sid="' + m.sid + '"><i></i>' + esc(m.name) + (m.sid === RM.host ? '<small>房主</small>' : '') + (rd ? '<b class="rsc">' + (st.score[m.sid] || 0) + '</b>' : '') + '</span>').join('');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
 }
 function stones(k) {
@@ -1357,18 +1362,24 @@ async function act(body) {
 function renderRoom() {
   const st = RM.st, pn = $('#rpanel');
   if (!st) return;
-  stones(st.phase === 'lobby' ? 0 : st.stones || 0);
-  const players = RM.mem.filter(m => m.role !== 't'), host = RM.host === meSid();
-  $('#rquick').classList.toggle('rplay', st.phase === 'play' && !st.reveal);
+  if (st.mode === 'read') $('#rstones').innerHTML = '<span class="rsl">全房答對</span><b class="rgot">' + (st.got || 0) + '／' + (st.asked || 0) + '</b>';
+  else stones(st.phase === 'lobby' ? 0 : st.stones || 0);
+  const players = RM.mem.filter(m => m.role !== 't'), host = RM.host === meSid(), rdm = st.mode === 'read';
+  $('#rquick').classList.toggle('rplay', !rdm && st.phase === 'play' && !st.reveal);
   if (st.phase === 'lobby') {
-    pn.innerHTML = '<h2 class="rh">等朋友進來</h2><div class="rcode">房號<b>' + esc(RM.code) + '</b></div>' +
+    const rdy = (st.ready || []).map(s => esc(memName(s)));
+    pn.innerHTML = '<h2 class="rh">等朋友進來</h2><p class="rmode">' + (rdm ? '📖 陪讀搶答：一起看讀一讀影片，每段看完搶答' : '🧺 合作開寶盒：輪流答題，湊齊五顆石頭') + '</p><div class="rcode">房號<b>' + esc(RM.code) + '</b></div>' +
+      (rdm ? '<div class="rrow"><button class="btn' + (RM.unlocked ? ' ghost' : '') + '" id="rready">' + (RM.unlocked ? '✓ 聲音打開了' : '🔊 我準備好了') + '</button></div><p class="mn">每個人先按「我準備好了」，影片才會有聲音。' + (rdy.length ? '準備好了：' + rdy.join('、') : '') + '</p>' : '') +
       (GUEST ? '<p>朋友到齊以後，房主會按「開始」。</p>' : '<div class="rrow"><button class="btn green" id="rinvite">👋 邀請正在玩的朋友</button></div><p>點朋友的名字，他的遊戲就會跳出邀請；沒在玩的朋友，就把房號告訴他，請他按「和朋友一起玩」輸入房號。</p>') +
       '<p class="mn">現在有 ' + players.length + ' 個人：' + players.map(m => esc(m.name)).join('、') + '</p>' +
       (host ? '<div class="nav"><button class="btn" id="rgo"' + (players.length < 2 ? ' disabled' : '') + '>開始！</button></div>' + (players.length < 2 ? '<p class="mn" style="text-align:right">至少要兩個人才能開始。</p>' : '') : '<p class="rwait">等 ' + esc(memName(RM.host)) + ' 按「開始」……</p>');
-    const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', qs: buildQs(RM.n)}); };
+    const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; if (rdm && !RM.unlocked) rvUnlock(); act(rdm ? {act: 'start', segs: STORY[RM.n]} : {act: 'start', qs: buildQs(RM.n)}); };
     const iv = pn.querySelector('#rinvite'); if (iv) iv.onclick = inviteOpen;
+    const rr = pn.querySelector('#rready'); if (rr) rr.onclick = () => { rvUnlock(); act({act: 'ready'}); RM.sig = ''; renderRoom(); };
+    if (rdm) { RVB.classList.add('hide'); pn.appendChild(RVB); }
     RM.qi = -1; return;
   }
+  if (rdm) { if (st.phase === 'done') readDone(st, pn); else renderRead(st, pn); return; }
   if (st.phase === 'done') { roomDone(st, pn, host); RM.qi = -1; return; }
   const ref = st.qs[st.qi], q = rqOf(ref), turn = st.order[st.turn], mine = turn === meSid() && !st.reveal;
   const keep = RM.qi === st.qi ? pn.scrollTop : 0; RM.qi = st.qi;
@@ -1419,6 +1430,7 @@ function roomDone(st, pn, host) {
 }
 function stateFx(old, st) {
   if (!old) return;
+  if (st.mode === 'read') { readFx(old, st); return; }
   if (old.phase !== 'play' && st.phase === 'play') { sfx('chime'); return; }
   if (st.phase === 'done' && old.phase === 'play') { sfx(st.stones >= 5 ? 'stamp' : 'clink'); return; }
   if (st.phase !== 'play') return;
@@ -1427,6 +1439,133 @@ function stateFx(old, st) {
   const t = st.order[st.turn];
   if (!st.reveal && t === meSid() && (st.qi !== old.qi || old.order[old.turn] !== t)) sfx('chime');
 }
+/* ---------- 陪讀搶答：一起看讀一讀影片，每段看完搶答 ---------- */
+const RV = document.createElement('video');
+RV.playsInline = true; RV.setAttribute('playsinline', ''); RV.preload = 'auto'; RV.controls = false; RV.disablePictureInPicture = true;
+RV.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback'); RV.setAttribute('disableremoteplayback', '');
+const RVB = document.createElement('div'); RVB.className = 'rvbox hide';
+RVB.innerHTML = '<div class="rvwrap"></div><div class="rcd"></div><button class="rulk" hidden>🔊 按一下，打開聲音</button><div class="rctl"></div>';
+RVB.firstChild.appendChild(RV);
+const RB = document.createElement('div'); RB.className = 'rbody';
+const sNow = () => Date.now() + (RM.off || 0);
+const rvSrc = seg => 'v/r/' + RM.n + '/' + p2(seg) + '.mp4';
+let rvAsked = '';
+function rvUnlock() {
+  if (!RV.dataset.src) { RV.dataset.src = rvSrc((RM.st && RM.st.seg) || 1); RV.src = RV.dataset.src; }
+  RV.muted = false;
+  const p = RV.play();
+  if (p && p.then) p.then(() => { const st = RM.st; if (!(st && st.step === 'video' && !st.paused && sNow() >= st.t0)) RV.pause(); }).catch(() => {});
+  RM.unlocked = true; RVB.querySelector('.rulk').hidden = true;
+}
+RVB.querySelector('.rulk').onclick = rvUnlock;
+function readBoss() { const h = RM.mem.find(m => m.sid === RM.host && m.role !== 't'); return RM.host === meSid() || !h || !h.on; }
+function rvTick() {
+  const st = RM.st;
+  if (cur !== 'room' || !st || st.mode !== 'read') { if (!RV.paused) RV.pause(); return; }
+  readTimer();
+  if (st.phase !== 'play' || st.step !== 'video') { if (!RV.paused) RV.pause(); return; }
+  const src = rvSrc(st.seg);
+  if (RV.dataset.src !== src) { RV.dataset.src = src; RV.src = src; }
+  if (RM.vseg !== st.seg) { RM.vseg = st.seg; RM.vmax = 0; }
+  const cd = RVB.querySelector('.rcd'), now = sNow();
+  if (st.paused) { cd.textContent = ''; if (!RV.paused) RV.pause(); if (RV.readyState > 0 && Math.abs(RV.currentTime - st.pos) > 1) RV.currentTime = st.pos; return; }
+  const tgt = st.pos + (now - st.t0) / 1000;
+  if (tgt < 0) { cd.textContent = Math.ceil(-tgt); if (!RV.paused) RV.pause(); if (RV.readyState > 0 && RV.currentTime > .3 && !st.pos) RV.currentTime = 0; return; }
+  cd.textContent = '';
+  const dur = RV.duration || 0;
+  if (dur && tgt >= dur - .25) { if (!RV.paused) RV.pause(); RM.vmax = Math.max(RM.vmax || 0, dur); rvEnded(); return; }
+  if (RV.paused) {
+    if (RV.readyState > 0 && Math.abs(RV.currentTime - tgt) > .4) RV.currentTime = tgt;
+    const p = RV.play(); if (p && p.catch) p.catch(() => { RVB.querySelector('.rulk').hidden = false; RM.unlocked = false; });
+  } else if (Math.abs(RV.currentTime - tgt) > 1.5) RV.currentTime = tgt;
+  if (!RV.paused) RM.vmax = Math.max(RM.vmax || 0, RV.currentTime);
+}
+RV.addEventListener('ended', () => { RM.vmax = Math.max(RM.vmax || 0, RV.duration || 0); rvEnded(); });
+function rvEnded() {
+  const st = RM.st; if (!st || st.step !== 'video' || st.paused) return;
+  const k = RM.code + ':' + st.round + ':' + st.seg;
+  if (readBoss() && rvAsked !== k) { rvAsked = k; act({act: 'quiz'}); }
+}
+setInterval(rvTick, 400);
+function markStory(k) {
+  if (!isKid()) return;
+  const n = RM.n, s = (S.story = S.story || {}), m = (s[n] = s[n] || {});
+  if (m[k]) return;
+  m[k] = 1; save(); rec('story', n, {p: k, room: 1}); RM.ticks = (RM.ticks || 0) + 1;
+}
+function readTimer() {
+  const st = RM.st, q = st && st.quiz;
+  if (!q || st.step !== 'quiz') return;
+  const now = sNow(), el = RB.querySelector('.rqt'); if (!el) return;
+  if (now < q.open) { el.textContent = '準備搶答 ' + Math.ceil((q.open - now) / 1000); return; }
+  if (!RB.querySelector('.opts')) { RM.sig = ''; renderRoom(); return; }
+  const left = Math.max(0, q.deadline - now);
+  el.textContent = '剩 ' + Math.ceil(left / 1000) + ' 秒';
+  const bar = RB.querySelector('.rqbar b'); if (bar) bar.style.width = (left / (q.deadline - q.open) * 100) + '%';
+}
+function readFx(old, st) {
+  if (old.phase !== 'play' && st.phase === 'play') { sfx('chime'); return; }
+  if (old.phase === 'play' && old.step === 'video' && st.step !== 'video' && old.seg === RM.vseg && RM.vmax >= (RV.duration || 1e9) * .8) markStory(old.seg);
+  if (st.phase === 'done' && old.phase === 'play') { sfx('open'); return; }
+  if (st.step === 'quiz' && old.step !== 'quiz') { sfx('chime'); return; }
+  if (st.step === 'result' && old.step === 'quiz') { const w = st.quiz && st.quiz.winner; sfx(w === meSid() ? 'clink' : w ? 'tap' : 'whoosh'); }
+}
+function readNav(st) {
+  const last = st.seg >= st.segs;
+  return '<div class="nav">' + (readBoss() ? '<button class="btn" id="rnext">' + (last ? '看看結果' : '下一段 ▶') + '</button>' : '<p class="rwait">等 ' + esc(memName(RM.host)) + ' 按「' + (last ? '看看結果' : '下一段') + '」……</p>') + '</div>';
+}
+function renderRead(st, pn) {
+  if (!pn.contains(RVB) || !pn.contains(RB)) { pn.innerHTML = ''; pn.appendChild(RVB); pn.appendChild(RB); }
+  const boss = readBoss(), now = sNow(), q = st.quiz, me = meSid(), ctl = RVB.querySelector('.rctl');
+  RVB.classList.toggle('hide', st.step !== 'video');
+  if (st.step === 'video') {
+    ctl.innerHTML = boss ? (st.paused ? '<button class="btn" data-a="play">▶ ' + (st.pos ? '繼續播放' : '開始播放') + '</button>' : '<button class="btn ghost" data-a="pause">⏸ 暫停</button>') + '<button class="btn ghost" data-a="quiz">直接搶答</button>' : '<span>' + (st.paused ? '等' + esc(memName(RM.host)) + '按播放……' : '大家一起看') + '</span>';
+    ctl.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { b.disabled = true; if (b.dataset.a === 'play' && !RM.unlocked) rvUnlock(); act({act: b.dataset.a}); });
+    RVB.querySelector('.rulk').hidden = !!RM.unlocked;
+    RB.innerHTML = '<div class="rqh"><span class="lab">讀一讀　第 ' + st.seg + '／' + st.segs + ' 段</span><small>看完就搶答</small></div><p class="mn">房主按播放，大家的影片會一起開始。看完這一段，就跳出一題搶答，最先答對的人得一分。</p>';
+    return;
+  }
+  if (st.step === 'quiz' && q) {
+    const open = now >= q.open, mine = q.answered[me];
+    const wrong = Object.keys(q.answered).filter(k => !q.answered[k].ok && +k !== me).map(k => esc(memName(+k)));
+    RB.innerHTML = '<div class="rqh"><span class="lab">第 ' + st.seg + ' 段搶答・' + esc(q.kind || '') + '</span><small class="rqt"></small></div><div class="rqbar"><b></b></div>' +
+      (q.mat.length ? '<div class="mat">' + q.mat.map(t => '<p' + (/^注：/.test(t) ? ' class="mn"' : '') + '>' + esc(t) + '</p>').join('') + '</div>' : '') +
+      '<p class="q">' + esc(q.q) + '</p>' +
+      (open ? '<div class="opts">' + q.opts.map((o, i) => '<button class="op' + (mine && mine.p === i ? ' used rbad' : '') + '" data-i="' + i + '"' + (mine ? ' disabled' : '') + '>（' + ABCD[i] + '）' + esc(o) + '</button>').join('') + '</div>' : '<div class="rbig">準備……</div>') +
+      (mine && !mine.ok ? '<p class="rturn">答錯了，這一題不能再答，看看誰搶得到！</p>' : '') +
+      (wrong.length ? '<p class="mn">答錯的：' + wrong.join('、') + '</p>' : '');
+    readTimer();
+    RB.querySelectorAll('.op').forEach(b => b.onclick = () => {
+      if (b.disabled) return;
+      RB.querySelectorAll('.op').forEach(x => { x.disabled = true; });
+      b.classList.add('rpick');
+      act({act: 'ans', pick: +b.dataset.i});
+    });
+    return;
+  }
+  if (st.step === 'result') {
+    if (!q) { RB.innerHTML = '<h2 class="rh">第 ' + st.seg + ' 段看完了</h2><p>這一段還沒有搶答題，直接往下看吧！</p>' + readNav(st); }
+    else {
+      const mine = q.answered[me], w = q.winner;
+      RB.innerHTML = '<div class="rqh"><span class="lab">第 ' + st.seg + ' 段搶答・' + esc(q.kind || '') + '</span></div>' +
+        '<p class="rturn ' + (w ? 'ok' : '') + '">' + (w ? (w === me ? '🎉 你搶到了！得一分。' : '🎉 ' + esc(memName(w)) + '搶到了！') : '時間到，這一題沒有人答對。') + '</p>' +
+        '<p class="q">' + esc(q.q) + '</p><div class="opts">' + q.opts.map((o, i) => '<button class="op' + (i === q.ans ? ' ok' : '') + (mine && mine.p === i && !mine.ok ? ' used rbad' : '') + '" disabled>（' + ABCD[i] + '）' + esc(o) + '</button>').join('') + '</div>' +
+        '<div class="exp"><b>答案是（' + ABCD[q.ans] + '）</b>' + esc(q.why || '') + (mine && !mine.ok && q.expo && q.expo[mine.p] ? '<p>你選的（' + ABCD[mine.p] + '）：' + esc(q.expo[mine.p]) + '</p>' : '') + '</div>' + readNav(st);
+    }
+    const b = RB.querySelector('#rnext'); if (b) b.onclick = () => { b.disabled = true; if (!RM.unlocked) rvUnlock(); act({act: 'next'}); };
+  }
+}
+function readDone(st, pn) {
+  const ps = RM.mem.filter(m => m.role !== 't').map(m => ({sid: m.sid, name: m.name, sc: (st.score || {})[m.sid] || 0})).sort((a, b) => b.sc - a.sc);
+  const tops = [...new Set(ps.map(p => p.sc))].sort((a, b) => b - a);
+  const md = sc => sc > 0 ? ['🥇', '🥈', '🥉'][tops.indexOf(sc)] || '' : '';
+  pn.innerHTML = '<h2 class="rh">第' + NUM[RM.n - 1] + '回陪讀完成！</h2><p>全房一起答對 <b>' + (st.got || 0) + '／' + (st.asked || 0) + '</b> 題</p>' +
+    '<ol class="rrank">' + ps.map(p => '<li' + (p.sid === meSid() ? ' class="me"' : '') + '><span>' + md(p.sc) + '</span>' + esc(p.name) + '<b>' + p.sc + ' 分</b></li>').join('') + '</ol>' +
+    (RM.ticks ? '<p class="mn">這次一起看完的段落，「讀故事」都幫你打勾了。</p>' : '') +
+    '<div class="nav">' + (RM.host === meSid() ? '<button class="btn" id="rgo">再陪讀一次</button>' : '<p class="rwait">想再玩，請 ' + esc(memName(RM.host)) + ' 按「再陪讀一次」。題目會換成沒做過的。</p>') + '</div>';
+  const g = pn.querySelector('#rgo'); if (g) g.onclick = () => { g.disabled = true; act({act: 'start', segs: STORY[RM.n]}); };
+}
+
 /* 聊天 */
 function quickBar() {
   $('#rquick').innerHTML = RQ.map(t => '<button data-k="q">' + t + '</button>').join('') +
