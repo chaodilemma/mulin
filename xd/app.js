@@ -153,11 +153,13 @@ function renderTitle() {
   $('#titleProg').textContent = d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
-    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '') + '<button class="wb" id="wOut">換人</button>';
+    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
     w.querySelector('#wOut').onclick = () => { if (confirm('要換別人玩嗎？換人之後，要輸入另一個人的密碼。')) XD.logout(); };
     const ad = w.querySelector('#wAdmin'); if (ad) ad.onclick = () => XD.admin();
     $('#goClass').innerHTML = (m.role === 't' ? '' : '🔒 ') + '課堂模式';
   }
+  document.body.classList.toggle('kid', isKid());
+  mailSync();
 }
 $('#goPlay').onclick = () => { music('M0'); openMap(); };
 $('#goPocket').onclick = () => { music('M0'); openPocket('title'); };
@@ -200,6 +202,7 @@ function openMap() {
   cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : '七枚印章到齊，出發！') : '集滿七枚印章才會開放') + '</span></span></button>');
   $('#camps').innerHTML = cards.join('');
   $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  mailSync();
   setTimeout(() => {
     if (!S.seen.map) { S.seen.map = 1; save(); gv('g01'); }
     else if (S.unlock) { const u = S.unlock; S.unlock = 0; save(); gv(u === 8 ? 'g22' : 'g21'); }
@@ -222,7 +225,7 @@ function enterCamp(n, after) {
   const bn = $('#campBanner');
   if (c.banner) { bn.src = 'img/b/' + c.banner + '.webp'; bn.alt = c.title; bn.style.display = ''; $('#campName').textContent = ''; }
   else { bn.style.display = 'none'; $('#campName').textContent = '第' + NUM[n - 1] + '回　' + c.title; }
-  renderCamp();
+  renderCamp(); mailSync();
   if (CL.on) { renderClassBar(); return; }
   $('#classBar').innerHTML = '';
   if (after) { after(); return; }
@@ -256,6 +259,7 @@ function renderCamp() {
   rb.disabled = !c.reading;
   rb.innerHTML = c.reading ? '閱讀挑戰' + (!CL.on && best ? '・最高 ' + best + ' 顆' + (badgeOf(best) ? '・' + badgeOf(best) + '牌' : '') : '') : '閱讀挑戰（準備中）';
   $('#stones').innerHTML = [0,1,2,3,4].map(i => '<span class="' + ((CL.on ? CL.locks[i] : i < k || done) ? 'on' : '') + '"></span>').join('');
+  mailCamp();
 }
 $('#chestBox').onclick = () => {
   if (CL.on) { const i = CL.locks.indexOf(false); startLock(i < 0 ? 0 : i); return; }
@@ -542,7 +546,8 @@ function rOpen(it, c, pn) {
     solved = true; judge(true, b); stopVoice(); b.classList.add('ok'); sfx('chime');
     af.innerHTML = '<div class="exp"><b>為什麼是（' + ABCD[qa.ans] + '）？</b>' + esc(qa.why) + othersHtml(qa.expo, qa.ans) + '</div>' +
       '<div class="ref"><b>講義上的參考答案</b><br>' + esc(qa.ref) + '</div>' +
-      '<p class="tip">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>';
+      '<p class="tip">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>' +
+      (isKid() && !CL.on ? '<p class="tip mtip">✉ 打開這道鎖以後，營地裡就能「寫信給子蘇老師」，說說你自己的想法。</p>' : '');
     nextBtn('打開這道鎖', advance).focus();
     if (!CL.on) { const tk = token; (Math.random() < .55 ? gv(pick(['g09','g10','g11','g12'])) : Promise.resolve(true)).then(() => { if (tk === token) gv('g07'); }); }
   });
@@ -720,7 +725,8 @@ function allCards() {
 function renderTab() {
   const pk = $('#pk');
   if (tab === 'stamp') {
-    pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '');
+    pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
+      (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n]) + '</div>').join('') + '</div>' : '');
   } else if (tab === 'card') {
     const cs = allCards();
     pk.innerHTML = cs.length ? '<div class="cards">' + cs.map((x, i) => '<button class="card" data-i="' + i + '"><span class="c">' + esc(x.c) + '</span><span class="m">' + esc(x.list[x.list.length - 1].mean) + '</span><span class="w">第' + x.list.map(l => NUM[l.n - 1]).join('、') + '回</span>' + (x.list.length > 1 ? '<span class="of">老朋友</span>' : '') + '<span class="s">' + x.list.map(l => '第' + NUM[l.n - 1] + '回：' + esc(l.mean) + '<br>' + esc(l.s)).join('<br>') + '</span></button>').join('') + '</div>' : '<p class="empty">打開寶盒，學過的文言字就會變成字卡收在這裡。</p>';
@@ -998,6 +1004,160 @@ document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && $('#nextBtn') && cur === 'play' && !$('#ov').classList.contains('on')) { e.preventDefault(); $('#nextBtn').click(); }
   else if (e.key === 'Escape' && $('#ov').classList.contains('on') && $('#ovc').querySelector('#ovb')) $('#ovc').querySelector('#ovb').click();
 });
+
+/* ---------- 寫信給子蘇老師 ---------- */
+const MAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8788' : 'https://xd-mail.chaodilemma.workers.dev';
+const MAXL = 300;
+const ASK = {
+  1: '如果你是山坡上的以色列士兵，一連好多天聽歌利亞罵陣，你心裡會想什麼？你會怎麼做？',
+  2: '大衛天一亮就替爸爸送餅去。你有沒有幫家人跑腿、送東西的經驗？那時你心裡在想什麼？',
+  3: '大衛只是多問了幾句，大哥就罵他來看熱鬧。如果你是大衛，被哥哥這樣說，你會怎麼回答？',
+  4: '大衛靠放羊時打過獅子和熊，說服了國王。你有沒有哪一件以前做到的事，讓你現在比較敢試新的事？',
+  5: '國王的盔甲再好，大衛也穿不動，最後用自己熟悉的石頭。你有沒有哪個方法或東西，是最適合你自己的？',
+  6: '一顆石頭就讓巨人倒下來。你覺得大衛能贏，最重要的是什麼？為什麼？',
+  7: '如果你也在紙上寫下一個你想打贏的「巨人」，你會寫什麼？'
+};
+const MB = {threads: {}, unread: 0, at: 0};
+function isKid() { return !!(window.XD && XD.me && XD.me.role === 's'); }
+async function mcall(path, body) {
+  const tok = isKid() ? XD.me.tok : (window.XD && XD.teacherTok && XD.teacherTok());
+  const r = await fetch(MAPI + path, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(Object.assign({tok}, body || {}))});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.err || 'http' + r.status); e.status = r.status; throw e; }
+  return j;
+}
+const canWrite = n => !!S.done[n] || (S.locks[n] || 0) >= 5;
+const unreadIn = n => (MB.threads[n] || []).filter(m => m.who === 't' && !m.seen).length;
+const sentIn = n => (MB.threads[n] || []).filter(m => m.who === 's').length;
+async function mailSync(force) {
+  if (window.XD && XD.isTeacher()) { teacherDot(); return; }
+  if (!isKid()) return;
+  if (!force && Date.now() - MB.at < 60000) { mailDots(); return; }
+  MB.at = Date.now();
+  try { const r = await mcall('/mail/list'); MB.threads = r.threads || {}; MB.unread = r.unread || 0; } catch (e) {}
+  mailDots();
+}
+function mailDots() {
+  document.querySelectorAll('.mdot').forEach(d => d.classList.toggle('on', MB.unread > 0));
+  if (cur === 'camp') mailCamp();
+}
+async function teacherDot() {
+  const a = $('#wAdmin'); if (!a) return;
+  try {
+    const r = await mcall('/t/mail/count');
+    a.textContent = '老師後台' + (r.pending ? '・' + r.pending + ' 封信待回' : '');
+    a.classList.toggle('hasm', r.pending > 0); a.classList.toggle('flagm', r.flag > 0);
+  } catch (e) {}
+}
+function mailCamp() {
+  const b = $('#mailBtn'); if (!b) return;
+  if (CL.on || !isKid()) { b.hidden = true; return; }
+  b.hidden = false;
+  const ok = canWrite(N), u = unreadIn(N), k = sentIn(N);
+  b.classList.toggle('lockm', !ok);
+  b.innerHTML = ok ? (u ? '✉ 老師回信了！<i class="mdot on"></i>' : '✉ 寫信給子蘇老師' + (k ? '<small>已寄 ' + k + ' 封</small>' : '')) : '🔒 寫信給子蘇老師';
+}
+$('#mailBtn').onclick = () => {
+  if (!canWrite(N)) { nope($('#mailBtn'), '打開「答一答」這道鎖，就能寫信給子蘇老師。'); return; }
+  openLetter(N);
+};
+document.addEventListener('click', e => { if (e.target.closest('.mailb')) openMailbox(); });
+
+function mailIntro(then) {
+  if (S.seen.mail) { then(); return; }
+  const d = ov('<img class="art" src="img/xm_happy.webp" alt="小沐" style="width:min(36%,150px)"><h2>這裡可以寫信給子蘇老師！</h2><p>用說的、用打的都可以。信寄出後，電腦小幫手小沐會先回你一句話，老師也會親自回信給你。你的信只有你和老師看得到喔！</p><div class="row"><button class="btn" id="ovb">我知道了</button></div>');
+  d.querySelector('#ovb').onclick = () => { S.seen.mail = 1; save(); then(); };
+}
+function openMailbox() {
+  if (!isKid()) return;
+  mailIntro(async () => {
+    const draw = () => {
+      const d = ov('<h2>我的信箱</h2><p class="mn">讀完故事、打開「答一答」那道鎖，就能寫信給子蘇老師。</p><div class="mlist">' + CH.map(c => {
+        const ok = canWrite(c.n), u = unreadIn(c.n), k = sentIn(c.n);
+        const st = !ok ? '🔒 還沒開放' : u ? '老師回信了！' : k ? '已寄 ' + k + ' 封' : '還沒寫信';
+        return '<button class="mrow' + (ok ? '' : ' lockr') + '" data-n="' + c.n + '"><span><b>第' + NUM[c.n - 1] + '回</b>　' + esc(c.title) + '</span><small>' + st + (u ? '<i class="mdot on"></i>' : '') + '</small></button>';
+      }).join('') + '</div><div class="row"><button class="btn ghost" id="ovb">關閉</button></div>');
+      d.querySelector('#ovb').onclick = ovOff;
+      d.querySelectorAll('.mrow').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (!canWrite(n)) { nope(b, '先打開第' + NUM[n - 1] + '回「答一答」這道鎖，才能寫這一回的信。'); return; } openLetter(n); });
+    };
+    draw(); await mailSync(true); if ($('#ov').classList.contains('on') && $('#ovc .mlist')) draw();
+  });
+}
+const DK = n => 'xd_mdraft_' + (XD.me ? XD.me.sid : 0) + '_' + n;
+const mtime = ts => { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function msgHtml(m, fresh) {
+  const nw = fresh ? ' new' : '';
+  if (m.who === 'x') return '<div class="mm x' + nw + '"><img src="img/xm_happy.webp" alt=""><div><small>小沐　' + mtime(m.ts) + '</small>' + esc(m.text) + '</div></div>';
+  if (m.who === 't') return '<div class="mm t' + nw + '"><small>子蘇老師的回信　' + mtime(m.ts) + '</small>' + esc(m.text) + '</div>';
+  return '<div class="mm s' + nw + '"><small>我寫的信　' + mtime(m.ts) + '</small>' + esc(m.text) + '</div>';
+}
+function openLetter(n, fresh) {
+  if (!isKid()) return;
+  mailIntro(() => {
+    stopVoice();
+    const list = MB.threads[n] || [], c = CH[n - 1], k = sentIn(n);
+    let saved = ''; try { saved = localStorage.getItem(DK(n)) || ''; } catch (e) {}
+    const d = ov('<h2>寫信給子蘇老師</h2><p class="mn">第' + NUM[n - 1] + '回　' + esc(c.title) + '</p>' +
+      '<div class="mq"><b>這一回，老師想問你</b>' + esc(ASK[n]) + '</div>' +
+      (list.length ? '<div class="mth">' + list.map(m => msgHtml(m, fresh && fresh.has(m.id))).join('') + '</div>' : '') +
+      '<label class="mlab" for="mtx">' + (k ? '再寫一封給老師' : '寫下你的想法，也可以問老師問題') + '</label>' +
+      '<textarea id="mtx" maxlength="' + MAXL + '" rows="5" placeholder="可以用打的；也可以點一下這裡，再按鍵盤上的🎤，用說的。"></textarea>' +
+      '<div class="mcnt"><span>手機、平板：按鍵盤上的🎤就能用說的</span><span id="mcn">0／' + MAXL + '</span></div>' +
+      '<p class="gmsg mmsg" id="mmsg" role="status"></p>' +
+      '<div class="row"><button class="btn ghost" id="ovb">先關起來</button><button class="btn" id="msend">寄出</button></div>');
+    const tx = d.querySelector('#mtx'), cn = d.querySelector('#mcn'), sb = d.querySelector('#msend'), mm = d.querySelector('#mmsg');
+    tx.value = saved;
+    const cnt = () => { const L = [...tx.value].length; cn.textContent = L + '／' + MAXL; cn.classList.toggle('over', L > MAXL); try { localStorage.setItem(DK(n), tx.value); } catch (e) {} };
+    tx.oninput = cnt; cnt();
+    const th = d.querySelector('.mth'); if (th) th.scrollTop = th.scrollHeight;
+    d.querySelector('#ovb').onclick = () => { ovOff(); if (cur === 'camp') mailCamp(); };
+    sb.onclick = async () => {
+      const t = tx.value.trim();
+      if (!t) { mm.textContent = '先寫幾個字再寄出喔。'; tx.focus(); return; }
+      if ([...t].length > MAXL) { mm.textContent = '超過 ' + MAXL + ' 個字了，刪掉一些再寄。'; return; }
+      sb.disabled = true; tx.disabled = true; mm.textContent = '寄信中……小沐正在讀你的信。';
+      let r;
+      try { r = await mcall('/mail/send', {n, text: t}); }
+      catch (e) {
+        sb.disabled = false; tx.disabled = false;
+        mm.textContent = e.status === 429 ? '今天寫了好多封信，明天再寫給老師吧。' : e.status === 401 ? '登入過期了，請重新打開小寶盒。' : '信沒寄出去，請檢查網路再試一次。你寫的字還留著。';
+        return;
+      }
+      try { localStorage.removeItem(DK(n)); } catch (e) {}
+      MB.threads[n] = (MB.threads[n] || []).concat(r.msgs || []);
+      sfx('chime');
+      rec('mail', n, {len: [...t].length});
+      const xm = (r.msgs || []).find(m => m.who === 'x');
+      if (r.first && !(S.post || {})[n]) {
+        S.post = S.post || {}; S.post[n] = 1; save();
+        const d2 = ov('<div class="slam" style="width:min(50%,200px);margin:0 auto">' + postSVG(n, true) + '</div><h2>信寄出去了！</h2><p>第' + NUM[n - 1] + '回的「小信差郵戳」收進口袋了。</p>' +
+          (xm ? '<div class="mth">' + msgHtml(xm, true) + '</div>' : '<p>子蘇老師會親自回信給你喔！</p>') +
+          '<p class="mn">老師回信的時候，信封會亮紅點。</p><div class="row"><button class="btn ghost" id="mv">看我的信</button><button class="btn" id="ovb">好</button></div>');
+        sfx('stamp');
+        d2.querySelector('#mv').onclick = () => openLetter(n, new Set((r.msgs || []).map(m => m.id)));
+        d2.querySelector('#ovb').onclick = () => { ovOff(); if (cur === 'camp') mailCamp(); };
+      } else {
+        openLetter(n, new Set((r.msgs || []).map(m => m.id)));
+        const m2 = $('#mmsg'); if (m2) m2.textContent = '信寄出去了！子蘇老師會回信給你。';
+      }
+    };
+    if (unreadIn(n)) {
+      (MB.threads[n] || []).forEach(m => { if (m.who === 't') m.seen = 1; });
+      MB.unread = Object.keys(MB.threads).reduce((a, k) => a + unreadIn(+k), 0);
+      mailDots();
+      mcall('/mail/seen', {n}).catch(() => {});
+      sfx('open');
+    }
+  });
+}
+function postSVG(n, on) {
+  const col = on ? '#2f6d9a' : '#cbbd9f';
+  return '<svg viewBox="0 0 200 200" style="color:' + col + ';' + (on ? 'transform:rotate(5deg)' : '') + '" role="img" aria-label="第' + NUM[n - 1] + '回小信差郵戳' + (on ? '' : '（還沒寄信）') + '"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' stroke-dasharray="7 7"') + '><rect x="12" y="12" width="176" height="176" rx="28" stroke-width="7"/><rect x="26" y="26" width="148" height="148" rx="18" stroke-width="2.5"/>' +
+    (on ? '<rect x="60" y="70" width="80" height="54" rx="5"/><path d="M60 74l40 30 40-30"/><path d="M36 140q12-7 24 0t24 0 24 0 24 0 24 0" stroke-width="3"/>' : '<text x="100" y="122" text-anchor="middle" font-size="50" stroke="none" fill="currentColor">' + NUM[n - 1] + '</text>') +
+    '<text x="100" y="54" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="currentColor">第' + NUM[n - 1] + '回</text><text x="100" y="170" text-anchor="middle" font-size="21" font-weight="700" stroke="none" fill="currentColor">' + (on ? '小信差' : '還沒寄信') + '</text></g></svg>';
+}
+setInterval(() => { if (document.visibilityState === 'visible') mailSync(true); }, 300000);
+window.XDMail = {sync: mailSync, mcall, ASK};
 
 renderTitle(); show('title');
 }
