@@ -195,10 +195,11 @@ function helpOpen(i) {
   if (B('hskip')) B('hskip').onclick = ovOff;
   if (B('hgo')) B('hgo').onclick = () => { ovOff(); music('M0'); openMap(); };
 }
+/* 體驗帳號：每次打開遊戲都跳出說明（同一次打開只跳一次） */
+let helpShown = false;
 function helpAuto() {
-  if (!GUEST || cur !== 'title' || $('#ov').classList.contains('on')) return;
-  let seen = ''; try { seen = localStorage.getItem(HK()) || ''; } catch (e) {}
-  if (!seen) helpOpen(0);
+  if (!GUEST || helpShown || cur !== 'title' || $('#ov').classList.contains('on')) return;
+  helpShown = true; helpOpen(0);
 }
 
 /* ---------- 主題曲〈咻——咚〉：封面按鈕、收成關片尾、課堂模式開場 ---------- */
