@@ -23,12 +23,17 @@ function player(v) {
   w.insertAdjacentHTML('beforeend', '<button class="vbig" aria-label="播放">' + VI.play + '</button><div class="vbar"><button class="vpp" aria-label="播放／暫停"></button><div class="vtr"><b></b></div><span class="vt">0:00</span><button class="vfs" aria-label="放大">' + VI.full + '</button></div>');
   const big = w.querySelector('.vbig'), pp = w.querySelector('.vpp'), tr = w.querySelector('.vtr'), fill = tr.querySelector('b'), tt = w.querySelector('.vt'), fs = w.querySelector('.vfs');
   const sync = () => { const p = v.paused || v.ended; pp.innerHTML = p ? VI.play : VI.pause; big.hidden = !p; };
-  const toggle = () => { if (v.paused || v.ended) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause(); };
+  w.dataset.msg = '載入中…';
+  const toggle = () => {
+    if (w.classList.contains('bad')) { w.classList.remove('bad'); w.dataset.msg = '載入中…'; v.load(); }
+    if (v.paused || v.ended) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause();
+  };
   big.onclick = toggle; pp.onclick = toggle; v.addEventListener('click', toggle);
   ['play', 'pause', 'ended'].forEach(t => v.addEventListener(t, sync));
   const tick = () => { const d = v.duration || 0; fill.style.width = (d ? Math.min(100, v.currentTime / d * 100) : 0) + '%'; tt.textContent = d ? fmt(v.currentTime) + ' / ' + fmt(d) : ''; };
   v.addEventListener('timeupdate', tick); v.addEventListener('loadedmetadata', tick); v.addEventListener('seeked', tick);
-  v.addEventListener('waiting', () => w.classList.add('wait')); v.addEventListener('playing', () => w.classList.remove('wait')); v.addEventListener('pause', () => w.classList.remove('wait'));
+  v.addEventListener('waiting', () => w.classList.add('wait')); v.addEventListener('playing', () => w.classList.remove('wait', 'dl', 'bad')); v.addEventListener('pause', () => w.classList.remove('wait'));
+  v.addEventListener('error', () => { if (!v.getAttribute('src')) return; vMsg(w, 'bad'); sync(); });
   const seekAt = e => { const r = tr.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); if (v.duration) v.currentTime = x * v.duration; };
   tr.addEventListener('pointerdown', e => { e.preventDefault(); seekAt(e); try { tr.setPointerCapture(e.pointerId); } catch (x) {} tr.onpointermove = seekAt; });
   ['pointerup', 'pointercancel'].forEach(t => tr.addEventListener(t, () => { tr.onpointermove = null; }));
@@ -46,6 +51,22 @@ function player(v) {
   sync(); tick();
   return w;
 }
+
+/* 影片下載進度：解鎖小幫手會回報下載到哪裡 */
+function vMsg(w, kind, d) {
+  if (kind === 'bad') { w.classList.remove('wait', 'dl'); w.dataset.msg = '影片沒載到，按一下再試'; w.classList.add('bad'); return; }
+  if (kind === 'done') { w.classList.remove('dl'); w.dataset.msg = '載入中…'; return; }
+  w.classList.remove('bad'); w.classList.add('dl');
+  w.dataset.msg = d.total ? '下載中 ' + Math.min(99, Math.floor(d.got / d.total * 100)) + '%' : '下載中 ' + (d.got / 1e6).toFixed(1) + ' MB';
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data || {}; if (!d.dl) return;
+  document.querySelectorAll('.vp > video').forEach(v => {
+    const s = decodeURIComponent(String(v.currentSrc || v.src || '').split('?')[0]);
+    if (!s.endsWith('/' + d.dl)) return;
+    vMsg(v.parentNode, d.err ? 'bad' : d.done ? 'done' : 'dl', d);
+  });
+});
 
 /* ---------- 進度（存在這台裝置） ---------- */
 const KEY = window.XD && XD.me ? XD.stateKey(XD.me) : 'xd_box_v1';

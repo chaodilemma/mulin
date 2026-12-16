@@ -27,7 +27,14 @@ const swAsk = (msg, tr) => navigator.serviceWorker.ready.then(reg => new Promise
   (navigator.serviceWorker.controller || reg.active).postMessage(msg, [ch.port2].concat(tr || []));
   setTimeout(() => res({}), 5000);
 }));
-const giveKey = b64 => swAsk({k: Uint8Array.from(atob(b64), c => c.charCodeAt(0))});
+const giveKey = b64 => { KB = b64 || KB; return swAsk({k: Uint8Array.from(atob(b64), c => c.charCodeAt(0))}); };
+/* 解鎖小幫手偶爾會把鑰匙弄丟（手機切到背景再回來），這頁記得鑰匙就交給它 */
+let KB = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.need === 'key' && KB && e.ports && e.ports[0]) e.ports[0].postMessage({k: Uint8Array.from(atob(KB), c => c.charCodeAt(0))});
+});
+try { navigator.serviceWorker.startMessages(); } catch (e) {}
 const hasKey = () => swAsk({q: 'has'}).then(r => !!r.has);
 
 /* ---------- 進度：雲端和這台裝置，誰比較新就用誰 ---------- */
@@ -83,6 +90,7 @@ async function start() {
   if (info) {
     if (info.name && info.name !== me.name) { me.name = info.name; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
     mergeState(info.state);
+    if (info.key) KB = info.key;
     if (me.role === 't') await teacherRoster();
     if (!has) { await giveKey(info.key); location.reload(); return; }
   }
@@ -102,6 +110,15 @@ addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(NO
 addEventListener('loadstart', e => {
   const v = e.target; if (!v || v.tagName !== 'VIDEO') return;
   v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+}, true);
+
+/* ---------- 圖片沒載到：自己再載，最多三次 ---------- */
+addEventListener('error', e => {
+  const im = e.target; if (!im || im.tagName !== 'IMG') return;
+  const s = (im.getAttribute('src') || '').replace(/^\.\//, ''); if (!/^img\//.test(s)) return;
+  const n = +(im.dataset.rt || 0); if (n >= 3) return;
+  im.dataset.rt = n + 1;
+  setTimeout(() => { if (im.isConnected) im.src = s.split('?')[0] + '?r=' + (n + 1); }, 1200 * (n + 1));
 }, true);
 
 /* ---------- 放到主畫面（手機、電腦） ---------- */
