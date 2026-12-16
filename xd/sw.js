@@ -81,7 +81,10 @@ async function download(rel, url) {
     try {
       const r = await fetch(url);
       if (!r.ok) { last = new Error('http' + r.status); if (r.status === 404) break; continue; }
-      const total = r.headers.get('Content-Encoding') ? 0 : +r.headers.get('Content-Length') || 0, et = r.headers.get('ETag') || '', lm = r.headers.get('Last-Modified') || '';
+      const et = r.headers.get('ETag') || '', lm = r.headers.get('Last-Modified') || '';
+      // 網站會把檔案壓縮再送，Content-Length 是壓縮後的大小；ETag 後半是原檔大小（十六進位）
+      const cl = +r.headers.get('Content-Length') || 0, em = /-([0-9a-f]+)"?$/i.exec(et), es = em ? parseInt(em[1], 16) : 0;
+      const total = es && (!cl || Math.abs(es - cl) < cl * .1) ? es : cl;
       const big = total > BIG || /\.mp4$/.test(rel);
       if (!r.body || !r.body.getReader) return {b: new Uint8Array(await r.arrayBuffer()), et, lm};
       const rd = r.body.getReader(), parts = []; let got = 0, at = 0;
