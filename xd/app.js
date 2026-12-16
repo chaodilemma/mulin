@@ -168,6 +168,38 @@ function renderTitle() {
 $('#goPlay').onclick = () => { music('M0'); openMap(); };
 $('#goPocket').onclick = () => { music('M0'); openPocket('title'); };
 $('#goSong').onclick = () => { music('M0'); themeSong(); };
+$('#goHelp').onclick = () => helpOpen(0);
+
+/* 說明卡：小沐帶路的翻頁卡；體驗帳號多兩頁（能玩什麼、給爸爸媽媽） */
+const HK = () => 'xd_help_' + (window.XD && XD.me ? XD.me.sid : 0);
+function helpPages() {
+  const nm = window.XD && XD.me && XD.me.role === 's' ? esc(XD.me.name) + '，' : '';
+  const until = GUEST ? '<p>你的體驗帳號可以玩到 <b>' + esc(mtime(GUEST)) + '</b>。</p>' : '';
+  const P = [
+    '<h2>' + nm + '歡迎來到文言小寶盒！</h2><div class="hpg"><p>這是《咻——咚！一顆石頭打倒巨人》的闖關遊戲。牧童大衛只帶著一根杖、一條機弦和五顆石頭，走進以拉谷，面對全身盔甲的巨人。</p><p>故事一共七回，每一回都藏著一個寶盒，要用文言文當鑰匙才打得開。</p>' + until + '</div>',
+    '<h2>怎麼玩？</h2><div class="hpg"><ol><li><b>讀故事</b>：先看音樂劇，再把「讀一讀」每一段看完。</li><li><b>開五道鎖</b>：找一找、動詞配對、唸唸看、巨人出題、答一答，一道一道打開。</li><li><b>打開寶盒</b>：拿到這一回的印章、字卡、人物和故事相簿，都收在「牧童的口袋」。</li><li><b>閱讀挑戰</b>：讀一段文章回答問題，答得越好，收到的葡萄越多。</li><li><b>和朋友一起玩</b>：合作開寶盒、陪讀搶答、對戰打巨人。</li><li><b>寫信給子蘇老師</b>：說說你自己的想法，老師會回信。</li></ol></div>'];
+  if (GUEST) P.push(
+    '<h2>體驗帳號能玩什麼？</h2><div class="hpg"><p><b>可以玩</b></p><ul><li>第一回：從讀故事一路玩到打開寶盒，還有閱讀挑戰</li><li>唱主題曲</li><li>進邀請你的朋友開的房間，一起闖關</li><li>寫信給子蘇老師</li></ul><p><b>還不能玩</b></p><ul><li>第二回到第七回、收成關</li><li>自己開房間</li></ul><p>到了 <b>' + esc(mtime(GUEST)) + '</b>，體驗帳號就會停用，遊戲紀錄和信件會一起刪除。</p></div>',
+    '<h2>給爸爸媽媽</h2><div class="hpg"><p>正式學員可以玩完整套《咻——咚！》：</p><ul><li>七回故事全部打開，最後在收成關和巨人對決</li><li>收集七回的印章、字卡和故事相簿</li><li>自己開房間，邀同學一起闖關</li><li>子蘇老師會看孩子寫來的信，也看得到孩子的闖關紀錄</li></ul><p>想讓孩子繼續玩，請加沐林的官方 LINE，跟子蘇老師聯絡報名。</p></div><div class="row"><a class="btn green" href="https://line.me/R/ti/p/@267ezyvn" target="_blank" rel="noopener">加沐林官方 LINE</a></div><p class="mn" style="text-align:center">LINE ID：@267ezyvn</p>');
+  return P;
+}
+function helpOpen(i) {
+  try { localStorage.setItem(HK(), '1'); } catch (e) {}
+  const P = helpPages(), last = i >= P.length - 1;
+  const d = ov((i === 0 ? '<img class="art" src="img/xm_cheer.webp" alt="小沐" style="width:min(26%,110px)">' : '') + P[i] +
+    '<div class="hdots">' + P.map((x, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join('') + '</div>' +
+    '<div class="row">' + (i > 0 ? '<button class="btn ghost" id="hprev">上一頁</button>' : '') + (last ? '<button class="btn" id="hgo">開始闖關</button>' : '<button class="btn" id="hnext">下一頁</button><button class="btn ghost" id="hskip">先去玩</button>') + '</div>');
+  const B = id => d.querySelector('#' + id);
+  if (B('hprev')) B('hprev').onclick = () => helpOpen(i - 1);
+  if (B('hnext')) B('hnext').onclick = () => helpOpen(i + 1);
+  if (B('hskip')) B('hskip').onclick = ovOff;
+  if (B('hgo')) B('hgo').onclick = () => { ovOff(); music('M0'); openMap(); };
+}
+function helpAuto() {
+  if (!GUEST || cur !== 'title' || $('#ov').classList.contains('on')) return;
+  let seen = ''; try { seen = localStorage.getItem(HK()) || ''; } catch (e) {}
+  if (!seen) helpOpen(0);
+}
 
 /* ---------- 主題曲〈咻——咚〉：封面按鈕、收成關片尾、課堂模式開場 ---------- */
 function themeSong(then, skip) {
@@ -1244,6 +1276,7 @@ async function guestCheck() {
   try {
     const r = await rcall('/room/me'), g = r.guest ? r.exp : 0;
     if (g !== GUEST) { GUEST = g; try { localStorage.setItem('xd_guest_' + meSid(), String(g)); } catch (e) {} renderTitle(); }
+    helpAuto();
   } catch (e) {}
 }
 const hhmm = ts => { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -1836,4 +1869,5 @@ window.XDRoom = {rcall, RAPI};
 guestCheck();
 
 renderTitle(); show('title');
+setTimeout(helpAuto, 600);
 }
