@@ -13,7 +13,7 @@ const DBG = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), FAST = DBG && 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /* ---------- 台詞（配音檔 a/w/編號.mp3） ---------- */
-const LT = {"P01":"我放過羊，也趕過狼，巨人有什麼好怕的！","P02":"羊都睡了，換我來幫忙。","P03":"要是我的羊在這裡，早就跑過去了。","P04":"咩——咩——有人聽得懂嗎？","P05":"準！跟甩機弦一樣準！","P06":"找到了，跟找迷路的小羊一樣。","P07":"哎呀，走錯路了，再找一次。","P08":"沒關係，羊也常常走錯路。","P09":"看我的機弦——咻！","P10":"你再過來一步試試看！","P11":"石頭收進袋子，下一關！","P12":"放羊要有耐心，答題也一樣。","M01":"報——！傳令兵到！哪裡需要我，我就跑去哪裡！","M02":"軍令來了，我得快一點！","M03":"站著不動，我的腳會癢。","M04":"快走啦，消息不等人的！","M05":"報告，任務完成！","M06":"又快又準，這就是傳令兵！","M07":"跑太快，跑錯地方了……","M08":"喘一口氣，重新來過！","M09":"快腿出發！","M10":"巨人來了，快、快、快！","M11":"消息送到，下一站！","M12":"我的腿快跑斷了，可是還能再跑一圈！","S01":"書記官報到。每一個字，我都要看清楚。","S02":"先把題目讀兩遍，再出發。","S03":"等一下，我還在抄……","S04":"這句文言，越唸越有味道。","S05":"和我抄本上記的一模一樣！","S06":"字讀清楚，就不會選錯。","S07":"咦，我抄錯了嗎？再對一次。","S08":"別急，回去把句子再讀一遍。","S09":"翻開抄本——這一個，劃掉！","S10":"巨人，你、你先別過來，我還沒讀完！","S11":"記下來：又開了一道鎖。","S12":"墨水快用完了，可是要抄的字還好多。","B01":"小兵報到！盾牌拿好，誰也別想過去！","B02":"我守在這裡，你們放心。","B03":"站崗站到腿都直了。","B04":"盾牌好重，可是我拿得動！","B05":"守住了！","B06":"這一下，打得漂亮！","B07":"哎呀，盾牌舉歪了。","B08":"沒事，站穩，再來！","B09":"盾牌舉起來——擋！","B10":"巨人？我才不讓開！","B11":"這一關守住了，前進！","B12":"我的膝蓋沒有抖，是地在抖。","M13":"報——！","X01":"先選一個身分吧。每個人都有一招，到了要緊的時候就用得上。","X02":"點一下地面，就會走過去。走近一點，就看得到上面寫什麼。","X03":"站著別動，等腳下的圈圈轉滿，就算選好了。","X04":"走到東西旁邊，按「抓」，就能把它拿起來。","X05":"別灰心，我們一起慢慢看。","X06":"錯兩次沒關係，第三次會看得更清楚。","X07":"連對三題！咻、咻、咻！","X08":"太厲害了，停都停不下來！","X09":"在想嗎？走過去，看看每一個選項吧。","X10":"要不要再看一次題目？點上面那一條就打開了。","X11":"記得，你還有一招沒用喔。","X12":"換新衣服啦！巨人一定認不出你。","X13":"別怕，我陪你。","X14":"哼，他就只會用喊的。","X15":"好香喔，分我一口！","X16":"哈哈，這張好可愛！","X17":"我也聽見了！","X18":"巨人要上來了！跑去踩對的盾牌，別讓他爬上坡！","X19":"今晚是以拉谷的夜，大家都睡不著。我們去營地看看。","X20":"這些軍令要送到營帳。看清楚帳篷上寫的白話，送到對的那一頂。","X21":"把字柴丟進對的火堆。火燒得越旺，大家就越不怕。","X22":"踩著踏石走到王的大帳。踩錯了，石頭會搖喔！","X23":"守夜的士兵在聊天。誰說得對，就走到他旁邊。","X24":"爬上瞭望台。這裡不計時，讀完文章，再去站對的旗子。","J11":"我又往上走一步囉！","J12":"再錯一題，我就上來了！","J13":"聽見我的腳步聲了嗎？","J14":"哼，我先退一步，等一下再來！","J15":"什麼？又被你答對了？","J16":"抓到你了！哈哈哈——回去重來！","J17":"快一點啊，我等得不耐煩了！","J18":"咦？是誰拿盾牌擋我？","J19":"哎喲，誰丟的石頭！","J20":"以色列人聽著！挑一個人，下來和我打！","J21":"天天都來罵，你們還是沒人敢下來！","J22":"哼！今天算了，明天再來！","J23":"挑一個人，下來和我打！","E01":"你們說，那槍桿到底有多粗？","E02":"對，家家戶戶都有織布機，誰沒看過那根大橫木？","E03":"我是耶西的長子，以利押。","E04":"哼，這點小事難不倒我。","E05":"我、我的膝蓋又在抖了……","E06":"伯利恆就在東邊那些山的後面……","E07":"他……他又來了！","E08":"這件事，回家一定要講給弟弟們聽。","E09":"我的膝蓋停不下來……","E10":"唉，又睡不著了。","E11":"好想回伯利恆。","E12":"你先上！不，你先！","F01":"非利士兵在此！","F02":"巨人走到哪，我的盾牌就跟到哪。","F03":"哈！再來！","F04":"嘖，盾牌敲太大聲，沒聽清楚。","F05":"咚、咚、咚……等得我都想敲盾牌了。","F06":"巨人大哥，加油！","F07":"好吧，這一關算你們贏。","F08":"咚！咚！咚！","F09":"哼，誰怕誰！","F10":"盾牌好重喔……","N01":"收到，謝謝你！","N02":"是給我的，沒錯。","N03":"這不是給我的啦，看看別頂帳篷。","N04":"我這裡不收這一封喔。","N05":"噓，小聲一點，巨人聽得見。","N06":"今晚誰睡得著啊？","N07":"聽說他比帳篷還高。","N08":"這封軍令，麻煩你送一下。"};
+const LT = {"P01":"我放過羊，也趕過狼，巨人有什麼好怕的！","P02":"羊都睡了，換我來幫忙。","P03":"要是我的羊在這裡，早就跑過去了。","P04":"咩——咩——有人聽得懂嗎？","P05":"準！跟甩機弦一樣準！","P06":"找到了，跟找迷路的小羊一樣。","P07":"哎呀，走錯路了，再找一次。","P08":"沒關係，羊也常常走錯路。","P09":"看我的機弦——咻！","P10":"你再過來一步試試看！","P11":"石頭收進袋子，下一關！","P12":"放羊要有耐心，答題也一樣。","M01":"報——！傳令兵到！哪裡需要我，我就跑去哪裡！","M02":"軍令來了，我得快一點！","M03":"站著不動，我的腳會癢。","M04":"快走啦，消息不等人的！","M05":"報告，任務完成！","M06":"又快又準，這就是傳令兵！","M07":"跑太快，跑錯地方了……","M08":"喘一口氣，重新來過！","M09":"快腿出發！","M10":"巨人來了，快、快、快！","M11":"消息送到，下一站！","M12":"我的腿快跑斷了，可是還能再跑一圈！","S01":"書記官報到。每一個字，我都要看清楚。","S02":"先把題目讀兩遍，再出發。","S03":"等一下，我還在抄……","S04":"這句文言，越唸越有味道。","S05":"和我抄本上記的一模一樣！","S06":"字讀清楚，就不會選錯。","S07":"咦，我抄錯了嗎？再對一次。","S08":"別急，回去把句子再讀一遍。","S09":"翻開抄本——這一個，劃掉！","S10":"巨人，你、你先別過來，我還沒讀完！","S11":"記下來：又開了一道鎖。","S12":"墨水快用完了，可是要抄的字還好多。","B01":"小兵報到！盾牌拿好，誰也別想過去！","B02":"我守在這裡，你們放心。","B03":"站崗站到腿都直了。","B04":"盾牌好重，可是我拿得動！","B05":"守住了！","B06":"這一下，打得漂亮！","B07":"哎呀，盾牌舉歪了。","B08":"沒事，站穩，再來！","B09":"盾牌舉起來——擋！","B10":"巨人？我才不讓開！","B11":"這一關守住了，前進！","B12":"我的膝蓋沒有抖，是地在抖。","M13":"報——！","X01":"先選一個身分吧。每個人都有一招，到了要緊的時候就用得上。","X02":"點一下地面，就會走過去。走近一點，就看得到上面寫什麼。","X03":"走到選項旁邊，按「就選這個」，就算選好了。","X04":"走到東西旁邊，按下面的大按鈕，就能拿起來或交出去。","X05":"別灰心，我們一起慢慢看。","X06":"錯兩次沒關係，第三次會看得更清楚。","X07":"連對三題！咻、咻、咻！","X08":"太厲害了，停都停不下來！","X09":"在想嗎？走過去，看看每一個選項吧。","X10":"要不要再看一次題目？點上面那一條就打開了。","X11":"記得，你還有一招沒用喔。","X12":"換新衣服啦！巨人一定認不出你。","X13":"別怕，我陪你。","X14":"哼，他就只會用喊的。","X15":"好香喔，分我一口！","X16":"哈哈，這張好可愛！","X17":"我也聽見了！","X18":"巨人要上來了！跑去踩對的盾牌，別讓他爬上坡！","X19":"今晚是以拉谷的夜，大家都睡不著。我們去營地看看。","X20":"這些軍令要送到營帳。看清楚帳篷上寫的白話，送到對的那一頂。","X21":"把字柴丟進對的火堆。火燒得越旺，大家就越不怕。","X22":"踩著踏石走到王的大帳。踩錯了，石頭會搖喔！","X23":"守夜的士兵在聊天。誰說得對，就走到他旁邊。","X24":"爬上瞭望台。這裡不計時，讀完文章，再去站對的旗子。","J11":"我又往上走一步囉！","J12":"再錯一題，我就上來了！","J13":"聽見我的腳步聲了嗎？","J14":"哼，我先退一步，等一下再來！","J15":"什麼？又被你答對了？","J16":"抓到你了！哈哈哈——回去重來！","J17":"快一點啊，我等得不耐煩了！","J18":"咦？是誰拿盾牌擋我？","J19":"哎喲，誰丟的石頭！","J20":"以色列人聽著！挑一個人，下來和我打！","J21":"天天都來罵，你們還是沒人敢下來！","J22":"哼！今天算了，明天再來！","J23":"挑一個人，下來和我打！","E01":"你們說，那槍桿到底有多粗？","E02":"對，家家戶戶都有織布機，誰沒看過那根大橫木？","E03":"我是耶西的長子，以利押。","E04":"哼，這點小事難不倒我。","E05":"我、我的膝蓋又在抖了……","E06":"伯利恆就在東邊那些山的後面……","E07":"他……他又來了！","E08":"這件事，回家一定要講給弟弟們聽。","E09":"我的膝蓋停不下來……","E10":"唉，又睡不著了。","E11":"好想回伯利恆。","E12":"你先上！不，你先！","F01":"非利士兵在此！","F02":"巨人走到哪，我的盾牌就跟到哪。","F03":"哈！再來！","F04":"嘖，盾牌敲太大聲，沒聽清楚。","F05":"咚、咚、咚……等得我都想敲盾牌了。","F06":"巨人大哥，加油！","F07":"好吧，這一關算你們贏。","F08":"咚！咚！咚！","F09":"哼，誰怕誰！","F10":"盾牌好重喔……","N01":"收到，謝謝你！","N02":"是給我的，沒錯。","N03":"這不是給我的啦，看看別頂帳篷。","N04":"我這裡不收這一封喔。","N05":"噓，小聲一點，巨人聽得見。","N06":"今晚誰睡得著啊？","N07":"聽說他比帳篷還高。","N08":"這封軍令，麻煩你送一下。"};
 const JOBS = {
   shepherd: {L: 'P', m: '小牧童', f: '牧羊女', sk: '機弦', ic: '🪨', how: '每道鎖一次：站在原地甩出石頭，不用走過去，就能選遠處的答案。', snd: 'w_shepherd'},
   runner: {L: 'M', m: '傳令兵', f: '傳令兵', sk: '快腿', ic: '💨', how: '一直有效：走路比別人快，跑起來腳下揚塵。', snd: 'w_runner'},
@@ -68,8 +68,8 @@ const css = document.createElement('style');
 css.textContent = `
 #walk{position:fixed;inset:0;overflow:hidden;background:#141024;user-select:none;-webkit-user-select:none}
 #walk button{touch-action:manipulation}
-#walk.on{display:block}
-#walk .wv{position:absolute;inset:0;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 40%,#2b2240,#110c1c 80%)}
+#walk.on{display:grid;grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:'top' 'q' 'scene' 'bot'}
+#walk .wv{grid-area:scene;position:relative;overflow:hidden;touch-action:none;min-height:120px;background:radial-gradient(circle at 50% 40%,#2b2240,#110c1c 80%)}
 #walk .ww{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform}
 #walk .wmap{position:absolute;inset:0;width:1000px;height:1000px;max-width:none;pointer-events:none}
 #walk .wwarm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 46% 34% at 44% 54%,rgba(255,170,70,.55),rgba(255,140,40,0) 70%);opacity:0;transition:opacity 1.2s;mix-blend-mode:screen}
@@ -129,18 +129,23 @@ css.textContent = `
 #walk .wl.pop .wc small{display:block;font-size:16px;color:#6b5a48}
 #walk .wl.pop span{display:inline-block;background:#fff;border-radius:12px;padding:2px 10px;font-size:16px;margin-top:2px}
 @keyframes wpop{0%{opacity:0;margin-top:20px}12%{opacity:1;margin-top:0}85%{opacity:1}100%{opacity:0;margin-top:-16px}}
-#walk .wtop{position:absolute;left:0;right:0;top:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-#walk .wtop>*{pointer-events:auto}
-#walk .wtop .bar{width:100%;background:linear-gradient(rgba(20,12,30,.8),rgba(20,12,30,0))}
-#walk .wchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:-4px}
+#walk .wtop{grid-area:top;background:#1d1428}
+#walk .wqbox{grid-area:q;background:#1d1428;display:flex;flex-direction:column;align-items:center;padding:0 8px 6px}
+#walk .wqbox:empty{display:none}
+#walk .wtop .bar{width:100%}
+#walk .wchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-4px 0 6px}
+#walk .wchips:empty{display:none}
 #walk .wchip{background:rgba(29,20,40,.75);color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;display:flex;align-items:center;gap:6px}
 #walk .wchip .sto span{width:14px;height:11px;border-radius:50%;display:inline-block;background:#6b5a48;margin:0 1px}
 #walk .wchip .sto span.on{background:radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%)}
-#walk .wq{width:min(96vw,760px);background:var(--paper);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.45);padding:8px 14px 10px;margin-top:2px;position:relative;max-height:40dvh;overflow:auto}
+#walk .wq{width:min(100%,760px);background:var(--paper);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.45);padding:8px 14px 10px;margin-top:2px;position:relative;max-height:40dvh;overflow:auto}
 #walk .wq[hidden]{display:none}
 #walk .wq .lab{display:inline-block;background:var(--grape);color:#fff;border-radius:999px;padding:0 10px;font-size:14px}
 #walk .wq .q{margin:4px 0 0;font-size:clamp(17px,2.4vw,20px);line-height:1.5;font-weight:700}
-#walk .wq .big{font-size:clamp(40px,8vw,56px);font-weight:700;text-align:center;line-height:1.1;margin:2px 0}
+#walk .wq .big{width:clamp(76px,18vw,110px);font-size:clamp(50px,12vw,74px);margin:2px auto 6px;font-weight:700}
+#walk .wq .bigrow{display:flex;gap:12px;align-items:center}
+#walk .wq .bigrow .big{flex:none;margin:2px 0}
+#walk .wq .bigrow .q{margin:0}
 #walk .wq .wy{font-size:clamp(19px,3vw,24px);font-weight:700;color:#5a2d0c;margin:4px 0 0}
 #walk .wq .ctx{font-size:16px;color:var(--soft);margin:2px 0 0;text-align:center}
 #walk .wq .ctx b{color:var(--bad)}
@@ -156,36 +161,47 @@ css.textContent = `
 #walk .wtime{height:9px;border-radius:5px;background:#e4d3ad;margin-top:6px;overflow:hidden}
 #walk .wtime b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3d8a4a,#e8b84a);transform-origin:0 50%}
 #walk .wtime.hurry b{background:#b0412e}
-#walk .wmat{width:min(96vw,760px);background:#fffaf0;border:2px solid #c9a86a;border-radius:14px;margin-top:6px;padding:8px 14px;max-height:max(120px,min(42dvh,calc(100dvh - 400px)));overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font-size:17px;line-height:1.7}
+#walk .wmat{width:min(100%,760px);background:#fffaf0;border:2px solid #c9a86a;border-radius:14px;margin-top:6px;padding:8px 14px;max-height:32dvh;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.4);font-size:17px;line-height:1.7}
 #walk .wmat[hidden]{display:none}
 #walk .wmat p{margin:.3em 0}
 #walk .wmat img{max-width:100%;cursor:zoom-in}
 #walk .wmatb{margin-top:6px;background:#fffaf0;border:2px solid #c9a86a;border-radius:999px;padding:2px 14px;font-size:15px;font-weight:700;color:var(--grape)}
 #walk .wmatb[hidden]{display:none}
-#walk .wxm{display:flex;align-items:flex-end;gap:6px;margin:6px auto 0;width:min(96vw,760px);opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
+#walk .wxm{position:absolute;left:8px;top:8px;right:8px;z-index:3000;display:flex;align-items:flex-end;gap:6px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
 #walk .wxm.on{opacity:1;transform:none}
 #walk .wxm img{width:52px;flex:none}
 #walk .wxm div{background:#fff;border-radius:14px;padding:6px 12px;font-size:17px;line-height:1.45;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #walk .wxm.nar img{display:none}
 #walk .wxm.nar div{background:#fffbe9;border:2px solid #c9a86a}
-#walk .wvine{position:absolute;right:10px;width:78px;z-index:5;pointer-events:none}
-#walk .wbot{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
-#walk .wbtns{width:min(100%,760px);display:flex;gap:10px;justify-content:flex-end;align-items:flex-end;pointer-events:none}
-#walk .wbtns>*{pointer-events:auto}
-#walk .wb{width:64px;height:64px;border-radius:50%;background:rgba(29,20,40,.82);color:#fff;border:2px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1.1;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#walk .wvine{position:absolute;right:8px;top:8px;width:74px;z-index:3001;pointer-events:none}
+#walk .wvine[hidden]{display:none}
+#walk .wbot{grid-area:bot;background:#1d1428;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));min-height:0}
+#walk .wbtns{width:min(100%,760px);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+#walk .wbtns .wsp{flex:1}
+#walk .wb{width:58px;height:58px;border-radius:50%;background:rgba(29,20,40,.82);color:#fff;border:2px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1.1;box-shadow:0 4px 10px rgba(0,0,0,.4)}
 #walk .wb i{font-style:normal;font-size:24px;line-height:1}
-#walk .wb.grab{width:80px;height:80px;font-size:18px;background:#7a5a3a}
-#walk .wb.grab.long{font-size:15px}
-#walk .wb.grab.ready{background:var(--orange);border-color:#ffe2a8;animation:pulse 1.2s infinite}
+#walk .wb.grab{width:auto;min-width:120px;height:60px;border-radius:999px;padding:0 18px;font-size:19px;background:#7a5a3a;opacity:.6}
+#walk .wb.grab.long{font-size:17px}
+#walk .wb.grab.ready{opacity:1;background:var(--orange);border-color:#ffe2a8;animation:pulse 1.2s infinite}
 #walk .wb.sk.fresh{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.55),0 4px 10px rgba(0,0,0,.4)}
 #walk .wb.sk.armed{background:#c77f22}
 #walk .wb.sk.used,#walk .wb.off{opacity:.4}
 #walk .wb[hidden]{display:none}
-#walk .wopt{width:min(100%,760px);background:var(--paper);border-radius:16px;box-shadow:0 -2px 16px rgba(0,0,0,.45);padding:10px 14px;pointer-events:auto;max-height:42dvh;overflow:auto;font-size:clamp(17px,2.4vw,20px);line-height:1.55}
+#walk .wopt{width:min(100%,760px);background:var(--paper);border-radius:16px;padding:8px 12px;max-height:30dvh;overflow:auto;font-size:clamp(17px,2.4vw,20px);line-height:1.5}
 #walk .wopt[hidden]{display:none}
 #walk .wopt .who{display:inline-block;font-size:14px;background:var(--grape);color:#fff;border-radius:999px;padding:0 10px;margin-right:6px}
 #walk .wopt .ot{font-weight:700;font-size:clamp(19px,2.8vw,23px)}
-#walk .wopt.ask{outline:4px solid #ffd34d}
+#walk .wlist{display:flex;flex-direction:column;gap:6px}
+#walk .wlist.g{display:grid;grid-template-columns:repeat(3,1fr)}
+#walk .wit{display:flex;gap:8px;align-items:flex-start;text-align:left;background:#fff;border:2px solid #e4d3ad;border-radius:12px;padding:5px 10px;font-size:clamp(16px,2.3vw,19px);line-height:1.45;width:100%}
+#walk .wlist.g .wit{justify-content:center;text-align:center;font-weight:700;font-size:clamp(18px,2.6vw,22px)}
+#walk .wit b{flex:none;min-width:1.6em;height:1.6em;border-radius:8px;background:var(--grape);color:#fff;display:grid;place-items:center;font-size:.9em}
+#walk .wlist.g .wit b{display:none}
+#walk .wit.foc{border-color:var(--orange);background:#fff3d6;box-shadow:0 0 0 3px rgba(232,184,74,.5)}
+#walk .wit.dim{opacity:.5;background:#eee}
+#walk .wit.dim span s,#walk .wit.cut span{text-decoration:line-through}
+#walk .wit small{display:block;color:var(--bad);font-size:14px}
+#walk .wit.cut small{color:var(--soft)}
 #walk .wopt .hint{color:var(--soft);font-size:16px}
 #walk .wopt .bad{color:var(--bad)}
 #walk .wopt .exp{margin:6px 0;background:#fff;border-radius:12px;padding:8px 12px;font-size:17px;text-align:left}
@@ -195,7 +211,7 @@ css.textContent = `
 #walk .wopt .read p{margin:.2em 0;font-size:clamp(18px,2.6vw,22px);font-weight:700}
 #walk .wopt .read .sw{background-image:linear-gradient(transparent 60%,#ffd34d 60%);background-repeat:no-repeat;background-size:0% 40%;background-position:0 100%}
 #walk .wopt .ref{background:#eef5ea;border-radius:12px;padding:6px 12px;font-size:16px;margin:6px 0}
-#walk .wpanel{position:absolute;right:8px;bottom:96px;z-index:7;width:min(94vw,440px);background:var(--paper);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:8px 10px 10px;display:none}
+#walk .wpanel{position:absolute;right:8px;bottom:84px;z-index:7;width:min(94vw,440px);background:var(--paper);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:8px 10px 10px;display:none}
 #walk .wpanel.on{display:block}
 #walk .wpanel .tabs{display:flex;gap:6px;margin-bottom:6px}
 #walk .wpanel .tabs button{flex:1;border-radius:999px;background:#e9dcbc;padding:2px 0;font-weight:700}
@@ -216,19 +232,28 @@ css.textContent = `
 .wset{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:16px}
 .wset input{width:22px;height:22px}
 @media (max-width:520px){.wpick{grid-template-columns:repeat(4,1fr);gap:4px}.wpick button{font-size:12px;padding:4px 2px}.wpick button b{font-size:13px}}
-@media (min-width:900px){#walk .wbot{align-items:flex-end;padding-right:16px}#walk .wopt{width:min(60vw,640px)}#walk .wbtns{width:auto}}
+@media (min-width:640px) and (min-aspect-ratio:5/4){
+#walk.on{grid-template-columns:minmax(0,1fr) min(42vw,500px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:'top top' 'scene q' 'scene bot'}
+#walk .wqbox{padding:8px 10px 0;align-items:stretch}
+#walk .wbot{justify-content:flex-start;align-items:stretch;padding:8px 10px 10px;overflow:auto}
+#walk .wopt{max-height:none;flex:0 1 auto}
+#walk .wbtns{margin-top:auto;width:100%}
+#walk .wq{max-height:none}
+#walk .wmat{max-height:38dvh}
+#walk .wpanel{right:12px;bottom:80px}
+}
 `;
 document.head.appendChild(css);
 
 const SEC = document.createElement('section');
 SEC.id = 'walk'; SEC.className = 'screen';
 SEC.innerHTML =
-  '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" src="img/w/map1.webp" alt="以拉谷的夜營"><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div></div>' +
+  '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" src="img/w/map1.webp" alt="以拉谷的夜營"><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div><div class="wxm" id="wxm"><img src="img/xm_happy.webp" alt=""><div></div></div><div class="wvine" id="wvine" hidden></div></div>' +
   '<div class="wtop" id="wtop"><div class="bar"><button class="ib" id="wBack" aria-label="回地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="wTitle"></h1><button class="ib mailb" id="wMail" aria-label="我的信箱"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6l8.4 6.4 8.4-6.4"/></svg><i class="mdot"></i></button><button class="ib" id="wPocket" aria-label="牧童的口袋"><img src="img/bag.webp" alt=""></button><button class="ib snd" aria-label="聲音開關"></button></div>' +
-  '<div class="wchips" id="wchips"></div><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div><div class="wxm" id="wxm"><img src="img/xm_happy.webp" alt=""><div></div></div></div>' +
-  '<div class="wvine" id="wvine" hidden></div>' +
+  '<div class="wchips" id="wchips"></div></div>' +
+  '<div class="wqbox" id="wqbox"><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
   '<div class="wpanel" id="wpanel"></div>' +
-  '<div class="wbot" id="wbot"><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><button class="wb grab" id="wGrab" aria-label="抓">抓</button></div><div class="wopt" id="wopt" hidden></div></div>';
+  '<div class="wbot" id="wbot"><div class="wopt" id="wopt" hidden></div><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><span class="wsp"></span><button class="wb grab" id="wGrab" aria-label="就選這個">就選這個</button></div></div>';
 document.body.appendChild(SEC);
 const wv = $('#wv'), ww = $('#ww'), objs = $('#wobjs'), sl = $('#wsl'), wq = $('#wq'), wopt = $('#wopt'), wxm = $('#wxm'), wmat = $('#wmat'), wmatb = $('#wmatb');
 
@@ -368,10 +393,10 @@ async function talk(who, src, text, actor, o) {
   duckAmb(true);
   const t0 = Date.now();
   const ok = await X.playFile(src, o.onStart);
-  if (X.token !== tk) { if (SPK && SPK.actor === actor && SPK.who === who) { bubbleFor(who, actor, '', false); SPK = null; } duckAmb(false); return false; }
+  if (X.token !== tk) { if (SPK && SPK.actor === actor && SPK.who === who) { bubbleFor(who, actor, '', false); SPK = null; } duckAmb(false); W.talkEnd = now(); return false; }
   if (!ok && text) { const need = FAST ? 30 : Math.min(6500, 900 + text.length * 170) - (Date.now() - t0); if (need > 0) await sleep(need); } else await sleep(150);
   if (X.token !== tk) return false;
-  bubbleFor(who, actor, '', false); SPK = null; duckAmb(false);
+  bubbleFor(who, actor, '', false); SPK = null; duckAmb(false); W.talkEnd = now();
   return true;
 }
 const talking = () => !!(SPK && now() - SPK.t0 < 12000);
@@ -382,9 +407,10 @@ const xline = (id, o) => talk('xm', lineSrc(id), LT[id], null, o);
 /* 同一句一回最多一次；自己冒出來的話（停太久、走過身邊）兩句要隔 15 秒 */
 function once(id) { if (W.said.has(id)) return false; W.said.add(id); return true; }
 const quietNow = () => (W.lock && W.lock.k === 3 && W.lock.left != null && W.lock.left < 5) || (W.lock && W.lock.k === 5);
+const cyc = ids => { let a = ids.filter(x => !W.said.has(x)); if (!a.length) { ids.forEach(x => W.said.delete(x)); a = ids.slice(); } return pick(a); };
 function spont(id, fn) {
-  if (W.said.has(id) || now() - W.lastTalk < 15000 || talking() || quietNow() || X.CLon) return false;
-  W.said.add(id); fn(); return true;
+  if (W.said.has(id) || now() - (W.lastSpont || 0) < 10000 || talking() || quietNow() || X.CLon) return false;
+  W.said.add(id); W.lastSpont = now(); fn(); return true;
 }
 /* 自己的角色：穿造型時說造型人物的話，用能力時照樣說職業的話 */
 function meLineId(kind) {
@@ -405,29 +431,33 @@ function meSay(kind, o) {
 
 /* ---------- 鏡頭 ---------- */
 let VW = 0, VH = 0;
+const SIDEQ = matchMedia('(min-width:640px) and (min-aspect-ratio:5/4)');
 function layout() {
   VW = innerWidth; VH = innerHeight;
-  const effH = Math.max(240, VH - 300);
-  W.s = Math.max(.55, Math.min(VW / 520, effH / 440, 2.2));
+  W.s = Math.max(.55, Math.min(2.2, SIDEQ.matches ? (VH - 60) / 600 : VW / 520));
+  HUD.at = -1e9;
 }
 addEventListener('resize', () => { if (X.cur === 'walk') layout(); });
-let HUD = {at: -1e9, top: 0, bot: 0};
+let HUD = {at: -1e9, w: 0, h: 0, x: 0, y: 0};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function camTick(dt, snap) {
-  if (snap || now() - HUD.at > 250) { HUD.at = now(); HUD.top = $('#wtop').getBoundingClientRect().bottom; HUD.bot = $('#wbot').getBoundingClientRect().top; }
-  const top = HUD.top, bot = HUD.bot;
-  const sy0 = (top + Math.max(top + 60, bot)) / 2, sx0 = VW / 2, s = W.s;
+  if (snap || now() - HUD.at > 250) { HUD.at = now(); const r = wv.getBoundingClientRect(); HUD.w = r.width; HUD.h = r.height; HUD.x = r.left; HUD.y = r.top; }
+  const s = W.s, sx0 = HUD.w / 2, sy0 = HUD.h / 2, hw = sx0 / s, hh = sy0 / s;
   let fx_ = W.me.x, fy = W.me.y - 30;
-  if (W.lock && W.lock.focus) { fx_ = (fx_ + W.lock.focus.x) / 2; fy = (fy + W.lock.focus.y) / 2; }
-  const hl = sx0 / s, hr = (VW - sx0) / s, ht = (sy0 - top) / s, hb = (Math.max(top + 60, bot) - sy0) / s;
-  fx_ = hl + hr >= 1000 ? 500 : Math.min(1000 - hr, Math.max(hl, fx_));
-  fy = ht + hb >= 1000 ? 500 : Math.min(1000 - hb, Math.max(ht, fy));
+  if (W.lock && W.lock.focus) {
+    fx_ = (fx_ + W.lock.focus.x) / 2; fy = (fy + W.lock.focus.y) / 2;
+    /* 角色一定要留在畫面裡 */
+    fx_ = clamp(fx_, W.me.x - hw * .7, W.me.x + hw * .7); fy = clamp(fy, W.me.y - 30 - hh * .45, W.me.y - 30 + hh * .45);
+  }
+  fx_ = hw * 2 >= 1000 ? 500 : clamp(fx_, hw, 1000 - hw);
+  fy = hh * 2 >= 1000 ? 500 : clamp(fy, hh, 1000 - hh);
   const k = snap ? 1 : 1 - Math.pow(.002, dt);
   W.cam.x += (fx_ - W.cam.x) * k; W.cam.y += (fy - W.cam.y) * k;
   W.sx0 = sx0; W.sy0 = sy0;
   ww.style.transform = 'translate(' + (sx0 - W.cam.x * s) + 'px,' + (sy0 - W.cam.y * s) + 'px) scale(' + s + ')';
 }
 const toScreen = (x, y) => [W.sx0 + (x - W.cam.x) * W.s, W.sy0 + (y - W.cam.y) * W.s];
-const toWorld = (cx, cy) => [W.cam.x + (cx - W.sx0) / W.s, W.cam.y + (cy - W.sy0) / W.s];
+const toWorld = (cx, cy) => [W.cam.x + (cx - HUD.x - W.sx0) / W.s, W.cam.y + (cy - HUD.y - W.sy0) / W.s];
 function labelsTick() {
   for (const l of LB) {
     if (l.hide) continue;
@@ -553,11 +583,8 @@ function senseTick(dt) {
   let f = null, fd = 1e9;
   for (const o of opts) { const d = dist(W.me, o); if (d < (o.r || 40) && d < fd) { fd = d; f = o; } }
   setFocus(f);
-  if (f && f.kind === 'step' && !f.dim && !f.cut && !L.wait && !L.after && !W.moving && !W.target && !W.keys.size) {
-    W.ring += dt / .8; setRing(W.ring);
-    wopt.classList.add('ask');
-    if (W.ring >= 1) { W.ring = 0; setRing(0); wopt.classList.remove('ask'); fx('w_ring_done', .6); L.pick(f, false); }
-  } else { W.ring = 0; setRing(0); wopt.classList.remove('ask'); }
+  /* 走到選項旁邊只會亮起來，要按大按鈕才算作答 */
+  setRing(f && !f.dim && !f.cut && !f.wood && !L.after && !L.wait ? 1 : 0);
 }
 function setRing(v) {
   if (!RNG) return;
@@ -572,7 +599,7 @@ function setFocus(f) {
   W.focus = f;
   if (f && f.lab) f.lab.el.classList.add('foc');
   if (f && f.el) f.el.classList.add('foc');
-  if (L && !L.after) optBox();
+  if (L && !L.after) listFocus();
   grabState();
   if (f && L && !L.after) {
     if (f.kind === 'step' && !W.tut.step) { W.tut.step = 1; if (!S().seen.wstep) { S().seen.wstep = 1; X.save(); xline('X03'); } }
@@ -581,19 +608,41 @@ function setFocus(f) {
 }
 function grabState() {
   const g = $('#wGrab'), L = W.lock, f = W.focus;
-  const ok = !!(L && !L.after && !L.wait && f && !f.dim && !f.cut && (f.kind === 'grab' || f.kind === 'step'));
+  let ok = !!(L && !L.after && !L.wait && f && !f.dim && !f.cut);
+  if (ok && f.needCarry && !W.carry) ok = false;
   g.classList.toggle('ready', ok);
-  g.textContent = ok && f.verb ? f.verb : '抓'; g.classList.toggle('long', g.textContent.length > 2);
+  const t = (f && f.verb) || (L && L.verb) || '就選這個';
+  if (g.textContent !== t) g.textContent = t;
+  g.classList.toggle('long', t.length > 3);
+}
+function pulseGrab() { const g = $('#wGrab'); g.animate([{transform: 'scale(1)'}, {transform: 'scale(1.12)'}, {transform: 'scale(1)'}], {duration: 360}); }
+/* 選項清單：放在情境圖外面，題目一出來就看得到全部選項 */
+function listHtml(L) {
+  const os = (L.opts || []).filter(o => !o.wood && !o.gone && o.key != null);
+  if (!os.length) return '';
+  const g = os.every(o => o.key === '');
+  return '<div class="wlist' + (g ? ' g' : '') + '">' + os.map(o => '<button class="wit' + (o === W.focus ? ' foc' : '') + (o.dim ? ' dim' : '') + (o.cut ? ' cut' : '') + '" data-lid="' + o.id + '">' + (o.key ? '<b>' + esc(o.key) + '</b>' : '') + '<span>' + esc(o.text) + (o.dim ? '<small>' + esc(o.why || '這個試過了，不對。') + '</small>' : o.cut ? '<small>抄本劃掉了：這個不對。</small>' : '') + '</span></button>').join('') + '</div>';
+}
+function hintText(L) {
+  const f = W.focus;
+  if (f && !f.dim && !f.cut && !f.wood) return f.needCarry && !W.carry ? '先走到中間，拿起字柴。' : '要選這一個嗎？按「' + (f.verb || L.verb || '就選這個') + '」。';
+  return L.hint || '點下面的選項，或點地圖上的東西，角色就會走過去。';
+}
+function listFocus() {
+  const L = W.lock; if (!L || L.after) return;
+  wopt.querySelectorAll('[data-lid]').forEach(b => b.classList.toggle('foc', !!W.focus && b.dataset.lid === W.focus.id));
+  const h = wopt.querySelector('.hint'); if (h) h.textContent = hintText(L);
+  const fb = W.focus && wopt.querySelector('[data-lid="' + W.focus.id + '"]');
+  if (fb && fb.scrollIntoView) { const r = fb.getBoundingClientRect(), pr = wopt.getBoundingClientRect(); if (r.top < pr.top || r.bottom > pr.bottom) fb.scrollIntoView({block: 'nearest'}); }
 }
 function optBox(html) {
   const L = W.lock;
   if (html != null) { wopt.innerHTML = html; wopt.hidden = !html; return; }
   if (!L) { wopt.hidden = true; return; }
-  const f = W.focus;
-  if (!f) { wopt.innerHTML = '<span class="hint">' + esc(L.hint || '走近一個選項，就看得到上面寫什麼。') + '</span>' + (L.msg ? '<div class="bad">' + L.msg + '</div>' : ''); wopt.hidden = false; return; }
-  wopt.innerHTML = (f.tag ? '<span class="who">' + esc(f.tag) + '</span>' : '') + '<span class="ot">' + esc(f.text) + '</span>' +
-    (f.cut ? '<div class="hint">抄本上劃掉了：這個不對。</div>' : f.dim ? '<div class="bad">' + (f.why ? esc(f.why) : '這個試過了，不對。') + '</div>' : f.kind === 'step' ? '<div class="hint">要選這一個嗎？站著別動，等腳下的圈圈轉滿。</div>' : '<div class="hint">' + esc(f.need || ('按「' + (f.verb || '抓') + '」')) + '</div>');
-  wopt.hidden = false;
+  const st = wopt.scrollTop;
+  wopt.innerHTML = listHtml(L) + '<div class="hint">' + esc(hintText(L)) + '</div>' + (L.msg ? '<div class="bad">' + L.msg + '</div>' : '');
+  wopt.hidden = false; wopt.scrollTop = st;
+  wopt.querySelectorAll('[data-lid]').forEach(b => b.onclick = () => { const o = (L.opts || []).find(x => x.id === b.dataset.lid); if (!o || W.lock !== L || L.after) return; if (L.k === 5 && !wmat.hidden && !SIDEQ.matches) setMat(false); tapOpt(o); });
 }
 function findOpt(id) {
   if (W.lock) { const o = (W.lock.opts || []).find(x => x.id === id); if (o) return o; }
@@ -601,8 +650,9 @@ function findOpt(id) {
   return null;
 }
 function tapOpt(o) {
+  W.lastAct = now();
   if (W.armed.sling && W.lock && !W.lock.after && !W.lock.wait && !o.dim && !o.cut && !o.wood) { sling(o); return; }
-  if (dist(W.me, o) < (o.r || 40) - 4 && !W.moving) { if (o.kind === 'grab') grab(); return; }
+  if (dist(W.me, o) < (o.r || 40) - 4 && !W.moving) { if (o.wood) W.lock.pick(o, false); else pulseGrab(); return; }
   const a = o.ap || o;
   walkTo(a.x, a.y + (o.ap ? 0 : 6), o);
 }
@@ -614,7 +664,9 @@ function autoSt(st) {
 }
 function arrived(t) {
   if (t.station) { t.station.armed = false; atStation(t.station); return; }
-  if (t.kind === 'grab' && W.lock && W.focus === t) grab();
+  /* 字柴走到旁邊就自己拿起來（拿字柴不算作答） */
+  const L = W.lock;
+  if (t.wood && L && !L.wait && !L.after && !t.gone && dist(W.me, t) < (t.r || 40)) L.pick(t, false);
 }
 function grab() {
   const L = W.lock, f = W.focus;
@@ -629,14 +681,15 @@ function grab() {
 /* ---------- 停太久、走過士兵身邊 ---------- */
 function idleTick() {
   if (W.moving || W.busy || X.ovOn() || talking()) return;
-  const idle = now() - W.lastAct;
-  if (idle < 10000) return;
-  W.lastAct = now();
+  /* 停 5 秒就開口：從最後一次操作、最後一句話說完開始算 */
+  if (now() - Math.max(W.lastAct, W.talkEnd || 0) < 5000) return;
+  if (now() - (W.lastSpont || 0) < 10000) return;
   if (W.lock && W.lock.k === 5) return;
-  if (W.lock && !W.lock.after && Math.random() < .5) { const id = pick(['X09', 'X10'].filter(x => !W.said.has(x))); if (id) { spont(id, () => xline(id)); return; } }
+  if (W.lock && !W.lock.after && Math.random() < .5) { const id = cyc(['X09', 'X10']); spont(id, () => xline(id)); return; }
   const sk = skin();
-  if (sk && SKINS[sk].idle) pose('idle', 4000);
-  const id = meLineId('idle'); if (id) spont(id, () => talk('me', lineSrc(id), LT[id.split('_')[0]] || LT[id], ME));
+  const id = sk ? SKINS[sk].v.idle : cyc(RL.idle.map(nn => JOBS[jobK()].L + nn + '_' + jobG()));
+  if (sk) W.said.delete(id);
+  spont(id, () => { if (sk && SKINS[sk].idle) pose('idle', 4000); talk('me', lineSrc(id), LT[id.split('_')[0]] || LT[id], ME); });
 }
 function npcTick() {
   for (const n of NPCO) {
@@ -644,8 +697,7 @@ function npcTick() {
     if (d > 90) { n.near = false; continue; }
     if (n.near) continue;
     n.near = true;
-    const ids = ['N05', 'N06', 'N07'].filter(x => !W.said.has(x));
-    if (ids.length) { const id = pick(ids); spont(id, () => talk('npc', lineSrc(id), LT[id], n)); }
+    const id = cyc(['N05', 'N06', 'N07']); spont(id, () => talk('npc', lineSrc(id), LT[id], n));
   }
 }
 
@@ -784,7 +836,7 @@ function stop(soft) {
 function qbar(html, fold) {
   wq.innerHTML = html; wq.hidden = !html; wq.scrollTop = 0;
   wq.classList.remove('fold');
-  if (fold !== false) requestAnimationFrame(() => { if (wq.scrollHeight > 150 && VH < 760) wq.classList.add('fold'); });
+  if (fold !== false && !SIDEQ.matches) requestAnimationFrame(() => { if (wq.scrollHeight > VH * .26) wq.classList.add('fold'); });
 }
 const pipsHtml = (n, i) => '<div class="pips">' + Array.from({length: n}, (_, k) => '<span class="' + (k < i ? 'on' : k === i ? 'cur' : '') + '"></span>').join('') + '</div>';
 function startLock(li) {
@@ -817,7 +869,7 @@ function addOpt(L, o) {
   if (o.labHtml != null) { o.lab = label({obj: o, dy: o.labDy || -10, cls: 'sign ' + (o.labCls || ''), html: o.labHtml}); o.lab.el.dataset.oid = o.id; }
   L.opts.push(o); return o;
 }
-function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); if (W.focus === o) optBox(); }
+function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); if (W.lock && !W.lock.after) optBox(); grabState(); }
 async function afterBox(html, btn, fn, auto) {
   const L = W.lock; if (!L) return;
   L.after = true; setFocus(null); wopt.classList.remove('ask'); W.ring = 0; setRing(0);
@@ -892,7 +944,7 @@ function skill() {
     if (!cand) { xsay('這一題沒有可以劃掉的了。'); return; }
     L.used = true; skillBtn(); meSay('skill', {again: true}); fx('w_scribble', .8);
     cand.cut = true; if (cand.lab) cand.lab.el.classList.add('cut'); if (cand.el) cand.el.classList.add('dim');
-    if (W.focus === cand) optBox();
+    optBox(); grabState();
   } else if (k === 'guard') {
     if (W.armed.shield) return;
     L.used = true; W.armed.shield = true; skillBtn(); meSay('skill', {again: true}); fx('w_shield_clang', .6);
@@ -922,7 +974,8 @@ function lockMatch(L) {
   const c = CH[L.n - 1];
   L.total = 5; L.order = shuf([0, 1, 2, 3, 4]); L.done = new Set();
   L.focus = {x: 300, y: 450};
-  L.hint = '拿著軍令走到帳篷門口，按「交出軍令」。';
+  L.verb = '交出軍令';
+  L.hint = '看下面的白話句，選一頂帳篷。點它，角色就會走過去，再按「交出軍令」。';
   const giver = obj({x: ST.L0.x + 30, y: ST.L0.y + 6, img: simg('soldier'), h: 80, cls: 'wobj'});
   giver.bub = label({obj: giver, dy: -88, cls: 'bub'});
   L.extra = [giver, giver.bub];
@@ -930,7 +983,7 @@ function lockMatch(L) {
   /* 五頂帳篷：門口木牌寫故事裡的白話句 */
   TENTS.forEach((t, ti) => {
     const j = L.order[ti];
-    addOpt(L, {x: t[0], y: t[1], r: 36, kind: 'grab', verb: '交出軍令', j, tag: '帳篷' + '甲乙丙丁戊'[ti], text: c.sent[j].bh, need: '按「交出軍令」，把軍令交給這頂帳篷。', labHtml: '帳篷' + '甲乙丙丁戊'[ti], labDy: -46, ti});
+    addOpt(L, {x: t[0], y: t[1], r: 36, kind: 'grab', verb: '交出軍令', j, key: '甲乙丙丁戊'[ti], tag: '帳篷' + '甲乙丙丁戊'[ti], text: c.sent[j].bh, labHtml: '帳篷' + '甲乙丙丁戊'[ti], labDy: -46, ti});
   });
   L.pick = (o, slung) => matchPick(L, o, slung);
   L.strike = () => { const w = L.opts.filter(o => !o.dim && !o.cut && !o.ok && o.j !== L.i); return w.length ? pick(w) : null; };
@@ -1010,9 +1063,10 @@ function lockVerb(L) {
   PITO.forEach(p => p.el.style.display = 'none');
   L.pits = PITS.map((p, pi) => {
     const j = L.vorder[pi];
-    return addOpt(L, {x: p[0], y: p[1], r: 40, kind: 'grab', verb: '丟進火堆', j, pi, tag: '火堆', text: c.verbs[j][1], need: '先拿起中間的字柴，再走過來按「丟進火堆」。', img: 'img/w/o_firepit.webp', h: 46, labHtml: esc(c.verbs[j][1]), labDy: -48});
+    return addOpt(L, {x: p[0], y: p[1], r: 40, kind: 'grab', verb: '丟進火堆', needCarry: true, j, pi, key: '', tag: '火堆', text: c.verbs[j][1], img: 'img/w/o_firepit.webp', h: 46, labHtml: esc(c.verbs[j][1]), labDy: -48});
   });
   L.wood = addOpt(L, {x: RING.x, y: RING.y, r: 34, kind: 'grab', verb: '拿起字柴', tag: '字柴', text: '', img: 'img/w/o_firewood.webp', h: 34, wood: true, labHtml: '', labDy: -36, labCls: 'zy'});
+  L.verb = '丟進火堆';
   L.pick = (o, slung) => verbPick(L, o, slung);
   L.strike = () => { const v = L.list[L.i]; const w = L.pits.filter(o => !o.dim && !o.cut && !o.lit && o.j !== v); return w.length ? pick(w) : null; };
   L.end = abort => { PITO.forEach(p => p.el.style.display = ''); carry(null); };
@@ -1026,7 +1080,7 @@ function verbItem(L) {
   L.wood.gone = false; L.wood.el.style.display = ''; L.wood.x = RING.x; L.wood.y = RING.y; place(L.wood); L.wood.lab.hide = false; L.wood.lab.el.style.display = '';
   L.wood.text = '寫著「' + ch_ + '」的字柴'; L.wood.lab.el.textContent = ch_;
   carry(null);
-  qbar('<span class="lab">動詞配對 ' + (L.i + 1) + '／6</span><div class="big">' + esc(ch_) + '</div><p class="ctx">' + ctx + '</p><p class="q">「' + esc(ch_) + '」在句子裡，是哪一個動作？抓起字柴，丟進對的火堆。</p>' + pipsHtml(6, L.i));
+  qbar('<span class="lab">動詞配對 ' + (L.i + 1) + '／6</span><div class="bigrow"><div class="big">' + esc(ch_) + '</div><div><p class="ctx" style="text-align:left">' + ctx + '</p><p class="q">「' + esc(ch_) + '」在句子裡，是哪一個動作？拿起字柴，丟進對的火堆。</p></div></div>' + pipsHtml(6, L.i), false);
   L.hint = '先拿起中間的字柴。';
   L.wait = false; optBox(); skillBtn(); remind(L);
   if (L.i === 0 && once('g04')) gline('g04');
@@ -1037,7 +1091,7 @@ async function verbPick(L, o, slung) {
   if (o.wood) {
     L.wood.gone = true; L.wood.el.style.display = 'none'; L.wood.lab.hide = true; L.wood.lab.el.style.display = 'none';
     carry('img/w/o_firewood.webp'); fx('w_grab', .6);
-    L.hint = '拿著字柴，走到對的火堆旁，按「丟進火堆」。'; optBox();
+    L.hint = '拿著字柴，走到對的火堆旁，按「丟進火堆」。'; optBox(); grabState();
     return;
   }
   if (o.dim || o.lit || o.cut) return;
@@ -1097,11 +1151,12 @@ function zyItem(L) {
   const opts = shuf(z.opts);
   opts.forEach((t, k) => {
     const off = (k - 1) * 56;
-    addOpt(L, {x: base.x + px * off, y: base.y + py * off, r: 26, kind: 'step', text: t, tag: '踏石', html: '<img class="wstone" src="img/w/o_stone.webp" alt="" style="width:52px">', labHtml: esc(t), labCls: 'zy', labDy: 10});
+    addOpt(L, {x: base.x + px * off, y: base.y + py * off, r: 26, kind: 'step', verb: '踩上去', key: '', text: t, tag: '踏石', html: '<img class="wstone" src="img/w/o_stone.webp" alt="" style="width:52px">', labHtml: esc(t), labCls: 'zy', labDy: 10});
   });
   L.opts.forEach(o => o.el.animate([{opacity: 0, transform: o.el.style.transform + ' scale(.4)'}, {opacity: 1, transform: o.el.style.transform}], {duration: 300}));
-  qbar('<span class="lab">唸唸看 ' + (L.i + 1) + '／' + c.zy.length + '</span><div class="big">' + esc(z.c) + '</div><p class="q" style="text-align:center">這個字怎麼唸？踩上對的踏石。</p>' + pipsHtml(c.zy.length, L.i));
-  L.hint = '走上一塊踏石，站著別動，等圈圈轉滿。';
+  qbar('<span class="lab">唸唸看 ' + (L.i + 1) + '／' + c.zy.length + '</span><div class="bigrow"><div class="big">' + esc(z.c) + '</div><p class="q">這個字怎麼唸？選一個注音，踩上那塊踏石。</p></div>' + pipsHtml(c.zy.length, L.i), false);
+  L.verb = '踩上去';
+  L.hint = '點一個注音，角色就會走到那塊踏石，再按「踩上去」。';
   L.wait = false; optBox(); skillBtn(); remind(L);
   if (L.i === 0 && once('g05')) gline('g05');
 }
@@ -1195,12 +1250,13 @@ function quizItem(L) {
   clearOpts(L);
   const pos = q.opts.length === 3 ? SHIELD3 : SHIELD4;
   q.opts.forEach((t, ix) => {
-    addOpt(L, {x: pos[ix][0], y: pos[ix][1], r: 38, kind: 'step', ix, text: t, tag: '盾牌' + GAN[ix], img: 'img/w/o_shield.webp', h: 62, labHtml: GAN[ix], labDy: -66});
+    addOpt(L, {x: pos[ix][0], y: pos[ix][1], r: 38, kind: 'step', ix, key: GAN[ix], text: t, tag: '盾牌' + GAN[ix], img: 'img/w/o_shield.webp', h: 62, labHtml: GAN[ix], labDy: -66});
   });
   L.secs = q.src === '選一選' ? 35 : 20;
   L.left = L.secs; L.running = false; L.j17 = false;
   qbar('<span class="lab">巨人出題 ' + (L.i + 1) + '／' + c.quiz.length + '・' + esc(q.src) + '</span><p class="q">' + esc(q.q) + '</p><div class="wtime" id="wtime"><b></b></div>' + pipsHtml(c.quiz.length, L.i));
-  L.hint = '跑到盾牌旁邊看選項，站著別動，等圈圈轉滿。';
+  L.verb = '就選這個';
+  L.hint = '點一個選項，角色就會跑到那面盾牌，再按「就選這個」。巨人在爬坡，要快！';
   L.wait = false; optBox(); skillBtn(); remind(L);
   L.running = true; L.hb = 0;
   L.tick = dt => quizTick(L, dt);
@@ -1293,18 +1349,15 @@ function lockOpen(L) {
   el.bub = label({obj: el, dy: -100, cls: 'bub'});
   L.extra = [el, el.bub]; L.eliab = el;
   GUARDS.forEach((g, i) => {
-    const o = addOpt(L, {x: g[0], y: g[1], r: 40, kind: 'step', ix: i, tag: '守夜兵' + (i + 1), text: qa.opts[i], img: simg(GUARDIMG[i]), h: 80, labHtml: String(i + 1), labDy: -88});
+    const o = addOpt(L, {x: g[0], y: g[1], r: 40, kind: 'step', ix: i, key: String(i + 1), tag: '守夜兵' + (i + 1), text: qa.opts[i], img: simg(GUARDIMG[i]), h: 80, labHtml: String(i + 1), labDy: -88});
     o.bub = label({obj: o, dy: -92, cls: 'bub say'});
     L.extra.push(o.bub);
   });
   L.pick = (o, slung) => openPick(L, o, slung);
   L.strike = () => { const w = L.opts.filter(o => !o.dim && !o.cut && o.ix !== qa.ans); return w.length ? pick(w) : null; };
-  L.tick = () => {
-    /* 走近守夜兵，他頭上冒出他說的話 */
-    L.opts.forEach(o => { const near = dist(W.me, o) < 95 && !L.after; if (o.bub && !o.bubT) o.bub.el.classList.toggle('on', near); if (near && o.bub && !o.dim) o.bub.el.textContent = o.text; });
-  };
   qbar('<span class="lab">答一答</span><p class="q">' + esc(qa.q.replace(/（\d+字以內）/, '')) + '</p>');
-  L.hint = '走到守夜兵旁邊，聽聽他說什麼。誰說得對，就站在他旁邊，等圈圈轉滿。';
+  L.verb = '就選這個';
+  L.hint = '下面是四個守夜兵說的話。誰說得對，點他，走到他旁邊，再按「就選這個」。';
   L.wait = false; optBox(); skillBtn();
   (async () => {
     if (once('X23')) await xline('X23');
@@ -1320,8 +1373,7 @@ async function openPick(L, o, slung) {
     const blocked = shieldUp();
     o.el.querySelector('img').src = simg('soldier_facepalm');
     dimOpt(o, qa.expo[o.ix]);
-    o.bub.el.textContent = qa.expo[o.ix]; o.bub.el.classList.add('on');
-    clearTimeout(o.bubT); o.bubT = setTimeout(() => { o.bubT = 0; }, 3500);
+    bubbleText(o, '嗯……我好像說錯了。');
     fx('w_stone_wobble', .4);
     badFx(L, blocked);
     return;
@@ -1353,19 +1405,20 @@ function lockRead(L) {
   readItem(L);
   if (once('X24')) xline('X24');
 }
-function drawVine(fresh) { const v = $('#wvine'); v.style.top = ($('#wtop').getBoundingClientRect().bottom + 4) + 'px'; v.innerHTML = X.grapeSVG(W.lock ? W.lock.grapes : 0, fresh); }
+function drawVine(fresh) { const v = $('#wvine'); v.innerHTML = X.grapeSVG(W.lock ? W.lock.grapes : 0, fresh); }
 function readItem(L) {
   const q = L.list[L.i], pts = X.DP[q.d];
   clearOpts(L);
   q.opts.forEach((t, ix) => {
-    addOpt(L, {x: FLAGS[ix][0], y: FLAGS[ix][1], r: 40, kind: 'step', ix, text: t, tag: '旗子' + GAN[ix], img: 'img/w/o_flag.webp', h: 74, labHtml: GAN[ix], labDy: -80});
+    addOpt(L, {x: FLAGS[ix][0], y: FLAGS[ix][1], r: 40, kind: 'step', ix, key: GAN[ix], text: t, tag: '旗子' + GAN[ix], img: 'img/w/o_flag.webp', h: 74, labHtml: GAN[ix], labDy: -80});
   });
   L.opts.forEach((o, ix) => { const im = o.el.querySelector('img'); im.style.filter = 'drop-shadow(0 0 0 ' + FLAGC[ix] + ') sepia(1) saturate(4) hue-rotate(' + [-40, 170, 10, 80][ix] + 'deg)'; o.lab.el.style.background = FLAGC[ix]; });
   qbar('<span class="lab">閱讀挑戰 ' + (L.i + 1) + '／' + L.total + '・' + X.DL[q.d] + ' ' + '●'.repeat(pts) + '</span><p class="q">' + esc(q.q) + '</p>', false);
   wmat.innerHTML = X.matHtml(q);
   wmat.querySelectorAll('img').forEach(im => im.onclick = () => { const d = X.ov('<img class="tease" src="' + im.getAttribute('src') + '" alt=""><div class="row"><button class="btn" id="ovb">關閉</button></div>'); d.querySelector('#ovb').onclick = X.ovOff; });
   wmatb.hidden = false; setMat(true); wmat.scrollTop = 0;
-  L.hint = '讀完文章，走到旗子下面看選項，站著別動，等圈圈轉滿。點地圖，文章就會收起來。';
+  L.verb = '就選這個';
+  L.hint = '讀完文章，點一個選項，走到那面旗子下面，再按「就選這個」。點地圖，文章就會收起來。';
   L.wait = false; optBox(); skillBtn();
   drawVine();
 }
