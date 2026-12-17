@@ -114,6 +114,9 @@ css.textContent = `
 #walk .wl.sign.dim{opacity:.45;filter:grayscale(1)}
 #walk .wl.sign.cut{text-decoration:line-through;text-decoration-thickness:3px;opacity:.5}
 #walk .wl.sign.foc{outline:3px solid #ffd34d}
+#walk .wl.tapme{pointer-events:auto;cursor:pointer;z-index:5}
+#walk .wl.tapme span{display:inline-block;background:#ffd34d;color:#3b2a1a;border:2px solid #fff6d0;border-radius:999px;padding:0 10px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.45);animation:wtap 1.3s ease-in-out infinite}
+@keyframes wtap{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
 #walk .wl.st{background:rgba(29,20,40,.82);color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 12px;font-size:16px;font-weight:700;cursor:pointer}
 #walk .wl.st.now{background:#c77f22;border-color:#ffe2a8;animation:pulse 1.6s infinite}
 #walk .wl.st.done{background:#2f6a37;border-color:#bfe3c1}
@@ -614,6 +617,16 @@ function grabState() {
   const t = (f && f.verb) || (L && L.verb) || '就選這個';
   if (g.textContent !== t) g.textContent = t;
   g.classList.toggle('long', t.length > 3);
+  tapMe(ok && !f.wood ? f : null);
+}
+/* 角色走到選項旁邊：那個東西上方冒出「✓ 點我」，再點一下就作答（一次只會有一個） */
+let TAPME = null;
+function tapMe(o) {
+  if (TAPME && TAPME.obj === o) return;
+  if (TAPME) { unlabel(TAPME); TAPME = null; }
+  if (!o) return;
+  TAPME = label({obj: o, dy: (o.labDy || -10) - 32, cls: 'tapme', html: '<span>✓ 點我</span>'});
+  TAPME.el.dataset.oid = o.id;
 }
 function pulseGrab() { const g = $('#wGrab'); g.animate([{transform: 'scale(1)'}, {transform: 'scale(1.12)'}, {transform: 'scale(1)'}], {duration: 360}); }
 /* 選項清單：放在情境圖外面，題目一出來就看得到全部選項 */
@@ -625,7 +638,7 @@ function listHtml(L) {
 }
 function hintText(L) {
   const f = W.focus;
-  if (f && !f.dim && !f.cut && !f.wood) return f.needCarry && !W.carry ? '先走到中間，拿起字柴。' : '要選這一個嗎？按「' + (f.verb || L.verb || '就選這個') + '」。';
+  if (f && !f.dim && !f.cut && !f.wood) return f.needCarry && !W.carry ? '先走到中間，拿起字柴。' : '要選這一個嗎？再點一下它，或按「' + (f.verb || L.verb || '就選這個') + '」。';
   return L.hint || '點下面的選項，或點地圖上的東西，角色就會走過去。';
 }
 function listFocus() {
@@ -652,7 +665,11 @@ function findOpt(id) {
 function tapOpt(o) {
   W.lastAct = now();
   if (W.armed.sling && W.lock && !W.lock.after && !W.lock.wait && !o.dim && !o.cut && !o.wood) { sling(o); return; }
-  if (dist(W.me, o) < (o.r || 40) - 4 && !W.moving) { if (o.wood) W.lock.pick(o, false); else pulseGrab(); return; }
+  if (dist(W.me, o) < (o.r || 40) - 4 && !W.moving && !W.target) {
+    if (o.wood) { W.lock.pick(o, false); return; }
+    if (W.focus === o) { grab(); return; }
+    pulseGrab(); return;
+  }
   const a = o.ap || o;
   walkTo(a.x, a.y + (o.ap ? 0 : 6), o);
 }
@@ -849,7 +866,7 @@ function startLock(li) {
   STN.forEach(st => { st.lab.hide = true; st.lab.el.style.display = 'none'; });
   ({0: lockMatch, 1: lockVerb, 2: lockZy, 3: lockQuiz, 4: lockOpen, 5: lockRead})[li](L);
 }
-function clearOpts(L) { (L.opts || []).forEach(o => { if (o.lab) unlabel(o.lab); if (o.bubL) unlabel(o.bubL); if (o.own) unobj(o); }); L.opts = []; W.focus = null; }
+function clearOpts(L) { tapMe(null); (L.opts || []).forEach(o => { if (o.lab) unlabel(o.lab); if (o.bubL) unlabel(o.bubL); if (o.own) unobj(o); }); L.opts = []; W.focus = null; }
 function endLock(abort) {
   const L = W.lock; if (!L) return;
   if (L.end) L.end(abort);
@@ -872,7 +889,7 @@ function addOpt(L, o) {
 function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); if (W.lock && !W.lock.after) optBox(); grabState(); }
 async function afterBox(html, btn, fn, auto) {
   const L = W.lock; if (!L) return;
-  L.after = true; setFocus(null); wopt.classList.remove('ask'); W.ring = 0; setRing(0);
+  L.after = true; setFocus(null); tapMe(null); W.ring = 0; setRing(0);
   optBox(html + (btn ? '<div class="row">' + (L.again ? '<button class="btn ghost" id="wagain">再唸一次</button>' : '') + '<button class="btn" id="wnext">' + esc(btn) + '</button></div>' : ''));
   grabState();
   const b = $('#wnext');
