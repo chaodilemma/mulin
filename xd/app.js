@@ -275,6 +275,7 @@ function goCamp(n, el) {
 /* ---------- 營地 ---------- */
 let N = 1;
 function enterCamp(n, after) {
+  if (window.XDW && XDW.on(n)) { N = n; XDW.enter(n, after); return; } // 第一回：角色情境版（walk.js）
   N = n; const c = CH[n - 1];
   show('camp'); quiet();
   $('#camp').style.backgroundImage = 'url(img/b/' + c.cover + '.webp)';
@@ -286,6 +287,7 @@ function enterCamp(n, after) {
   renderCamp(); mailSync();
   if (CL.on) { renderClassBar(); return; }
   $('#classBar').innerHTML = '';
+  if (window.XDW) XDW.campHook(n);
   if (after) { after(); return; }
   const k = S.locks[n] || 0;
   if (k >= 5 && !S.done[n]) { setTimeout(openChest, 400); return; }
@@ -442,6 +444,7 @@ function items(n, li) {
   return [{t:'open'}];
 }
 function startLock(li) {
+  if (window.XDW && XDW.on(N)) { XDW.lock(li); return; }
   const n = N, c = CH[n - 1];
   P = {n, li, list: items(n, li), i: 0, matched: new Set(), order: shuf([0,1,2,3,4]), vorder: shuf(c.verbs.map((v, i) => i)), vdone: new Set(), oldSaid: false};
   show('play');
@@ -628,6 +631,7 @@ function medalSVG(k, w) {
 }
 const badgeOf = g => g >= 17 ? '金' : g >= 13 ? '銀' : g >= 9 ? '銅' : '';
 function startReading() {
+  if (window.XDW && XDW.on(N)) { XDW.reading(); return; }
   const n = N, c = CH[n - 1];
   if (!c.reading) return;
   P = {n, li: 5, reading: true, list: c.reading.map(q => ({t: 'rq', q})), i: 0, grapes: 0, first: []};
@@ -2012,7 +2016,7 @@ async function invCheck() {
   INV.busy = false; laterDot();
   const v = (r.inv || [])[0];
   if (!v || cur === 'room' || INV.win.has(v.id)) return;
-  if (cur === 'play') { if (!INV.card.has(v.id)) invCard(v); return; }
+  if (cur === 'play' || (cur === 'walk' && window.XDW && XDW.busy())) { if (!INV.card.has(v.id)) invCard(v); return; }
   invWin(v);
 }
 setInterval(invCheck, 5000);
@@ -2020,6 +2024,19 @@ laterDot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur === 'room') roomPoll(); });
 window.XDRoom = {rcall, RAPI};
 guestCheck();
+
+/* ---------- 角色情境版（第一回）：walk.js 用得到的東西 ---------- */
+window.XDG = {
+  $, esc, sleep, shuf, pick, NUM, ABCD, CH, STK, VO, GIFT, STORY, DP, DL,
+  get S() { return S; }, get token() { return token; }, get muted() { return muted; }, get cur() { return cur; }, get CLon() { return CL.on; },
+  save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
+  needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
+  grapeSVG, matHtml, othersHtml,
+  judge: () => {},
+  lockDone(n, li) { N = n; P = {n, li, list: [], i: 0}; lockDone(); },
+  readingDone(n, g, first) { N = n; P = {n, li: 5, reading: true, list: [], i: 0, grapes: g, first}; readingDone(); }
+};
+(() => { const s = document.createElement('script'); s.src = 'walk.js?v=' + (window.XD_V || 1); document.body.appendChild(s); })();
 
 renderTitle(); show('title');
 setTimeout(helpAuto, 600);

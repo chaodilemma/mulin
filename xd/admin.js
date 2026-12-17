@@ -139,6 +139,7 @@ const EVT = {
   story: e => '第' + NUM[e.n - 1] + '回讀完第 ' + e.d.p + ' 段' + (e.d.room ? '（陪讀）' : ''),
   coop: e => '第' + NUM[e.n - 1] + '回和朋友一起開寶盒（' + (e.d.m || 2) + ' 個人）',
   signup: e => '體驗帳號玩完第一回，看到報名卡',
+  job: e => '選了身分：' + ({shepherd_m: '小牧童', shepherd_f: '牧羊女', runner_m: '傳令兵（男）', runner_f: '傳令兵（女）', scribe_m: '書記官（男）', scribe_f: '書記官（女）', guard_m: '小兵（男）', guard_f: '小兵（女）'}[e.d.j] || e.d.j),
   duel: e => '第' + NUM[e.n - 1] + '回和朋友對戰打巨人：第 ' + (e.d.p || '?') + ' 名（' + (e.d.m || 2) + ' 個人・' + (e.d.t || 0) + ' 秒・答錯 ' + (e.d.ng || 0) + ' 次）'
 };
 async function person(id, s) {
