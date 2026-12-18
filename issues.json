@@ -1,5 +1,60 @@
 [
  {
+  "issue": "1219",
+  "date": "2026-12-19",
+  "label": "2026年12月19日（六）",
+  "quote": "只要有愛，有來訪，有彼此的分享與聆聽，**這個空間就會自然地亮起來**。",
+  "posts": [
+   {
+    "hook": "考好就給錢，真的有用嗎？",
+    "title": "走出「錢眼」",
+    "src": "走出「錢眼」：金錢的兩面",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><circle cx=\"48\" cy=\"44\" r=\"30\" fill=\"#C77F22\"/><circle cx=\"48\" cy=\"44\" r=\"24\" fill=\"none\" stroke=\"#fffdf8\" stroke-width=\"2\"/><rect x=\"38\" y=\"34\" width=\"20\" height=\"20\" fill=\"#f6efe3\"/><path d=\"M40 50l8-4 8 4v-10l-8-4-8 4z\" fill=\"#3A5A3C\"/><path d=\"M48 46v-10\" stroke=\"#fffdf8\" stroke-width=\"1.5\"/><path d=\"M48 90v-12\" stroke=\"#3A5A3C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M48 80c5-5 10-5 12-2-4 4-9 5-12 2z\" fill=\"#3A5A3C\"/><path d=\"M48 84c-5-4-9-4-11-1 4 3 8 4 11 1z\" fill=\"#3A5A3C\"/></svg>"
+   },
+   {
+    "hook": "陪孩子的時候，你先說，還是先問？",
+    "title": "下次，先問問孩子",
+    "src": "溫暖的晚餐時光",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"14\" y=\"50\" width=\"68\" height=\"8\" rx=\"3\" fill=\"#3A5A3C\"/><ellipse cx=\"34\" cy=\"46\" rx=\"14\" ry=\"6\" fill=\"#fffdf8\" stroke=\"#3A5A3C\" stroke-width=\"3\"/><ellipse cx=\"62\" cy=\"46\" rx=\"14\" ry=\"6\" fill=\"#fffdf8\" stroke=\"#3A5A3C\" stroke-width=\"3\"/><path d=\"M30 26c0-8 12-8 12 0M54 22c0-8 12-8 12 0\" stroke=\"#C77F22\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"76\" r=\"6\" fill=\"#C77F22\"/></svg>"
+   },
+   {
+    "hook": "大人給的，是孩子要的嗎？",
+    "title": "別用養自己的方法養鳥",
+    "src": "以己養養鳥",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M20 70h56\" stroke=\"#3A5A3C\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"48\" cy=\"52\" rx=\"18\" ry=\"14\" fill=\"#3A5A3C\"/><circle cx=\"62\" cy=\"40\" r=\"9\" fill=\"#3A5A3C\"/><path d=\"M70 40l9 3-9 3z\" fill=\"#C77F22\"/><circle cx=\"64\" cy=\"38\" r=\"2\" fill=\"#fffdf8\"/><path d=\"M30 50c-8-2-12 4-10 10 6 0 10-4 10-10z\" fill=\"#C77F22\"/></svg>"
+   },
+   {
+    "hook": "等待的日子，能過得喜樂嗎？",
+    "title": "以愛與相信，翻轉等待",
+    "src": "以愛、相信之名翻轉等待",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M48 14l6 14h-12z\" fill=\"#C77F22\"/><rect x=\"40\" y=\"28\" width=\"16\" height=\"44\" rx=\"3\" fill=\"#fffdf8\" stroke=\"#3A5A3C\" stroke-width=\"3\"/><rect x=\"18\" y=\"72\" width=\"60\" height=\"8\" rx=\"3\" fill=\"#3A5A3C\"/><circle cx=\"24\" cy=\"60\" r=\"5\" fill=\"#3A5A3C\"/><circle cx=\"72\" cy=\"60\" r=\"5\" fill=\"#3A5A3C\"/></svg>"
+   }
+  ],
+  "reads": [
+   {
+    "level": "國小",
+    "title": "蓬蓽生輝",
+    "src": "蓬蓽生輝",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M18 44L48 18l30 26v38H18z\" fill=\"#3A5A3C\"/><rect x=\"40\" y=\"56\" width=\"16\" height=\"26\" fill=\"#C77F22\"/><rect x=\"56\" y=\"56\" width=\"10\" height=\"26\" fill=\"#f6efe3\" transform=\"skewY(-12)\" opacity=\".0\"/><path d=\"M56 56l10 4v26l-10-4z\" fill=\"#fffdf8\"/><circle cx=\"52\" cy=\"70\" r=\"2\" fill=\"#3A5A3C\"/><rect x=\"24\" y=\"52\" width=\"10\" height=\"10\" fill=\"#fffdf8\"/><path d=\"M30 86h36\" stroke=\"#C77F22\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"
+   },
+   {
+    "level": "國中",
+    "title": "看見的重量",
+    "src": "看見的重量",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><ellipse cx=\"34\" cy=\"44\" rx=\"18\" ry=\"14\" fill=\"#C77F22\"/><circle cx=\"26\" cy=\"40\" r=\"3\" fill=\"#3A5A3C\"/><ellipse cx=\"18\" cy=\"46\" rx=\"5\" ry=\"4\" fill=\"#e9a65a\"/><path d=\"M48 70c8-8 20-8 28 0-8 8-20 8-28 0z\" fill=\"#3A5A3C\"/><path d=\"M76 70l8-6v12z\" fill=\"#3A5A3C\"/><circle cx=\"56\" cy=\"69\" r=\"2\" fill=\"#fffdf8\"/></svg>"
+   },
+   {
+    "level": "高中",
+    "title": "走，一萬步！",
+    "src": "走，一萬步！踏出你的身心轉化之旅",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><ellipse cx=\"34\" cy=\"66\" rx=\"9\" ry=\"14\" fill=\"#3A5A3C\"/><circle cx=\"30\" cy=\"46\" r=\"3\" fill=\"#3A5A3C\"/><circle cx=\"36\" cy=\"45\" r=\"3\" fill=\"#3A5A3C\"/><ellipse cx=\"62\" cy=\"40\" rx=\"9\" ry=\"14\" fill=\"#C77F22\"/><circle cx=\"58\" cy=\"20\" r=\"3\" fill=\"#C77F22\"/><circle cx=\"64\" cy=\"19\" r=\"3\" fill=\"#C77F22\"/><path d=\"M14 86c20-6 48-6 68 0\" stroke=\"#3A5A3C\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
+   }
+  ]
+ },
+ {
   "issue": "1212",
   "date": "2026-12-12",
   "label": "2026年12月12日（六）",
