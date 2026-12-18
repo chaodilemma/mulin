@@ -89,7 +89,7 @@ function open() {
   root = document.getElementById('xda');
   if (!root) { root = document.createElement('div'); root.id = 'xda'; document.body.appendChild(root); }
   root.hidden = false;
-  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['mail', '信箱'], ['room', '房間'], ['qz', '搶答題庫'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
+  root.innerHTML = '<div class="xh"><h2>老師後台</h2><div class="xt">' + [['all', '總表'], ['coin', '金幣'], ['mail', '信箱'], ['room', '房間'], ['qz', '搶答題庫'], ['q', '題目分析'], ['ro', '名單與密碼'], ['log', '課堂紀錄']].map(t => '<button data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><button class="xx" id="xdaX">回遊戲</button></div><div class="xbd"></div>';
   root.querySelector('#xdaX').onclick = () => { closeModal(); clearInterval(mailTimer); clearInterval(roomTimer); root.hidden = true; if (window.XDMail) XDMail.sync(true); };
   root.querySelectorAll('.xt button').forEach(b => b.onclick = () => go(b.dataset.t));
   cache = {};
@@ -103,7 +103,7 @@ async function mailBadge() {
     if (b) b.innerHTML = '信箱' + (r.pending ? '<span class="xtn">' + (r.flag ? '！' : '') + r.pending + '</span>' : '');
   } catch (e) {}
 }
-function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; clearInterval(roomTimer); ({all: overview, mail, room: rooms, qz: quizTab, q: questions, ro: roster, log: logs})[t](); }
+function go(t) { tab = t; root.querySelectorAll('.xt button').forEach(b => b.classList.toggle('xon', b.dataset.t === t)); root.scrollTop = 0; clearInterval(roomTimer); ({all: overview, coin: coins, mail, room: rooms, qz: quizTab, q: questions, ro: roster, log: logs})[t](); }
 
 /* ---------- 總表 ---------- */
 const STORY = {1: 9, 2: 9, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5};
@@ -128,6 +128,42 @@ async function overview() {
     }).join('') + '</tbody></table>';
   body().querySelectorAll('.xnm').forEach(b => b.onclick = () => person(+b.dataset.id, list.find(s => s.id === +b.dataset.id)));
   guestTags();
+}
+/* ---------- 金幣：每 300 枚換 1 次抽獎（老師幫學生換，剩下的留著） ---------- */
+const PRICE = 300;
+async function coins() {
+  loading();
+  let r, rd;
+  try { r = await call('/t/overview', {since: monday()}); } catch (e) { fail(e); return; }
+  try { rd = (await call('/t/redeems')).redeems || []; }
+  catch (e) { body().innerHTML = '<div class="xcard">' + (e.status === 404 ? 'xd-game 還沒更新，金幣兌換暫時不能用。' : '讀不到兌換紀錄（' + esc(e.message) + '）。') + '</div>'; return; }
+  let gs = new Set(); try { gs = new Set((await rcall('/t/room/guest/list')).guests.map(x => x.sid)); } catch (e) {}
+  const pro = {}, sp = {};
+  r.progress.forEach(x => { try { pro[x.sid] = JSON.parse(x.state); } catch (e) {} });
+  rd.forEach(x => sp[x.sid] = (sp[x.sid] || 0) + x.coins);
+  const calc = st => window.XDG && XDG.coinCalc ? XDG.coinCalc(st) : {per: {}, total: 0};
+  const list = r.students.filter(s => s.active).sort((a, b) => a.id - b.id);
+  const nm = id => { const s = r.students.find(x => x.id === id); return s ? s.name : '（已刪除）'; };
+  const info = {};
+  body().innerHTML = '<p class="xmut">每 300 枚換 1 次抽獎，換剩的金幣留著繼續存。學生在遊戲裡看到的數字，要重新打開遊戲才會更新。體驗帳號看得到金幣，但不能換。</p>' +
+    (list.length ? '<table><thead><tr><th>名字</th><th>一共拿到</th><th>已換</th><th>剩下</th><th>兌換</th></tr></thead><tbody>' + list.map(s => {
+      const c = calc(pro[s.id] || {}), used = sp[s.id] || 0, left = Math.max(0, c.total - used), can = Math.floor(left / PRICE), g = gs.has(s.id);
+      info[s.id] = {left, g};
+      const per = [1, 2, 3, 4, 5, 6, 7].filter(n => c.per[n]).map(n => '<span class="xcp">' + NUM[n - 1] + '・' + c.per[n] + '</span>').join('');
+      return '<tr><td><b>' + esc(s.name) + '</b>' + (g ? '<br><span class="xmut">體驗帳號</span>' : '') + (per ? '<div>' + per + '</div>' : '') + '</td><td>' + c.total + '</td><td>' + used + '</td><td><b>' + left + '</b></td><td>' +
+        (g ? '<span class="xmut">不能換</span>' : can ? [1, 2, 3].filter(d => d <= can).map(d => '<button class="xb" data-sid="' + s.id + '" data-d="' + d + '">換 ' + d + ' 次</button>').join('') + (can > 3 ? '<button class="xb xg" data-sid="' + s.id + '" data-d="' + can + '">全部換（' + can + ' 次）</button>' : '') : '<span class="xmut">還差 ' + (PRICE - left % PRICE) + ' 枚</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="xcard">名單裡還沒有孩子。</div>') +
+    '<h3>兌換紀錄</h3>' + (rd.length ? '<table><thead><tr><th>時間</th><th>名字</th><th>換了</th><th></th></tr></thead><tbody>' + rd.slice(0, 200).map(x => '<tr><td>' + dt(x.ts) + '</td><td>' + esc(nm(x.sid)) + '</td><td>' + x.draws + ' 次抽獎（' + x.coins + ' 枚）</td><td><button class="xb xr" data-u="' + x.id + '">撤銷</button></td></tr>').join('') + '</tbody></table>' : '<p class="xmut">還沒有兌換紀錄。</p>');
+  body().querySelectorAll('button[data-d]').forEach(b => b.onclick = async () => {
+    const sid = +b.dataset.sid, d = +b.dataset.d;
+    if (info[sid].g || info[sid].left < d * PRICE) return;
+    b.disabled = true;
+    try { await call('/t/redeem', {sid, draws: d}); toast(nm(sid) + '換了 ' + d + ' 次抽獎，扣 ' + d * PRICE + ' 枚'); coins(); }
+    catch (e) { b.disabled = false; toast('沒換成功：' + (e.status === 404 ? 'xd-game 還沒更新' : e.message)); }
+  });
+  body().querySelectorAll('button[data-u]').forEach(b => twice(b, '再按一次撤銷', async () => {
+    try { await call('/t/unredeem', {id: +b.dataset.u}); toast('撤銷了，金幣還給學生'); coins(); } catch (e) { toast('沒撤銷成功：' + e.message); }
+  }));
 }
 const EVT = {
   lock: e => '第' + NUM[e.n - 1] + '回打開「' + ['找一找', '動詞配對', '唸唸看', '巨人出題', '答一答'][e.d.li] + '」' + (e.d.first ? '' : '（再玩一次）'),

@@ -788,7 +788,8 @@ function chips() {
   if (W.lock) { c.innerHTML = ''; return; }
   const k = Math.min(5, locks()), done = (S().done || {})[W.n];
   c.innerHTML = (done ? '<span class="wchip wdone">🎉 第' + NUM[W.n - 1] + '回已完成・點牌子可以再玩任何一道鎖</span>' : '') + '<span class="wchip">牧羊袋<span class="sto">' + [0, 1, 2, 3, 4].map(i => '<span class="' + (X.lockOn(W.n, i) || done ? 'on' : '') + '"></span>').join('') + '</span></span>' +
-    '<span class="wchip">' + JOBS[jobK()].ic + ' ' + esc(skin() ? SKINS[skin()].name : jobName(jobK(), jobG())) + '</span>';
+    '<span class="wchip">' + JOBS[jobK()].ic + ' ' + esc(skin() ? SKINS[skin()].name : jobName(jobK(), jobG())) + '</span>' +
+    (X.CLon ? '' : '<span class="wchip wcoin">' + X.COINSVG + ' ' + X.coinsOf(W.n) + '／1000</span>');
 }
 
 /* ---------- 走到站點 ---------- */
@@ -1578,6 +1579,7 @@ async function sendStk(s) {
 /* ---------- 給 app.js 用 ---------- */
 window.XDW = {
   on, enter, _W: DBG ? W : null,
+  chips: () => { if (X.cur === 'walk' && W.n) chips(); },
   lock: li => { if (X.cur !== 'walk') enter(1, () => startLock(li)); else startLock(li); },
   reading: () => { if (X.cur !== 'walk') enter(1, () => startLock(5)); else startLock(5); },
   busy: () => X.cur === 'walk' && !!W.lock,

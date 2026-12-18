@@ -84,7 +84,7 @@ async function doLogin(pw) {
   let r;
   try { r = await api('/login', {pw}); }
   catch (e) { gateMsg(e.status === 401 ? '密碼不對，再試一次。' : e.status === 429 ? '試太多次了，請過 15 分鐘再試。' : '連不上網路，請檢查網路後再試。'); return; }
-  me = {role: r.role, sid: r.sid || 0, name: r.name || '', tok: r.tok, maxch: r.maxch || 8};
+  me = {role: r.role, sid: r.sid || 0, name: r.name || '', tok: r.tok, maxch: r.maxch || 8, spent: r.spent || 0};
   try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {}
   mergeState(r.state);
   if (r.role === 't') await teacherRoster();
@@ -106,8 +106,8 @@ async function start() {
   try { info = await api('/me', {tok: me.tok}); }
   catch (e) { if (e.status === 401) { try { localStorage.removeItem(AK); } catch (x) {} me = null; gate('expired'); return; } }
   if (info) {
-    const mc = info.maxch || 8;
-    if ((info.name && info.name !== me.name) || mc !== me.maxch) { if (info.name) me.name = info.name; me.maxch = mc; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
+    const mc = info.maxch || 8, sp = info.spent || 0;
+    if ((info.name && info.name !== me.name) || mc !== me.maxch || sp !== me.spent) { if (info.name) me.name = info.name; me.maxch = mc; me.spent = sp; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
     mergeState(info.state);
     if (info.key) KB = info.key;
     if (me.role === 't') await teacherRoster();
@@ -255,6 +255,8 @@ window.XD = {
   isTeacher: () => !!(me && me.role === 't'),
   /* 學生最多能玩到第幾回（8 是收成關，也就是全部開放） */
   maxch: () => (me && me.maxch) || 8,
+  /* 已經換掉的金幣（老師在後台兌換抽獎時記在 xd-game） */
+  spent: () => (me && me.spent) || 0,
   async setMaxch(v) {
     const r = await api('/t/cfg', {tok: me.tok, maxch: v});
     me.maxch = r.maxch; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {}

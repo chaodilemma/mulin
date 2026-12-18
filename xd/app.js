@@ -190,6 +190,8 @@ $('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
 function renderTitle() {
   const d = nGot();
   $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。第一回可以從頭玩到打開寶盒，也可以按「和朋友一起玩」。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (gotFinal() ? '，巨人也被你打倒了！' : '。') : '';
+  if (!$('#coinChip')) { $('#titleProg').insertAdjacentHTML('beforebegin', '<button class="coinchip" id="coinChip" aria-label="我的金幣"></button>'); $('#coinChip').onclick = () => { tab = 'coin'; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.t === 'coin')); openPocket('title'); }; }
+  coinRefresh();
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
     w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
@@ -275,6 +277,7 @@ function openMap() {
   cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : TCH && nDone() < 7 ? '可以出發' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : fCap && S.final ? '已完成，老師暫時關起來' : fCap && nDone() === 7 ? '老師還沒開放' : '集滿七枚印章才會開放') + '</span></span></button>');
   $('#camps').innerHTML = cards.join('');
   $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : fCap && S.final ? '收成關你已經完成了，老師暫時關起來，上課時再打開。' : fCap && nDone() === 7 ? '收成關老師還沒開放，上課時再一起打開。' : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  coinLogin();
   if (TCH && !$('#tcBtn')) {
     $('#map .bar').insertAdjacentHTML('afterend', '<button class="tcbar" id="tcBtn"><span class="tci">🎛</span><span>老師控制台<small>哪一回、哪一道鎖先關起來示範・學生能玩到第幾回</small></span></button>');
     $('#tcBtn').onclick = teacherPanel;
@@ -318,6 +321,7 @@ function enterCamp(n, after) {
 function lockCount() { return CL.on ? 0 : (S.locks[N] || 0); }
 function renderCamp() {
   const k = lockCount(), done = !CL.on && S.done[N];
+  coinRefresh();
   $('#chestImg').src = done ? 'img/chest_open.webp' : 'img/chest.webp';
   $('#chestImg').classList.toggle('glow', !!done);
   const box = $('#chestBox'); box.querySelectorAll('.lk').forEach(x => x.remove());
@@ -380,9 +384,12 @@ function openStory() {
   vids.forEach(v => {
     const k = v.dataset.k, box = v.closest('.vc');
     v.addEventListener('play', () => { stopVoice(); bgm.pause(); vids.forEach(x => { if (x !== v && !x.paused) x.pause(); }); });
+    watchTrack(v);
     if (k === 'mv') {
       v.addEventListener('ended', () => {
-        if (CL.on || (S.mv || {})[n]) return;
+        if (CL.on) return;
+        if (watchedEnough(v)) award(n, c => { c.mv = 1; }, '看完音樂劇');
+        if ((S.mv || {})[n]) return;
         S.mv = S.mv || {}; S.mv[n] = 1; save(); rec('mv', n); const i = $('#mvi'); i.className = 'ok'; i.textContent = '✓';
       });
       return;
@@ -410,6 +417,7 @@ function openStory() {
     v.addEventListener('ended', () => {
       if (CL.on) return;
       if (lim(n, k) && maxT < (v.duration || 0) - 2.5) return;
+      if (watchedEnough(v)) award(n, c => { (c.st = c.st || {})[k] = 1; }, '看完一段讀一讀');
       const s = (S.story = S.story || {}), m = (s[n] = s[n] || {}), was = stDone(n);
       if (!m[k]) { m[k] = 1; save(); rec('story', n, {p: +k}); const i = box.querySelector('.vh i'); i.className = 'ok'; i.textContent = '✓'; const l = box.querySelector('.lim'); if (l) l.textContent = ''; }
       prog();
@@ -695,6 +703,7 @@ function readingDone() {
   S.read = S.read || {};
   const prev = S.read[n] || 0; if (g > prev) S.read[n] = g; save();
   rec('read', n, {g, f: P.first || []});
+  { const lv = {'金': 3, '銀': 2, '銅': 1}[badgeOf(g)] || 0; award(n, c => { if (lv > (c.rd || 0)) c.rd = lv; review(c, n); }, '閱讀挑戰'); }
   const bd = badgeOf(g);
   const d = ov('<div class="vine lg">' + grapeSVG(g) + '</div><h2>' + (bd ? '得到' + bd + '牌閱讀徽章！' : '你種出了 ' + g + ' 顆葡萄') + '</h2>' + (bd ? medalSVG(bd) : '') +
     '<p>這一串有 ' + g + '／17 顆葡萄' + (prev ? '，之前最高 ' + prev + ' 顆' : '') + '。' + (bd === '金' ? '' : '第一次就選對才會長葡萄，再挑戰一次吧！') + '</p>' +
@@ -722,6 +731,7 @@ async function lockDone() {
   let first;
   if (TCH) { const m = tlm(n); first = !(m >> li & 1); S.tl = S.tl || {}; S.tl[n] = m | 1 << li; S.locks[n] = pc(S.tl[n]); save(); }
   else { first = (S.locks[n] || 0) === li; if (first) { S.locks[n] = li + 1; save(); } }
+  award(n, c => { c.lk = c.lk || {}; c.lk[li] = 1; if (kn(c.lk) >= 5) c.bx = 1; review(c, n); }, '打開' + '①②③④⑤'[li]);
   rec('lock', n, {li, first});
   const k = S.locks[n] || 0;
   const d = ov('<img class="art" src="img/bag.webp" alt="牧羊袋" style="width:min(40%,180px)"><h2>' + (first ? '一道鎖開了！' : '這道鎖又開了一次！') + '</h2><p>牧羊袋裡有 ' + Math.min(k, 5) + ' 顆光滑的石頭。</p><div class="bagline" style="justify-content:center;color:var(--ink)"><span class="sto">' + [0,1,2,3,4].map(i => '<span class="' + (lockOn(n, i) ? 'on' : '') + (i === li && first ? ' drop' : '') + '" style="width:30px;height:24px;background:' + (lockOn(n, i) ? 'radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%)' : '#e4d3ad') + ';border-radius:50%;display:inline-block"></span>').join('') + '</span></div><div class="row"><button class="btn" id="ovb">' + (k >= 5 && !S.done[n] ? '五顆到齊，打開寶盒！' : '回到寶盒') + '</button></div>');
@@ -738,7 +748,9 @@ async function openChest() {
   const img = d.querySelector('#oc'); img.src = 'img/chest_open.webp'; img.classList.remove('shake'); img.classList.add('glow', 'drop');
   d.querySelector('h2').textContent = '寶盒打開囉！'; d.querySelector('p').textContent = '裡面有一枚印章，還有一段音樂劇。';
   sfx('open'); await gv('g17');
-  S.done[n] = true; S.unlock = GUEST ? 0 : n < 7 ? n + 1 : 8; save();
+  S.done[n] = true; S.unlock = GUEST ? 0 : n < 7 ? n + 1 : 8;
+  if (!CL.on) { S.coin = S.coin || {}; (S.coin[n] = S.coin[n] || {}).d0 = dkey(); }
+  save();
   rec('chest', n);
   d = ov('<div class="slam" style="width:min(60%,240px);margin:0 auto">' + stampSVG(n, true) + '</div><h2>第' + NUM[n - 1] + '回的寶貝：' + esc(c.treasure) + '</h2><p>新的字卡、人物和故事相簿，也一起收進口袋了。</p><div class="row"><button class="btn" id="gf">看看寶盒裡的禮物</button></div>');
   sfx('stamp'); gv('g18');
@@ -817,6 +829,7 @@ function allCards() {
 }
 function renderTab() {
   const pk = $('#pk');
+  if (tab === 'coin') { pk.innerHTML = coinPage(); return; }
   if (tab === 'stamp') {
     pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, got(c.n)) + '</div>').join('') + '</div>' + (gotFinal() ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
       (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n] && inCap(c.n)) + '</div>').join('') + '</div>' +
@@ -1251,6 +1264,7 @@ function openLetter(n, fresh) {
       try { localStorage.removeItem(DK(n)); } catch (e) {}
       MB.threads[n] = (MB.threads[n] || []).concat(r.msgs || []);
       sfx('chime'); rec('mail', n, {len: [...t].length});
+      if (n) award(n, c => { c.pt = 1; }, '寫信給子蘇老師');
       const ids = new Set((r.msgs || []).map(m => m.id)), xm = (r.msgs || []).find(m => m.who === 'x');
       if (n && r.first && !(S.post || {})[n]) {
         S.post = S.post || {}; S.post[n] = 1; save();
@@ -1517,6 +1531,7 @@ function roomDone(st, pn, host) {
   if (win && RM.awarded !== key) {
     RM.awarded = key;
     if (!(S.coop || {})[n]) { S.coop = S.coop || {}; S.coop[n] = 1; save(); fresh = true; RM.fresh = key; }
+    award(n, c => { c.fr = 1; }, '和朋友一起玩');
     rec('coop', n, {k: st.stones, m: RM.mem.filter(m => m.role !== 't').length});
   }
   pn.innerHTML = (win ? '<div class="' + (fresh ? 'slam ' : '') + 'rcoop">' + coopSVG(n, true) + '</div><h2 class="rh">五顆石頭到齊，寶盒打開了！</h2><p>' + (RM.fresh === key ? '第' + NUM[n - 1] + '回的「同伴印章」收進口袋了。' : '大家一起又開了一次寶盒！') + '</p>'
@@ -1718,6 +1733,7 @@ function renderDuel(st, pn) {
       RM.dawarded = ak;
       S.duel = S.duel || {}; S.duelw = S.duelw || {};
       if (!S.duel[n] || (place === 1 && !S.duelw[n])) { S.duel[n] = 1; if (place === 1) S.duelw[n] = 1; save(); fresh = true; RM.dfresh = ak; }
+      award(n, c => { c.fr = 1; }, '和朋友一起玩');
       rec('duel', n, {p: place, m: Object.keys(st.pl).length, t: Math.round((me.done - st.t0) / 1000), ng: me.ng});
       sfx('stamp');
     }
@@ -2046,6 +2062,76 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.XDRoom = {rcall, RAPI};
 guestCheck();
 
+/* ---------- 金幣：每一回最多 1000 枚，每 300 枚可以在上課時請老師換 1 次抽獎（2026-12-18 上線，之前做過的不補發） ---------- */
+const COIN = {lg: 20, lgMax: 5, st: 200, mv: 100, lk: 40, bx: 50, rd: [0, 50, 100, 150], rv: 100, pt: 50, fr: 50, price: 300};
+const dkey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const kn = o => Object.keys(o || {}).length;
+const coinsIn = (c, n) => !c ? 0 :
+  Math.min(COIN.lgMax, kn(c.lg)) * COIN.lg + Math.round(COIN.st * Math.min(kn(c.st), STORY[n]) / STORY[n]) + (c.mv ? COIN.mv : 0) +
+  Math.min(5, kn(c.lk)) * COIN.lk + (c.bx ? COIN.bx : 0) + (COIN.rd[c.rd || 0] || 0) + (c.rv ? COIN.rv : 0) + (c.pt ? COIN.pt : 0) + (c.fr ? COIN.fr : 0);
+const coinCalc = st => { const per = {}; let total = 0; CH.forEach(ch => { per[ch.n] = coinsIn(((st || {}).coin || {})[ch.n], ch.n); total += per[ch.n]; }); return {per, total}; };
+const coinsOf = n => coinsIn((S.coin || {})[n], n);
+const coinSpent = () => window.XD && XD.spent ? XD.spent() : 0;
+const coinLeft = () => Math.max(0, coinCalc(S).total - coinSpent());
+const COINSVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f6c843" stroke="#b7791f" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="#f9d96a" stroke="#c98b1c" stroke-width="1.2"/><path d="M8.6 10.2a3.8 3.8 0 0 1 3.4-2.4" stroke="#fff6cf" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
+let popN = 0;
+function coinPop(g, why) {
+  const d = document.createElement('div'); d.className = 'coinpop'; d.style.top = (11 + (popN++ % 3) * 8) + '%';
+  d.setAttribute('role', 'status');
+  d.innerHTML = COINSVG + '<b>+' + g + '</b>' + (why ? '<span>' + esc(why) + '</span>' : '');
+  document.body.appendChild(d);
+  setTimeout(() => { d.remove(); popN = Math.max(0, popN - 1); }, 2300);
+  coinRefresh();
+}
+function coinRefresh() {
+  const c = $('#coinChip'); if (c) c.innerHTML = COINSVG + '<span>金幣 <b>' + coinLeft() + '</b></span>';
+  const cc = $('#campCoin'); if (cc) { cc.hidden = CL.on || !N; if (!cc.hidden) cc.innerHTML = COINSVG + '這一回 <b>' + coinsOf(N) + '</b>／1000 枚・口袋裡有 ' + coinLeft() + ' 枚'; }
+  if (window.XDW && XDW.chips) XDW.chips();
+}
+/* 拿金幣：fn 把這一回的紀錄改好，多出來的就是這次拿到的 */
+function award(n, fn, why) {
+  if (CL.on || !n || !CH[n - 1]) return 0;
+  S.coin = S.coin || {}; const c = S.coin[n] = S.coin[n] || {};
+  const before = coinsIn(c, n); fn(c); const g = coinsIn(c, n) - before;
+  if (g > 0) { save(); coinPop(g, why); }
+  return g;
+}
+/* 複習：寶盒打開那天以外的日子，再回來玩鎖或閱讀挑戰 */
+const review = (c, n) => { if (S.done[n] && c.d0 !== dkey()) c.rv = 1; };
+function coinLogin() {
+  if (CL.on || !window.XD) return;
+  let cur = 1; for (let n = 7; n >= 1; n--) if (isOpen(n)) { cur = n; break; }
+  award(cur, c => { c.lg = c.lg || {}; if (!c.lg[dkey()] && kn(c.lg) < COIN.lgMax) c.lg[dkey()] = 1; }, '今天登入');
+}
+/* 小金幣：看影片時真的有在播的秒數（快轉、拖曳不算） */
+function watchTrack(v) {
+  v.addEventListener('timeupdate', () => { const t = v.currentTime, d = t - (v._lt == null ? t : v._lt); if (d > 0 && d < 1.6) v._w = (v._w || 0) + d; v._lt = t; });
+  v.addEventListener('seeking', () => { v._lt = v.currentTime; });
+}
+const watchedEnough = v => (v._w || 0) >= (v.duration || 0) * .85;
+function coinPage() {
+  const tot = coinCalc(S).total, sp = coinSpent(), left = Math.max(0, tot - sp);
+  const rows = CH.filter(c => isOpen(c.n) || coinsOf(c.n) > 0).map(ch => {
+    const n = ch.n, c = (S.coin || {})[n] || {}, rd = c.rd || 0;
+    const it = [
+      ['登入', Math.min(COIN.lgMax, kn(c.lg)) * COIN.lg, COIN.lg * COIN.lgMax, '每天 20 枚，最多 5 天（' + Math.min(COIN.lgMax, kn(c.lg)) + '／5 天）'],
+      ['讀一讀短片', Math.round(COIN.st * Math.min(kn(c.st), STORY[n]) / STORY[n]), COIN.st, '每段從頭看到尾（' + Math.min(kn(c.st), STORY[n]) + '／' + STORY[n] + ' 段）'],
+      ['音樂劇', c.mv ? COIN.mv : 0, COIN.mv, '看到最後'],
+      ['五道鎖', Math.min(5, kn(c.lk)) * COIN.lk, COIN.lk * 5, '每道 40 枚（' + Math.min(5, kn(c.lk)) + '／5 道）'],
+      ['寶盒獎勵', c.bx ? COIN.bx : 0, COIN.bx, '五道鎖都拿到金幣'],
+      ['閱讀挑戰', COIN.rd[rd], COIN.rd[3], rd ? '已經拿到' + ['', '銅', '銀', '金'][rd] + '牌' : '銅牌 50、銀牌 100、金牌 150'],
+      ['複習', c.rv ? COIN.rv : 0, COIN.rv, '寶盒打開後，隔天以後再回來玩鎖或閱讀挑戰'],
+      ['寫信給子蘇老師', c.pt ? COIN.pt : 0, COIN.pt, '寄出一封信'],
+      ['和朋友一起玩', c.fr ? COIN.fr : 0, COIN.fr, '和朋友開寶盒，或對戰打倒巨人']
+    ];
+    return '<h3 class="ptitle">第' + NUM[n - 1] + '回・' + esc(ch.place) + '<span class="cpn">' + coinsOf(n) + '／1000</span></h3><div class="ctab">' +
+      it.map(x => '<div class="' + (x[1] >= x[2] ? 'ok' : '') + '"><b>' + (x[1] >= x[2] ? '✓ ' : '') + x[0] + '</b><small>' + esc(x[3]) + '</small><span>' + x[1] + '／' + x[2] + '</span></div>').join('') + '</div>';
+  }).join('');
+  return '<div class="csum"><div class="big">' + COINSVG + '<b>' + left + '</b><span>現在有的金幣</span></div><div><b>' + tot + '</b><span>一共拿到</span></div><div><b>' + sp + '</b><span>已經換掉</span></div></div>' +
+    '<p class="mn" style="text-align:center">' + (GUEST ? '體驗帳號也能拿金幣。成為正式學員，每 300 枚就能在上課時請老師換 1 次抽獎。' : '每 300 枚，上課時可以請老師換 1 次抽獎；換剩的會留著，繼續存。' + (left >= COIN.price ? '你現在可以換 <b>' + Math.floor(left / COIN.price) + '</b> 次！' : '再拿 ' + (COIN.price - left % COIN.price) + ' 枚，就能換 1 次。')) + '</p>' +
+    '<p class="mn" style="text-align:center">每一回最多拿 1000 枚，同一件事在同一回只算一次。</p>' + rows;
+}
+
 /* ---------- 老師帳號：預設全部過關；控制台可以把某一回、某一道鎖關起來示範 ---------- */
 function tSet(n, m, open) {
   const was = !!S.done[n];
@@ -2112,7 +2198,7 @@ window.XDG = {
   save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
   needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
   isTeacher: () => !!(window.XD && XD.isTeacher()),
-  lockOn, nextLi, got,
+  lockOn, nextLi, got, coinsOf, coinLeft, coinCalc, COINSVG,
   grapeSVG, matHtml, othersHtml,
   judge: () => {},
   lockDone(n, li) { N = n; P = {n, li, list: [], i: 0}; lockDone(); },
@@ -2121,5 +2207,6 @@ window.XDG = {
 (() => { const s = document.createElement('script'); s.src = 'walk.js?v=' + (window.XD_V || 1); document.body.appendChild(s); })();
 
 renderTitle(); show('title');
+setTimeout(coinLogin, 900);
 setTimeout(helpAuto, 600);
 }
