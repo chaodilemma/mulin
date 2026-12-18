@@ -192,13 +192,14 @@ let st = 0, lastS = null;
 /* 存到雲端前，先把雲端那份合進來，別的裝置拿到的東西才不會被蓋掉 */
 let pushing = false, again = false;
 async function pushState() {
-  if (!lastS || !me || me.role !== 's') return;
+  if (!lastS || !me || (me.role !== 's' && me.role !== 't')) return;
   if (pushing) { again = true; return; }
   pushing = true; again = false;
   try {
     let s = lastS;
     const info = await api('/me', {tok: me.tok});
-    if (info && info.state && info.state.s) s = mergeObj(s, info.state.s, true);
+    /* 老師帳號只有一份，直接用這台的（老師可以重設進度，不能被雲端合回去） */
+    if (me.role === 's' && info && info.state && info.state.s) s = mergeObj(s, info.state.s, true);
     const ts = Math.max(now(), ((info && info.state && info.state.ts) || 0) + 1);
     await api('/save', {tok: me.tok, ts, state: s});
   } catch (e) { if (e.status !== 401) { clearTimeout(st); st = setTimeout(pushState, 15000); } }

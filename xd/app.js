@@ -303,16 +303,16 @@ function renderCamp() {
   $('#chestImg').classList.toggle('glow', !!done);
   const box = $('#chestBox'); box.querySelectorAll('.lk').forEach(x => x.remove());
   if (!done) LKP.forEach((p, i) => { if (CL.on ? CL.locks[i] : i < k) { const d = document.createElement('span'); d.className = 'lk done'; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; box.appendChild(d); } });
-  const gate = needStory(N), sr = stRead(N), sOk = stDone(N);
+  const gate = needStory(N), sr = stRead(N), sOk = stDone(N), tch = !!(window.XD && XD.isTeacher());
   $('#steps').innerHTML = '<button class="sp sty' + (CL.on ? '' : sOk ? ' done' : gate ? ' now' : '') + '" id="stBtn"><i>' + (!CL.on && sOk ? '✓' : '讀') + '</i>讀故事' + (CL.on ? '' : '<small>' + sr + '/' + STORY[N] + '</small>') + '</button>' + LOCKS.map((L, i) => {
-    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done && !gate ? 'now' : done ? 'done' : 'lock';
+    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done && !gate ? 'now' : done ? 'done' : tch ? '' : 'lock';
     return '<button class="sp ' + st + '" data-i="' + i + '"><i>' + (st === 'done' ? '✓' : i + 1) + '</i>' + L.name + '</button>';
   }).join('');
   $('#stBtn').onclick = openStory;
   $('#steps').querySelectorAll('.sp[data-i]').forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
     if (needStory(N)) { nope(b, '先讀故事：每一段都看完，寶盒才打得開。'); return; }
-    if (!CL.on && i > k) { nope(b, '一道一道來，先打開第' + NUM[k] + '道鎖。'); return; }
+    if (!CL.on && i > k && !tch) { nope(b, '一道一道來，先打開第' + NUM[k] + '道鎖。'); return; }
     startLock(i);
   });
   const c = CH[N - 1], rb = $('#readBtn'), best = (S.read || {})[N] || 0;
@@ -699,7 +699,8 @@ async function lockDone() {
     sfx('clink'); d.querySelector('#ovb').onclick = () => { if (all) classChest(); else { ovOff(); enterCamp(n); } };
     return;
   }
-  const first = (S.locks[n] || 0) === li;
+  /* 老師不用一道一道開：開了第幾道，就記到第幾道 */
+  const first = window.XD && XD.isTeacher() ? li >= (S.locks[n] || 0) : (S.locks[n] || 0) === li;
   if (first) { S.locks[n] = li + 1; save(); }
   rec('lock', n, {li, first});
   const k = S.locks[n] || 0;
@@ -2031,6 +2032,7 @@ window.XDG = {
   get S() { return S; }, get token() { return token; }, get muted() { return muted; }, get cur() { return cur; }, get CLon() { return CL.on; },
   save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
   needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
+  isTeacher: () => !!(window.XD && XD.isTeacher()),
   grapeSVG, matHtml, othersHtml,
   judge: () => {},
   lockDone(n, li) { N = n; P = {n, li, list: [], i: 0}; lockDone(); },
