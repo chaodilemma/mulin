@@ -79,8 +79,14 @@ const rec = (type, n, data) => { if (window.XD && !CL.on) XD.ev(type, n, data); 
 const TCH = !!(window.XD && XD.isTeacher());
 /* 學生最多能玩到第幾回：老師在控制台設定（8 是收成關，也就是全部開放） */
 const MAXCH = () => (window.XD && XD.maxch ? XD.maxch() : 8);
-const tLater = n => !TCH && !GUEST && !!S.done[n - 1] && n > MAXCH() && !S.done[n];
-const isOpen = n => TCH || n === 1 || (!GUEST && ((!!S.done[n - 1] && n <= MAXCH()) || !!S.done[n]));
+/* 超過上限的回一律鎖住（8 是收成關），已經打開過的也一樣；口袋裡那幾回的東西也先藏起來 */
+const inCap = n => TCH || n <= MAXCH();
+const capped = n => !TCH && !GUEST && n > MAXCH();
+const got = n => !!S.done[n] && inCap(n);
+const gotFinal = () => !!S.final && inCap(8);
+const nGot = () => CH.filter(c => got(c.n)).length;
+const tLater = n => capped(n) && !!S.done[n - 1] && !S.done[n];
+const isOpen = n => TCH || n === 1 || (!GUEST && !!S.done[n - 1] && n <= MAXCH());
 /* 老師帳號每道鎖可以個別開關（S.tl 用五個位元記），學生照順序開（S.locks 記開了幾道） */
 const pc = m => [0, 1, 2, 3, 4].reduce((a, i) => a + (m >> i & 1), 0);
 const tlm = n => S.tl && S.tl[n] != null ? S.tl[n] : (1 << Math.min(5, (S.locks || {})[n] || 0)) - 1;
@@ -182,8 +188,8 @@ document.addEventListener('click', e => {
 /* ---------- 封面 ---------- */
 $('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
 function renderTitle() {
-  const d = nDone();
-  $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。第一回可以從頭玩到打開寶盒，也可以按「和朋友一起玩」。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (S.final ? '，巨人也被你打倒了！' : '。') : '';
+  const d = nGot();
+  $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。第一回可以從頭玩到打開寶盒，也可以按「和朋友一起玩」。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (gotFinal() ? '，巨人也被你打倒了！' : '。') : '';
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
     w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
@@ -252,7 +258,7 @@ function openMap() {
   mi.querySelectorAll('.mk,.mapxm').forEach(x => x.remove());
   const next = CH.find(c => isOpen(c.n) && !S.done[c.n]);
   CH.forEach(c => {
-    const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
+    const st = capped(c.n) ? 'lock' : S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
     const b = document.createElement('button');
     b.className = 'mk ' + st; b.style.left = c.pos[0] * 100 + '%'; b.style.top = c.pos[1] * 100 + '%';
     b.innerHTML = (st === 'done' ? '✓' : NUM[c.n - 1]) + '<span class="lb">' + esc(c.place) + '</span>';
@@ -261,14 +267,14 @@ function openMap() {
     mi.appendChild(b);
   });
   const cards = CH.map(c => {
-    const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
-    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : GUEST ? '正式學員才能玩' : tLater(c.n) ? '老師還沒開放' : '還沒開放';
+    const st = capped(c.n) ? 'lock' : S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
+    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : GUEST ? '正式學員才能玩' : capped(c.n) && S.done[c.n] ? '已完成，老師暫時關起來' : tLater(c.n) ? '老師還沒開放' : '還沒開放';
     return '<button class="cc ' + st + '" data-n="' + c.n + '"><img src="img/b/' + c.cover + '.webp" alt="" loading="lazy"><span class="t"><small>第' + NUM[c.n - 1] + '回・' + esc(c.place) + '</small><b>' + esc(c.title) + '</b><span class="st">' + lab + '</span></span></button>';
   });
-  const fin = TCH || (nDone() === 7 && MAXCH() >= 8), fLater = !TCH && !GUEST && nDone() === 7 && MAXCH() < 8;
-  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : TCH && nDone() < 7 ? '可以出發' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : fLater ? '老師還沒開放' : '集滿七枚印章才會開放') + '</span></span></button>');
+  const fCap = capped(8), fin = TCH || (nDone() === 7 && !fCap);
+  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : TCH && nDone() < 7 ? '可以出發' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : fCap && S.final ? '已完成，老師暫時關起來' : fCap && nDone() === 7 ? '老師還沒開放' : '集滿七枚印章才會開放') + '</span></span></button>');
   $('#camps').innerHTML = cards.join('');
-  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : fLater ? '收成關老師還沒開放，上課時再一起打開。' : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : fCap && S.final ? '收成關你已經完成了，老師暫時關起來，上課時再打開。' : fCap && nDone() === 7 ? '收成關老師還沒開放，上課時再一起打開。' : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
   if (TCH && !$('#tcBtn')) {
     $('#map .bar').insertAdjacentHTML('afterend', '<button class="tcbar" id="tcBtn"><span class="tci">🎛</span><span>老師控制台<small>哪一回、哪一道鎖先關起來示範・學生能玩到第幾回</small></span></button>');
     $('#tcBtn').onclick = teacherPanel;
@@ -276,12 +282,12 @@ function openMap() {
   mailSync();
   setTimeout(() => {
     if (!S.seen.map) { S.seen.map = 1; save(); gv('g01'); }
-    else if (S.unlock) { const u = S.unlock; S.unlock = 0; save(); gv(u === 8 ? 'g22' : 'g21'); }
+    else if (S.unlock) { const u = S.unlock; S.unlock = 0; save(); if (inCap(u)) gv(u === 8 ? 'g22' : 'g21'); }
   }, 500);
 }
 function nope(el, t) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('whoosh'); bubble('xm', t); setTimeout(() => bubble(null), 2600); }
 function goCamp(n, el) {
-  if (!isOpen(n)) { nope(el, GUEST ? GLOCK : tLater(n) ? '這一回老師還沒開放，上課時再一起打開。' : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
+  if (!isOpen(n)) { nope(el, GUEST ? GLOCK : capped(n) && S.done[n] ? '這一回你已經完成了，老師暫時關起來，上課時再打開。' : tLater(n) ? '這一回老師還沒開放，上課時再一起打開。' : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
   enterCamp(n);
 }
 
@@ -788,7 +794,7 @@ let pocketFrom = 'title', tab = 'stamp';
 function openPocket(from) {
   pocketFrom = from === 'pocket' ? pocketFrom : from;
   show('pocket');
-  const d = nDone();
+  const d = nGot();
   $('#pocketSum').textContent = d ? '已經蓋了 ' + d + ' 枚印章，收了 ' + allCards().length + ' 張字卡。' : '打開第一個寶盒，口袋就會開始裝東西。';
   renderTab();
   if (!S.seen.pocket && d) { S.seen.pocket = 1; save(); gv('g19'); }
@@ -798,7 +804,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return
 function allCards() {
   const m = new Map();
   CH.forEach(c => {
-    if (!S.done[c.n]) return;
+    if (!got(c.n)) return;
     const add = (ch_, mean) => {
       const s = c.sent.find(x => x.wy.includes(ch_));
       if (!m.has(ch_)) m.set(ch_, {c: ch_, list: []});
@@ -812,30 +818,30 @@ function allCards() {
 function renderTab() {
   const pk = $('#pk');
   if (tab === 'stamp') {
-    pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, !!S.done[c.n]) + '</div>').join('') + '</div>' + (S.final ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
-      (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n]) + '</div>').join('') + '</div>' +
-        '<h3 class="ptitle">同伴印章</h3><p class="mn" style="text-align:center">和朋友一起玩，湊齊五顆石頭，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + coopSVG(c.n, !!(S.coop || {})[c.n]) + '</div>').join('') + '</div>' +
-        '<h3 class="ptitle">對戰印章</h3><p class="mn" style="text-align:center">和朋友比賽，打倒自己的巨人，就會蓋上一枚；拿過第一名，印章上多一頂皇冠。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + duelSVG(c.n, !!(S.duel || {})[c.n], !!(S.duelw || {})[c.n]) + '</div>').join('') + '</div>' : '');
+    pk.innerHTML = '<div class="stamps">' + CH.map(c => '<div class="stampc">' + stampSVG(c.n, got(c.n)) + '</div>').join('') + '</div>' + (gotFinal() ? '<p class="exp" style="text-align:center;font-size:18px">收成關完成：巨人倒下了！</p>' : '') +
+      (isKid() ? '<h3 class="ptitle">小信差郵戳</h3><p class="mn" style="text-align:center">每一回寄出第一封信給子蘇老師，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + postSVG(c.n, !!(S.post || {})[c.n] && inCap(c.n)) + '</div>').join('') + '</div>' +
+        '<h3 class="ptitle">同伴印章</h3><p class="mn" style="text-align:center">和朋友一起玩，湊齊五顆石頭，就會蓋上一枚。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + coopSVG(c.n, !!(S.coop || {})[c.n] && inCap(c.n)) + '</div>').join('') + '</div>' +
+        '<h3 class="ptitle">對戰印章</h3><p class="mn" style="text-align:center">和朋友比賽，打倒自己的巨人，就會蓋上一枚；拿過第一名，印章上多一頂皇冠。</p><div class="stamps posts">' + CH.map(c => '<div class="stampc">' + duelSVG(c.n, !!(S.duel || {})[c.n] && inCap(c.n), !!(S.duelw || {})[c.n]) + '</div>').join('') + '</div>' : '');
   } else if (tab === 'card') {
     const cs = allCards();
     pk.innerHTML = cs.length ? '<div class="cards">' + cs.map((x, i) => '<button class="card" data-i="' + i + '"><span class="c">' + esc(x.c) + '</span><span class="m">' + esc(x.list[x.list.length - 1].mean) + '</span><span class="w">第' + x.list.map(l => NUM[l.n - 1]).join('、') + '回</span>' + (x.list.length > 1 ? '<span class="of">老朋友</span>' : '') + '<span class="s">' + x.list.map(l => '第' + NUM[l.n - 1] + '回：' + esc(l.mean) + '<br>' + esc(l.s)).join('<br>') + '</span></button>').join('') + '</div>' : '<p class="empty">打開寶盒，學過的文言字就會變成字卡收在這裡。</p>';
     pk.querySelectorAll('.card').forEach(b => b.onclick = () => b.classList.toggle('flip'));
   } else if (tab === 'dex') {
     const ks = Object.keys(STK).sort((a, b) => STK[a].n - STK[b].n);
-    pk.innerHTML = '<div class="dex">' + ks.map(k => { const on = !!S.done[STK[k].n]; return '<button class="dx ' + (on ? '' : 'lock') + '" data-k="' + k + '"><img src="img/s/' + k + '.webp" alt="" loading="lazy"><b>' + (on ? esc(STK[k].name) : '第' + NUM[STK[k].n - 1] + '回解鎖') + '</b></button>'; }).join('') + '</div>';
+    pk.innerHTML = '<div class="dex">' + ks.map(k => { const on = got(STK[k].n); return '<button class="dx ' + (on ? '' : 'lock') + '" data-k="' + k + '"><img src="img/s/' + k + '.webp" alt="" loading="lazy"><b>' + (on ? esc(STK[k].name) : '第' + NUM[STK[k].n - 1] + '回解鎖') + '</b></button>'; }).join('') + '</div>';
     pk.querySelectorAll('.dx').forEach(b => b.onclick = () => {
       const k = b.dataset.k, s = STK[k];
-      if (!S.done[s.n]) { nope(b, '打開第' + NUM[s.n - 1] + '回的寶盒，就會認識他。'); return; }
+      if (!got(s.n)) { nope(b, S.done[s.n] ? '老師開放第' + NUM[s.n - 1] + '回以後，他就會回來。' : '打開第' + NUM[s.n - 1] + '回的寶盒，就會認識他。'); return; }
       const d = ov('<img class="art" src="img/s/' + k + '.webp" alt="" style="max-height:44dvh;width:auto"><h2>' + esc(s.name) + '</h2><p>' + esc(s.cap) + '</p><div class="row"><button class="btn" id="ovb">收好</button></div>');
       d.querySelector('#ovb').onclick = ovOff;
     });
   } else if (tab === 'gift') {
-    pk.innerHTML = '<div class="dex">' + GIFT.map((g, i) => S.done[i + 1] ? '<button class="dx" data-g="' + (i + 1) + '"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>' + esc(g.name) + '</b><span>' + esc(g.item) + '</span></button>' : '<div class="dx lock"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>第' + NUM[i] + '回的禮物</b></div>').join('') + '</div>';
+    pk.innerHTML = '<div class="dex">' + GIFT.map((g, i) => got(i + 1) ? '<button class="dx" data-g="' + (i + 1) + '"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>' + esc(g.name) + '</b><span>' + esc(g.item) + '</span></button>' : '<div class="dx lock"><img src="img/gift/g' + (i + 1) + '.webp" alt=""><b>第' + NUM[i] + '回的禮物</b></div>').join('') + '</div>';
     pk.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const n = +b.dataset.g, d = ov(giftHtml(n, true) + '<div class="row"><button class="btn" id="ovb">收好</button></div>'); d.querySelector('#ovb').onclick = ovOff; });
   } else if (tab === 'grape') {
     pk.innerHTML = '<div class="grapes">' + CH.map(c => { const g = (S.read || {})[c.n] || 0, bd = badgeOf(g); return '<div class="gc"><b>第' + NUM[c.n - 1] + '回</b><div class="vine sm">' + grapeSVG(g) + '</div>' + (c.reading ? (g ? '<span>' + g + '／17 顆</span>' + (bd ? medalSVG(bd, 56) : '') : '<span>還沒挑戰</span>') : '<span>準備中</span>') + '</div>'; }).join('') + '</div><p class="mn" style="text-align:center">閱讀挑戰第一次就選對才會長葡萄：簡單一顆、中等兩顆、困難三顆。9 顆銅牌、13 顆銀牌、17 顆金牌。</p>';
   } else {
-    pk.innerHTML = '<div class="album">' + CH.map(c => c.album.map(a => S.done[c.n] ? '<button data-a="' + a + '"><img src="img/b/' + a + '.webp" alt="第' + NUM[c.n - 1] + '回插圖" loading="lazy"></button>' : '<div class="lockp">第' + NUM[c.n - 1] + '回打開後解鎖</div>').join('')).join('') + '</div>';
+    pk.innerHTML = '<div class="album">' + CH.map(c => c.album.map(a => got(c.n) ? '<button data-a="' + a + '"><img src="img/b/' + a + '.webp" alt="第' + NUM[c.n - 1] + '回插圖" loading="lazy"></button>' : '<div class="lockp">第' + NUM[c.n - 1] + '回打開後解鎖</div>').join('')).join('') + '</div>';
     pk.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const d = ov('<img class="tease" src="img/b/' + b.dataset.a + '.webp" alt=""><div class="row"><button class="btn" id="ovb">關閉</button></div>'); d.querySelector('#ovb').onclick = ovOff; });
   }
 }
@@ -2106,7 +2112,7 @@ window.XDG = {
   save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
   needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
   isTeacher: () => !!(window.XD && XD.isTeacher()),
-  lockOn, nextLi,
+  lockOn, nextLi, got,
   grapeSVG, matHtml, othersHtml,
   judge: () => {},
   lockDone(n, li) { N = n; P = {n, li, list: [], i: 0}; lockDone(); },

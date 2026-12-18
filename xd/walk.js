@@ -266,7 +266,7 @@ const W = {n: 1, me: {x: SPAWN.x, y: SPAWN.y, face: 1}, target: null, tapObj: nu
 const S = () => X.S;
 const job = () => { const j = S().wjob || {}; let k = '', t = -1; for (const x in j) if (j[x] > t) { t = j[x]; k = x; } return k; };
 const skin = () => { const j = S().wskin || {}; let k = '', t = -1; for (const x in j) if (j[x] > t) { t = j[x]; k = x; } return k === '-' || !SKINS[k] || !skinOpen(k) ? '' : k; };
-const skinOpen = k => !!(S().done || {})[SKINS[k].n];
+const skinOpen = k => X.got(SKINS[k].n);
 const jobK = () => (job() || 'shepherd_m').split('_')[0];
 const jobG = () => (job() || 'shepherd_m').split('_')[1] || 'm';
 const jobName = (k, g) => JOBS[k][g];
