@@ -56,7 +56,9 @@ function mergeObj(a, b, top) {
 function mergeState(st) {
   if (!me || !st || !st.s) return;
   let loc = null; try { loc = JSON.parse(localStorage.getItem(stateKey(me))); } catch (e) {}
-  const s = loc ? mergeObj(loc, st.s, true) : st.s;
+  /* 老師帳號：哪一份比較新就用哪一份（老師會把某一回關起來示範，不能被另一份合回去） */
+  if (me.role === 't' && loc && (loc._ts || 0) >= (st.ts || 0)) return;
+  const s = me.role === 't' || !loc ? st.s : mergeObj(loc, st.s, true);
   s._ts = Math.max(st.ts || 0, (loc && loc._ts) || 0);
   try { localStorage.setItem(stateKey(me), JSON.stringify(s)); } catch (e) {}
 }
@@ -82,7 +84,7 @@ async function doLogin(pw) {
   let r;
   try { r = await api('/login', {pw}); }
   catch (e) { gateMsg(e.status === 401 ? '密碼不對，再試一次。' : e.status === 429 ? '試太多次了，請過 15 分鐘再試。' : '連不上網路，請檢查網路後再試。'); return; }
-  me = {role: r.role, sid: r.sid || 0, name: r.name || '', tok: r.tok};
+  me = {role: r.role, sid: r.sid || 0, name: r.name || '', tok: r.tok, maxch: r.maxch || 8};
   try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {}
   mergeState(r.state);
   if (r.role === 't') await teacherRoster();
@@ -104,7 +106,8 @@ async function start() {
   try { info = await api('/me', {tok: me.tok}); }
   catch (e) { if (e.status === 401) { try { localStorage.removeItem(AK); } catch (x) {} me = null; gate('expired'); return; } }
   if (info) {
-    if (info.name && info.name !== me.name) { me.name = info.name; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
+    const mc = info.maxch || 8;
+    if ((info.name && info.name !== me.name) || mc !== me.maxch) { if (info.name) me.name = info.name; me.maxch = mc; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {} }
     mergeState(info.state);
     if (info.key) KB = info.key;
     if (me.role === 't') await teacherRoster();
@@ -250,6 +253,13 @@ window.XD = {
   get me() { return me; },
   api, stateKey,
   isTeacher: () => !!(me && me.role === 't'),
+  /* 學生最多能玩到第幾回（8 是收成關，也就是全部開放） */
+  maxch: () => (me && me.maxch) || 8,
+  async setMaxch(v) {
+    const r = await api('/t/cfg', {tok: me.tok, maxch: v});
+    me.maxch = r.maxch; try { localStorage.setItem(AK, JSON.stringify(me)); } catch (e) {}
+    return r.maxch;
+  },
   ev(type, n, data) {
     if (!me || me.role !== 's') return;
     Q.push({ts: now(), type, n: n || 0, data: data || {}});

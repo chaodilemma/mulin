@@ -678,7 +678,7 @@ function tapOpt(o) {
 function autoSt(st) {
   if (st.li == null) return true;
   if (st.li === 5) return !((S().read || {})[W.n] > 0);
-  return st.li >= locks() && !(S().done || {})[W.n];
+  return !X.lockOn(W.n, st.li) && !(S().done || {})[W.n];
 }
 function arrived(t) {
   if (t.station) { t.station.armed = false; atStation(t.station); return; }
@@ -755,17 +755,17 @@ function refresh() {
     else if (st.key === 'dress') { txt = '👕 換裝帳篷'; cls += ' mini'; }
     else if (st.key === 'chest') { txt = done ? '寶盒打開了' : k >= 5 ? '✨ 打開寶盒' : '寶盒'; cls += done ? ' done mini' : k >= 5 ? ' now' : ' mini lock'; }
     else if (st.key === 'RD') { const best = (S().read || {})[W.n] || 0; txt = '🍇 閱讀挑戰' + (best ? '・' + best + ' 顆' : ''); }
-    else { const li = st.li, tch = X.isTeacher(); txt = (li < k ? '✓ ' : (li === k || tch) && !done && !gate ? '' : done ? '✓ ' : '🔒 ') + '①②③④⑤'[li] + ' ' + LNAME[li]; cls += li < k || done ? ' done' : li === k && !gate ? ' now' : tch ? '' : ' lock'; }
+    else { const li = st.li, tch = X.isTeacher(), on = X.lockOn(W.n, li), nx = X.nextLi(W.n); txt = (on ? '✓ ' : (li === nx || tch) && !done && !gate ? '' : done ? '✓ ' : '🔒 ') + '①②③④⑤'[li] + ' ' + LNAME[li]; cls += on || done ? ' done' : li === nx && !gate ? ' now' : tch ? '' : ' lock'; }
     st.lab.el.className = 'wl ' + cls; st.lab.el.textContent = txt;
     st.mark.el.firstChild.classList.toggle('now', cls.includes('now'));
   });
-  TENTL.forEach(t => t.el.firstChild.classList.toggle('on', k >= 1 || done));
-  const lit = k >= 2 || done;
+  TENTL.forEach(t => t.el.firstChild.classList.toggle('on', X.lockOn(W.n, 0) || done));
+  const lit = X.lockOn(W.n, 1) || done;
   PITO.forEach(p => setPit(p, lit));
   $('#wwarm').style.opacity = lit ? .55 : 0;
   CHEST.el.querySelector('img').src = done ? 'img/chest_open.webp' : 'img/chest.webp';
   CHEST.el.classList.toggle('lit', k >= 5 && !done);
-  pathStones(k >= 3 || done ? 8 : 0);
+  pathStones(X.lockOn(W.n, 2) || done ? 8 : 0);
   chips();
   skillBtn();
 }
@@ -787,7 +787,7 @@ function chips() {
   const c = $('#wchips');
   if (W.lock) { c.innerHTML = ''; return; }
   const k = Math.min(5, locks()), done = (S().done || {})[W.n];
-  c.innerHTML = (done ? '<span class="wchip wdone">🎉 第' + NUM[W.n - 1] + '回已完成・點牌子可以再玩任何一道鎖</span>' : '') + '<span class="wchip">牧羊袋<span class="sto">' + [0, 1, 2, 3, 4].map(i => '<span class="' + (i < k || done ? 'on' : '') + '"></span>').join('') + '</span></span>' +
+  c.innerHTML = (done ? '<span class="wchip wdone">🎉 第' + NUM[W.n - 1] + '回已完成・點牌子可以再玩任何一道鎖</span>' : '') + '<span class="wchip">牧羊袋<span class="sto">' + [0, 1, 2, 3, 4].map(i => '<span class="' + (X.lockOn(W.n, i) || done ? 'on' : '') + '"></span>').join('') + '</span></span>' +
     '<span class="wchip">' + JOBS[jobK()].ic + ' ' + esc(skin() ? SKINS[skin()].name : jobName(jobK(), jobG())) + '</span>';
 }
 
@@ -1508,7 +1508,7 @@ function openDress() {
     Object.keys(SKINS).map(k => { const s = SKINS[k], open = skinOpen(k); return '<button data-s="' + k + '" class="' + (open ? '' : 'lock') + (sk === k ? ' on' : '') + '"><img src="' + simg(s.walk) + '" alt=""><b>' + esc(s.name) + '</b><small>' + (open ? '第' + NUM[s.n - 1] + '回造型' : '打開第' + NUM[s.n - 1] + '回寶盒解鎖') + '</small></button>'; }).join('') + '</div>';
   const d = X.ov('<h2>換裝帳篷</h2><h3 class="ptitle">職業（能力看職業）</h3>' + jobCards(cur) + '<div class="wsk" id="wjd"><b>' + esc(jobName(jobK(), jobG())) + '・' + JOBS[jobK()].ic + esc(JOBS[jobK()].sk) + '</b>：' + esc(JOBS[jobK()].how) + '</div><h3 class="ptitle">造型（只換外表）</h3>' + skins +
     '<label class="wset"><input type="checkbox" id="wbm"' + (btnMode() ? ' checked' : '') + '>改用按鈕作答（只記在這台裝置）</label>' +
-    (X.isTeacher() ? '<div class="wsk"><b>老師專用</b>：想從頭當新生試玩，可以把第' + NUM[W.n - 1] + '回的進度清掉（開過的鎖、寶盒、閱讀挑戰、選過的身分）。其他回不受影響。<div class="row"><button class="btn ghost" id="wreset">重設第' + NUM[W.n - 1] + '回的進度</button></div></div>' : '') +
+    (X.isTeacher() ? '<div class="wsk"><b>老師專用</b>：要把這一回的鎖或寶盒關起來示範，請到地圖頁上方的「老師控制台」。</div>' : '') +
     '<div class="row"><button class="btn" id="wdok">好了</button></div>');
   fx('w_paper', .4);
   d.querySelectorAll('.wpick button[data-j]').forEach(b => b.onclick = () => {
@@ -1524,16 +1524,6 @@ function openDress() {
     setSkin(k); pose(''); chips();
     if (k) { hush(); const id = SKINS[k].v.pick; X.playFile(lineSrc('X12')).then(() => X.playFile(lineSrc(id))); }
   });
-  const rs = d.querySelector('#wreset');
-  if (rs) rs.onclick = () => {
-    if (!confirm('要把第' + NUM[W.n - 1] + '回的進度清掉，從頭當新生試玩嗎？')) return;
-    const S_ = S(), n = W.n;
-    ['locks', 'done', 'read', 'story'].forEach(k => { if (S_[k]) delete S_[k][n]; });
-    if (S_.seen) { delete S_.seen['w' + n]; delete S_.seen['c' + n]; delete S_.seen.wstep; delete S_.seen.wgrab; }
-    S_.wjob = {}; S_.wskin = {}; S_.unlock = 0;
-    X.save(); X.ovOff(); hush();
-    W.placed = false; enter(n);
-  };
   d.querySelector('#wdok').onclick = () => {
     X.ovOff();
     if (d.querySelector('#wbm').checked) { setBtnMode(true); stop(); X.enterCamp(W.n); return; }

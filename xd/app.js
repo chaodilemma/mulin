@@ -76,7 +76,16 @@ let GUEST = 0; // 體驗帳號：到期時間（不是體驗帳號就是 0）
 try { if (window.XD && XD.me && XD.me.role === 's') GUEST = +localStorage.getItem('xd_guest_' + XD.me.sid) || 0; } catch (e) {}
 const save = () => { S._ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.XD) XD.save(S); };
 const rec = (type, n, data) => { if (window.XD && !CL.on) XD.ev(type, n, data); };
-const isOpen = n => n === 1 || (!GUEST && !!S.done[n - 1]) || !!(window.XD && XD.isTeacher());
+const TCH = !!(window.XD && XD.isTeacher());
+/* 學生最多能玩到第幾回：老師在控制台設定（8 是收成關，也就是全部開放） */
+const MAXCH = () => (window.XD && XD.maxch ? XD.maxch() : 8);
+const tLater = n => !TCH && !GUEST && !!S.done[n - 1] && n > MAXCH() && !S.done[n];
+const isOpen = n => TCH || n === 1 || (!GUEST && ((!!S.done[n - 1] && n <= MAXCH()) || !!S.done[n]));
+/* 老師帳號每道鎖可以個別開關（S.tl 用五個位元記），學生照順序開（S.locks 記開了幾道） */
+const pc = m => [0, 1, 2, 3, 4].reduce((a, i) => a + (m >> i & 1), 0);
+const tlm = n => S.tl && S.tl[n] != null ? S.tl[n] : (1 << Math.min(5, (S.locks || {})[n] || 0)) - 1;
+const lockOn = (n, i) => TCH ? !!(tlm(n) >> i & 1) : i < ((S.locks || {})[n] || 0);
+const nextLi = n => { for (let i = 0; i < 5; i++) if (!lockOn(n, i)) return i; return 5; };
 const GLOCK = '正式學員才能玩這一回。想繼續玩，請爸爸媽媽聯絡子蘇老師。';
 const nDone = () => CH.filter(c => S.done[c.n]).length;
 
@@ -253,13 +262,17 @@ function openMap() {
   });
   const cards = CH.map(c => {
     const st = S.done[c.n] ? 'done' : isOpen(c.n) ? 'open' : 'lock';
-    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : GUEST ? '正式學員才能玩' : '還沒開放';
+    const lab = st === 'done' ? '寶盒已打開' : st === 'open' ? (S.locks[c.n] ? '開了 ' + S.locks[c.n] + ' 道鎖' : '可以出發') : GUEST ? '正式學員才能玩' : tLater(c.n) ? '老師還沒開放' : '還沒開放';
     return '<button class="cc ' + st + '" data-n="' + c.n + '"><img src="img/b/' + c.cover + '.webp" alt="" loading="lazy"><span class="t"><small>第' + NUM[c.n - 1] + '回・' + esc(c.place) + '</small><b>' + esc(c.title) + '</b><span class="st">' + lab + '</span></span></button>';
   });
-  const fin = nDone() === 7 || !!(window.XD && XD.isTeacher());
-  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : '集滿七枚印章才會開放') + '</span></span></button>');
+  const fin = TCH || (nDone() === 7 && MAXCH() >= 8), fLater = !TCH && !GUEST && nDone() === 7 && MAXCH() < 8;
+  cards.push('<button class="cc final ' + (fin ? (S.final ? 'done' : 'open') : 'lock') + '" data-n="8"><img src="img/b/6_b02_image63.webp" alt="" loading="lazy"><span class="t"><small>收成關</small><b>咻——咚！打倒巨人</b><span class="st">' + (fin ? (S.final ? '巨人倒下了' : TCH && nDone() < 7 ? '可以出發' : '七枚印章到齊，出發！') : GUEST ? '正式學員才能玩' : fLater ? '老師還沒開放' : '集滿七枚印章才會開放') + '</span></span></button>');
   $('#camps').innerHTML = cards.join('');
-  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  $('#camps').querySelectorAll('.cc').forEach(b => b.onclick = () => +b.dataset.n === 8 ? (fin ? startFinal() : nope(b, GUEST ? GLOCK : fLater ? '收成關老師還沒開放，上課時再一起打開。' : '七枚印章集滿了，才能和巨人對決。')) : goCamp(+b.dataset.n, b));
+  if (TCH && !$('#tcBtn')) {
+    $('#map .bar').insertAdjacentHTML('afterend', '<button class="tcbar" id="tcBtn"><span class="tci">🎛</span><span>老師控制台<small>哪一回、哪一道鎖先關起來示範・學生能玩到第幾回</small></span></button>');
+    $('#tcBtn').onclick = teacherPanel;
+  }
   mailSync();
   setTimeout(() => {
     if (!S.seen.map) { S.seen.map = 1; save(); gv('g01'); }
@@ -268,7 +281,7 @@ function openMap() {
 }
 function nope(el, t) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('whoosh'); bubble('xm', t); setTimeout(() => bubble(null), 2600); }
 function goCamp(n, el) {
-  if (!isOpen(n)) { nope(el, GUEST ? GLOCK : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
+  if (!isOpen(n)) { nope(el, GUEST ? GLOCK : tLater(n) ? '這一回老師還沒開放，上課時再一起打開。' : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
   enterCamp(n);
 }
 
@@ -302,10 +315,10 @@ function renderCamp() {
   $('#chestImg').src = done ? 'img/chest_open.webp' : 'img/chest.webp';
   $('#chestImg').classList.toggle('glow', !!done);
   const box = $('#chestBox'); box.querySelectorAll('.lk').forEach(x => x.remove());
-  if (!done) LKP.forEach((p, i) => { if (CL.on ? CL.locks[i] : i < k) { const d = document.createElement('span'); d.className = 'lk done'; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; box.appendChild(d); } });
+  if (!done) LKP.forEach((p, i) => { if (CL.on ? CL.locks[i] : lockOn(N, i)) { const d = document.createElement('span'); d.className = 'lk done'; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; box.appendChild(d); } });
   const gate = needStory(N), sr = stRead(N), sOk = stDone(N), tch = !!(window.XD && XD.isTeacher());
   $('#steps').innerHTML = '<button class="sp sty' + (CL.on ? '' : sOk ? ' done' : gate ? ' now' : '') + '" id="stBtn"><i>' + (!CL.on && sOk ? '✓' : '讀') + '</i>讀故事' + (CL.on ? '' : '<small>' + sr + '/' + STORY[N] + '</small>') + '</button>' + LOCKS.map((L, i) => {
-    let st = CL.on ? (CL.locks[i] ? 'done' : '') : i < k ? 'done' : i === k && !done && !gate ? 'now' : done ? 'done' : tch ? '' : 'lock';
+    let st = CL.on ? (CL.locks[i] ? 'done' : '') : lockOn(N, i) ? 'done' : i === nextLi(N) && !done && !gate ? 'now' : done ? 'done' : tch ? '' : 'lock';
     return '<button class="sp ' + st + '" data-i="' + i + '"><i>' + (st === 'done' ? '✓' : i + 1) + '</i>' + L.name + '</button>';
   }).join('');
   $('#stBtn').onclick = openStory;
@@ -318,14 +331,14 @@ function renderCamp() {
   const c = CH[N - 1], rb = $('#readBtn'), best = (S.read || {})[N] || 0;
   rb.disabled = !c.reading;
   rb.innerHTML = c.reading ? '閱讀挑戰' + (!CL.on && best ? '・最高 ' + best + ' 顆' + (badgeOf(best) ? '・' + badgeOf(best) + '牌' : '') : '') : '閱讀挑戰（準備中）';
-  $('#stones').innerHTML = [0,1,2,3,4].map(i => '<span class="' + ((CL.on ? CL.locks[i] : i < k || done) ? 'on' : '') + '"></span>').join('');
+  $('#stones').innerHTML = [0,1,2,3,4].map(i => '<span class="' + ((CL.on ? CL.locks[i] : lockOn(N, i) || done) ? 'on' : '') + '"></span>').join('');
   mailCamp();
 }
 $('#chestBox').onclick = () => {
   if (CL.on) { const i = CL.locks.indexOf(false); startLock(i < 0 ? 0 : i); return; }
   if (S.done[N]) { bubble('xm', '這個寶盒已經打開了。想再玩一次，就點下面的鎖。'); setTimeout(() => bubble(null), 3000); return; }
   if (needStory(N)) { nope($('#stBtn'), '先讀故事：每一段都看完，寶盒才打得開。'); return; }
-  startLock(Math.min(lockCount(), 4));
+  startLock(Math.min(nextLi(N), 4));
 };
 $('#readBtn').onclick = () => startReading();
 $('#campBack').onclick = () => { if (CL.on) { CL.on = false; renderTitle(); show('title'); } else openMap(); };
@@ -699,12 +712,13 @@ async function lockDone() {
     sfx('clink'); d.querySelector('#ovb').onclick = () => { if (all) classChest(); else { ovOff(); enterCamp(n); } };
     return;
   }
-  /* 老師不用一道一道開：開了第幾道，就記到第幾道 */
-  const first = window.XD && XD.isTeacher() ? li >= (S.locks[n] || 0) : (S.locks[n] || 0) === li;
-  if (first) { S.locks[n] = li + 1; save(); }
+  /* 老師不用一道一道開：開了哪一道，就記哪一道 */
+  let first;
+  if (TCH) { const m = tlm(n); first = !(m >> li & 1); S.tl = S.tl || {}; S.tl[n] = m | 1 << li; S.locks[n] = pc(S.tl[n]); save(); }
+  else { first = (S.locks[n] || 0) === li; if (first) { S.locks[n] = li + 1; save(); } }
   rec('lock', n, {li, first});
   const k = S.locks[n] || 0;
-  const d = ov('<img class="art" src="img/bag.webp" alt="牧羊袋" style="width:min(40%,180px)"><h2>' + (first ? '一道鎖開了！' : '這道鎖又開了一次！') + '</h2><p>牧羊袋裡有 ' + Math.min(k, 5) + ' 顆光滑的石頭。</p><div class="bagline" style="justify-content:center;color:var(--ink)"><span class="sto">' + [0,1,2,3,4].map(i => '<span class="' + (i < k ? 'on' : '') + (i === li && first ? ' drop' : '') + '" style="width:30px;height:24px;background:' + (i < k ? 'radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%)' : '#e4d3ad') + ';border-radius:50%;display:inline-block"></span>').join('') + '</span></div><div class="row"><button class="btn" id="ovb">' + (k >= 5 && !S.done[n] ? '五顆到齊，打開寶盒！' : '回到寶盒') + '</button></div>');
+  const d = ov('<img class="art" src="img/bag.webp" alt="牧羊袋" style="width:min(40%,180px)"><h2>' + (first ? '一道鎖開了！' : '這道鎖又開了一次！') + '</h2><p>牧羊袋裡有 ' + Math.min(k, 5) + ' 顆光滑的石頭。</p><div class="bagline" style="justify-content:center;color:var(--ink)"><span class="sto">' + [0,1,2,3,4].map(i => '<span class="' + (lockOn(n, i) ? 'on' : '') + (i === li && first ? ' drop' : '') + '" style="width:30px;height:24px;background:' + (lockOn(n, i) ? 'radial-gradient(circle at 35% 30%,#f5f5f5,#8f8f8f 70%)' : '#e4d3ad') + ';border-radius:50%;display:inline-block"></span>').join('') + '</span></div><div class="row"><button class="btn" id="ovb">' + (k >= 5 && !S.done[n] ? '五顆到齊，打開寶盒！' : '回到寶盒') + '</button></div>');
   sfx('clink');
   if (first) gv('g16');
   d.querySelector('#ovb').onclick = () => { ovOff(); enterCamp(n, k >= 5 && !S.done[n] ? openChest : () => {}); };
@@ -2026,6 +2040,65 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.XDRoom = {rcall, RAPI};
 guestCheck();
 
+/* ---------- 老師帳號：預設全部過關；控制台可以把某一回、某一道鎖關起來示範 ---------- */
+function tSet(n, m, open) {
+  const was = !!S.done[n];
+  S.tl = S.tl || {}; S.tl[n] = m; S.locks[n] = pc(m);
+  S.done[n] = !!open && m === 31;
+  /* 第一回變回未完成：選角色、走路教學也重來 */
+  if (n === 1 && was && !S.done[n]) { S.wjob = {}; S.wskin = {}; delete S.seen.w1; delete S.seen.wstep; delete S.seen.wgrab; }
+}
+function teacherAll(on) {
+  S.story = S.story || {};
+  CH.forEach(c => {
+    tSet(c.n, on ? 31 : 0, on);
+    if (on) { const o = S.story[c.n] = S.story[c.n] || {}; for (let k = 1; k <= STORY[c.n]; k++) o[k] = 1; }
+  });
+  S.final = !!on; S.unlock = 0;
+  if (on) Object.assign(S.seen, {map: 1, w1: 1, wstep: 1, wgrab: 1});
+}
+if (TCH && !S.tinit) { teacherAll(true); S.tinit = 1; save(); }
+function teacherPanel() {
+  const rows = () => CH.map(c => {
+    const m = tlm(c.n), dn = !!S.done[c.n];
+    return '<div class="tcr"><b>第' + NUM[c.n - 1] + '回</b><span class="tcl">' +
+      [0, 1, 2, 3, 4].map(i => '<button data-n="' + c.n + '" data-i="' + i + '" class="' + (m >> i & 1 ? 'on' : '') + '" aria-label="第' + NUM[c.n - 1] + '回第' + NUM[i] + '道鎖' + (m >> i & 1 ? '：開了' : '：關著') + '">' + '①②③④⑤'[i] + '</button>').join('') +
+      '<button data-n="' + c.n + '" data-c="1" class="tcc' + (dn ? ' on' : '') + '">' + (dn ? '寶盒開了' : '寶盒關著') + '</button></span></div>';
+  }).join('') +
+    '<div class="tcr"><b>收成關</b><span class="tcl"><button data-f="1" class="tcc' + (S.final ? ' on' : '') + '">' + (S.final ? '巨人倒下了' : '還沒打倒巨人') + '</button></span></div>';
+  const mc = MAXCH();
+  const d = ov('<h2>老師控制台</h2>' +
+    '<h3 class="ptitle">我的畫面（上課示範用）</h3>' +
+    '<p class="tcnote">綠色是完成，點一下關起來，再點一下打開。關掉任何一道鎖，寶盒也會關上；只關寶盒，進營地就會播打開寶盒。第一回關起來時，會重新選角色、重看走路教學。</p>' +
+    '<div id="tcRows">' + rows() + '</div>' +
+    '<div class="row"><button class="btn ghost" id="tcOff">全部關起來</button><button class="btn ghost" id="tcOn">全部完成</button></div>' +
+    '<h3 class="ptitle">學生能玩到哪裡</h3>' +
+    '<p class="tcnote">學生還是一回一回開；這裡決定最多開到哪一回，後面的會顯示「老師還沒開放」。體驗帳號照舊只能玩第一回。</p>' +
+    '<div class="row"><select id="tcMax" aria-label="學生能玩到哪裡">' + CH.map(c => '<option value="' + c.n + '"' + (mc === c.n ? ' selected' : '') + '>開到第' + NUM[c.n - 1] + '回</option>').join('') + '<option value="8"' + (mc >= 8 ? ' selected' : '') + '>全部開放（含收成關）</option></select></div>' +
+    '<p class="tcnote" id="tcMsg" role="status" style="text-align:center"></p>' +
+    '<div class="row"><button class="btn" id="tcOk">好了</button></div>');
+  const bind = () => {
+    d.querySelectorAll('#tcRows button').forEach(b => b.onclick = () => {
+      const n = +b.dataset.n;
+      if (b.dataset.f) S.final = !S.final;
+      else if (b.dataset.c) { if (S.done[n]) tSet(n, tlm(n), false); else tSet(n, 31, true); }
+      else { const m = tlm(n) ^ 1 << +b.dataset.i; tSet(n, m, S.done[n] && m === 31); }
+      S.unlock = 0; save(); sfx('clink');
+      d.querySelector('#tcRows').innerHTML = rows(); bind();
+    });
+  };
+  bind();
+  d.querySelector('#tcOn').onclick = () => { teacherAll(true); save(); sfx('chime'); d.querySelector('#tcRows').innerHTML = rows(); bind(); };
+  d.querySelector('#tcOff').onclick = () => { teacherAll(false); save(); sfx('clink'); d.querySelector('#tcRows').innerHTML = rows(); bind(); };
+  const sel = d.querySelector('#tcMax'), msg = d.querySelector('#tcMsg');
+  sel.onchange = async () => {
+    const v = +sel.value; msg.textContent = '存檔中……';
+    try { const r = await XD.setMaxch(v); msg.textContent = '存好了：學生' + (r >= 8 ? '全部都能玩，包括收成關。' : '最多能玩到第' + NUM[r - 1] + '回。'); }
+    catch (e) { msg.textContent = '沒存到：' + (e.status === 404 ? 'xd-game 還沒更新。' : '連不上網路，請再試一次。'); sel.value = String(MAXCH()); }
+  };
+  d.querySelector('#tcOk').onclick = () => { ovOff(); openMap(); };
+}
+
 /* ---------- 角色情境版（第一回）：walk.js 用得到的東西 ---------- */
 window.XDG = {
   $, esc, sleep, shuf, pick, NUM, ABCD, CH, STK, VO, GIFT, STORY, DP, DL,
@@ -2033,6 +2106,7 @@ window.XDG = {
   save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
   needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
   isTeacher: () => !!(window.XD && XD.isTeacher()),
+  lockOn, nextLi,
   grapeSVG, matHtml, othersHtml,
   judge: () => {},
   lockDone(n, li) { N = n; P = {n, li, list: [], i: 0}; lockDone(); },
