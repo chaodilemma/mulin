@@ -108,12 +108,17 @@ function music(n) {
 }
 function quiet() { bgmOn = false; bgm.pause(); }
 const duck = on => { bgm.volume = on ? .05 : .16; };
-function stopVoice() { token++; voice.pause(); bubble(null); duck(false); }
+/* 正在播的那一句。換下一句或停下來時，先讓它結束（回 false），等它的程式才不會卡住；
+   被新的一句蓋過時 token 也加一，原本排在它後面的台詞就不再接著唸。舊那句晚到的失敗訊號，不會清掉新那句的。 */
+let vEnd = null;
+function stopVoice() { token++; if (vEnd) vEnd(false); voice.pause(); bubble(null); duck(false); }
 function playFile(src, onStart) {
+  if (vEnd) { token++; vEnd(false); }
   return new Promise(res => {
     if (muted || !src) { res(false); return; }
     let done = false;
-    const fin = v => { if (!done) { done = true; voice.onended = voice.onerror = voice.onloadedmetadata = null; res(v); } };
+    const fin = v => { if (done) return; done = true; if (vEnd === fin) { vEnd = null; voice.onended = voice.onerror = voice.onloadedmetadata = null; } res(v); };
+    vEnd = fin;
     voice.onended = () => fin(true); voice.onerror = () => fin(false);
     voice.onloadedmetadata = () => { if (onStart) onStart(voice.duration); };
     voice.src = src;
@@ -122,11 +127,11 @@ function playFile(src, onStart) {
 }
 async function say(src, text, who, o) {
   o = o || {};
-  const tk = token;
   if (who) bubble(who, text);
   duck(true);
   const t0 = Date.now();
-  const ok = await playFile(src, o.onStart);
+  const pf = playFile(src, o.onStart), tk = token;
+  const ok = await pf;
   if (tk !== token) return false;
   if (!ok && text) { const need = Math.min(6500, 900 + text.length * 170) - (Date.now() - t0); if (need > 0) await sleep(need); }
   else await sleep(200);
@@ -528,8 +533,8 @@ function rMatch(it, c, pn) {
     const af = $('#after');
     af.innerHTML = '<div class="chips">' + s.gloss.map(g => '<span><b>' + esc(g[0]) + '</b>＝' + esc(g[1]) + '</span>').join('') + '</div>' + (s.extra ? '<p class="exp">' + esc(s.extra) + '</p>' : '');
     const nb = nextBtn(it.k < 4 ? '下一句' : '打開這道鎖', advance);
-    const tk = token;
-    await say(cha(c.n, s.a.bh), s.bh, 'nar');
+    const pb = say(cha(c.n, s.a.bh), s.bh, 'nar'), tk = token;
+    await pb;
     if (tk === token) await say(cha(c.n, s.a.gl), s.gloss.map(g => g[0] + '，是' + g[1]).join('；') + '。', 'xm');
     nb.focus();
   });
@@ -617,7 +622,7 @@ async function rMc(it, c, pn) {
     await shot(true);
     await gv(pick(['j06','j07'])); nb.focus();
   });
-  if (!CL.on) { const tk = token; if (P.i === 0) await gv('g06'); if (tk === token && !solved) gv(P.i === 0 ? 'j01' : pick(['j02','j05'])); }
+  if (!CL.on) { if (P.i === 0) { const pg = gv('g06'), tk = token; await pg; if (tk === token && !solved) gv('j01'); } else if (!solved) gv(pick(['j02','j05'])); }
 }
 
 function optHtml(opts) { return opts.map((o, i) => '<button class="op" data-i="' + i + '">（' + ABCD[i] + '）' + esc(o) + '</button>').join(''); }
@@ -637,7 +642,7 @@ function rOpen(it, c, pn) {
       '<p class="tip">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>' +
       (isKid() && !CL.on ? '<p class="tip mtip">✉ 打開這道鎖以後，營地裡就能「寫信給子蘇老師」，說說你自己的想法。</p>' : '');
     nextBtn('打開這道鎖', advance).focus();
-    if (!CL.on) { const tk = token; (Math.random() < .55 ? gv(pick(['g09','g10','g11','g12'])) : Promise.resolve(true)).then(() => { if (tk === token) gv('g07'); }); }
+    if (!CL.on) { const pg = Math.random() < .55 ? gv(pick(['g09','g10','g11','g12'])) : Promise.resolve(true), tk = token; pg.then(() => { if (tk === token) gv('g07'); }); }
   });
 }
 
@@ -772,8 +777,8 @@ async function tease(n) {
   const c = CH[n - 1];
   const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">' + (GUEST ? '還想繼續玩' : '回到地圖') + '</button></div>');
   d.querySelector('#tm').onclick = () => { if (GUEST) { stopVoice(); guestEnd(); } else { ovOff(); openMap(); } };
-  const tk = token;
-  for (const l of c.next) { if (tk !== token) break; await say(cha(n, l.id), '', null); }
+  let tk = null;
+  for (const l of c.next) { if (tk !== null && tk !== token) break; const pl = say(cha(n, l.id), '', null); if (tk === null) tk = token; await pl; }
 }
 
 /* 體驗帳號玩完第一回：請爸爸媽媽聯絡報名 */
@@ -874,8 +879,8 @@ function startFinal() {
     $('#panel').innerHTML = '<p class="q">巨人走下山谷了！用你一路收集的文言字迎戰他。每答對一題，大衛就甩一次機弦。</p>';
     pips();
     nextBtn('開始對決', () => item());
-    const tk = token;
-    await gv('g22'); if (tk !== token) return;
+    const pg = gv('g22'), tk = token;
+    await pg; if (tk !== token) return;
     await say('a/f/004.mp3', G.final[0].t, 'go'); if (tk !== token) return;
     await say('a/f/011.mp3', G.final[1].t, 'nar'); if (tk !== token) return;
     item();

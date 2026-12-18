@@ -904,7 +904,7 @@ function nextItem(L, fn) { L.after = false; L.i++; L.msg = ''; fn(); }
 function okFx(L) {
   L.streak++; L.bad = 0; W.lastAct = now();
   pose('ok', 1400);
-  if (L.k === 5) return;
+  if (L.k >= 4) return; // 答一答由以利押回話、閱讀挑戰保持安靜，角色不說「答對」
   if (L.streak === 3 || L.streak === 6) {
     if (L.k === 3) fx('w_drums', .7);
     const id = ['X07', 'X08'].find(x => !W.said.has(x)); if (id) { W.said.add(id); xline(id); return; }
@@ -1053,9 +1053,8 @@ async function matchPick(L, o, slung) {
   const last = L.i >= 4;
   afterBox('<div class="chips">' + s.gloss.map(g => '<span><b>' + esc(g[0]) + '</b>＝' + esc(g[1]) + '</span>').join('') + '</div>' + (s.extra ? '<div class="exp">' + esc(s.extra) + '</div>' : ''),
     last ? '打開這道鎖' : '下一句', () => last ? lockOk(L) : nextItem(L, () => matchItem(L)));
-  const tk = X.token;
-  await talk('nar', X.cha(c.n, s.a.bh), s.bh, null);
-  if (X.token === tk && W.lock === L) await talk('xm', X.cha(c.n, s.a.gl), s.gloss.map(g => g[0] + '，是' + g[1]).join('；') + '。', null);
+  /* 白話唸完才唸注釋；中間被打斷（按了下一句）就不唸 */
+  if (await talk('nar', X.cha(c.n, s.a.bh), s.bh, null) && W.lock === L && L.after) await talk('xm', X.cha(c.n, s.a.gl), s.gloss.map(g => g[0] + '，是' + g[1]).join('；') + '。', null);
 }
 /* 帳篷裡的士兵探頭 */
 function peek(o, img) {
@@ -1223,12 +1222,13 @@ async function zyRead(L) {
   L.wait = false;
   afterBox('<div class="read">' + c.sent.map((s, k) => '<p data-k="' + k + '"><span class="sw">' + '①②③④⑤'[k] + '　' + esc(s.wy) + '</span></p>').join('') + '</div>', '打開這道鎖', () => lockOk(L));
   const run = async () => {
-    hush(); const tk = X.token;
+    hush(); const r = L.runs = (L.runs || 0) + 1;
     wopt.querySelectorAll('.read p').forEach(p => { const w = p.firstChild; w.style.transition = 'none'; w.style.backgroundSize = '0% 40%'; });
-    await talk('xm', X.cha(c.n, c.a_readintro), '唸對了，你就能大聲讀出原文！我們一起唸一遍。', null);
-    for (let k = 0; k < 5 && tk === X.token && W.lock === L; k++) {
+    /* 每一句都要前一句好好唸完才接著唸；按「再唸一次」或離開這道鎖就停 */
+    if (!await talk('xm', X.cha(c.n, c.a_readintro), '唸對了，你就能大聲讀出原文！我們一起唸一遍。', null)) return;
+    for (let k = 0; k < 5 && r === L.runs && W.lock === L; k++) {
       const p = wopt.querySelector('.read p[data-k="' + k + '"]'); if (!p) break; const w = p.firstChild;
-      await talk('nar', X.cha(c.n, c.sent[k].a.rd), '', null, {onStart: d => { w.style.transition = 'background-size ' + (d || 3) + 's linear'; requestAnimationFrame(() => w.style.backgroundSize = '100% 40%'); }});
+      if (!await talk('nar', X.cha(c.n, c.sent[k].a.rd), '', null, {onStart: d => { w.style.transition = 'background-size ' + (d || 3) + 's linear'; requestAnimationFrame(() => w.style.backgroundSize = '100% 40%'); }})) break;
     }
   };
   const ag = $('#wagain'); if (ag) ag.onclick = run;
@@ -1380,7 +1380,7 @@ function lockOpen(L) {
   L.wait = false; optBox(); skillBtn();
   (async () => {
     if (once('X23')) await xline('X23');
-    if (W.lock !== L) return;
+    if (W.lock !== L || L.wait || L.after) return; // 已經答對了，以利押就不再起頭
     if (once('E01')) await talk('el', lineSrc('E01'), LT.E01, el);
   })();
 }
