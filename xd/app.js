@@ -190,14 +190,13 @@ $('#title').style.backgroundImage = 'url(img/b/1_image11.webp)';
 function renderTitle() {
   const d = nGot();
   $('#titleProg').textContent = GUEST ? '體驗帳號可以玩到 ' + mtime(GUEST) + '。第一回可以從頭玩到打開寶盒，也可以按「和朋友一起玩」。' : d ? '口袋裡已經有 ' + d + ' 枚印章' + (gotFinal() ? '，巨人也被你打倒了！' : '。') : '';
-  if (!$('#coinChip')) { $('#titleProg').insertAdjacentHTML('beforebegin', '<button class="coinchip" id="coinChip" aria-label="我的金幣"></button>'); $('#coinChip').onclick = () => { tab = 'coin'; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.t === 'coin')); openPocket('title'); }; }
   coinRefresh();
   const w = $('#who'), m = window.XD && XD.me;
   if (w && m) {
-    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
+    w.innerHTML = '<span>' + (m.role === 't' ? '老師，您好' : GUEST ? esc(m.name) + '，歡迎來玩' : esc(m.name) + '，歡迎回來') + '</span>' + (m.role === 't' ? '<button class="wb" id="goClass">課堂模式</button><button class="wb" id="wAdmin">老師後台</button>' : '<button class="wb mailb" id="wMail">✉ 信箱<i class="mdot"></i></button>') + '<button class="wb" id="wOut">換人</button>';
     w.querySelector('#wOut').onclick = () => { if (confirm('要換別人玩嗎？換人之後，要輸入另一個人的密碼。')) XD.logout(); };
     const ad = w.querySelector('#wAdmin'); if (ad) ad.onclick = () => XD.admin();
-    $('#goClass').innerHTML = (m.role === 't' ? '' : '🔒 ') + '課堂模式';
+    const gc = w.querySelector('#goClass'); if (gc) gc.onclick = goClass;
   }
   document.body.classList.toggle('kid', isKid());
   document.body.classList.toggle('guest', !!GUEST);
@@ -207,6 +206,7 @@ $('#goPlay').onclick = () => { music('M0'); openMap(); };
 $('#goPocket').onclick = () => { music('M0'); openPocket('title'); };
 $('#goSong').onclick = () => { music('M0'); themeSong(); };
 $('#goHelp').onclick = () => helpOpen(0);
+$('#coinChip').onclick = () => { music('M0'); tab = 'coin'; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.t === 'coin')); openPocket('title'); };
 
 /* 說明卡：小沐帶路的翻頁卡；體驗帳號多兩頁（能玩什麼、給爸爸媽媽） */
 const HK = () => 'xd_help_' + (window.XD && XD.me ? XD.me.sid : 0);
@@ -250,7 +250,7 @@ function themeSong(then, skip) {
   const go = () => { if (done) return; done = true; v.pause(); document.body.classList.remove('vlock'); if (!muted && bgmOn) bgm.play().catch(() => {}); if (then) then(); else ovOff(); };
   d.querySelector('#tsx').onclick = go; v.addEventListener('ended', () => setTimeout(go, 800));
 }
-$('#goClass').onclick = async () => { if (window.XD && !(await XD.needTeacher())) return; music('M0'); classSetup(); };
+async function goClass() { if (window.XD && !(await XD.needTeacher())) return; music('M0'); classSetup(); }
 
 /* ---------- 地圖 ---------- */
 function openMap() {
