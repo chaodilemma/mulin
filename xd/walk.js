@@ -12,8 +12,8 @@ const now = () => performance.now();
 const DBG = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), FAST = DBG && /fast/.test(location.hash);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/* ---------- 台詞（配音檔 a/w/編號.mp3） ---------- */
-const LT = {"P01":"我放過羊，也趕過狼，巨人有什麼好怕的！","P02":"羊都睡了，換我來幫忙。","P03":"要是我的羊在這裡，早就跑過去了。","P04":"咩——咩——有人聽得懂嗎？","P05":"準！跟甩機弦一樣準！","P06":"找到了，跟找迷路的小羊一樣。","P07":"哎呀，走錯路了，再找一次。","P08":"沒關係，羊也常常走錯路。","P09":"看我的機弦——咻！","P10":"你再過來一步試試看！","P11":"石頭收進袋子，下一關！","P12":"放羊要有耐心，答題也一樣。","M01":"報——！傳令兵到！哪裡需要我，我就跑去哪裡！","M02":"軍令來了，我得快一點！","M03":"站著不動，我的腳會癢。","M04":"快走啦，消息不等人的！","M05":"報告，任務完成！","M06":"又快又準，這就是傳令兵！","M07":"跑太快，跑錯地方了……","M08":"喘一口氣，重新來過！","M09":"快腿出發！","M10":"巨人來了，快、快、快！","M11":"消息送到，下一站！","M12":"我的腿快跑斷了，可是還能再跑一圈！","S01":"書記官報到。每一個字，我都要看清楚。","S02":"先把題目讀兩遍，再出發。","S03":"等一下，我還在抄……","S04":"這句文言，越唸越有味道。","S05":"和我抄本上記的一模一樣！","S06":"字讀清楚，就不會選錯。","S07":"咦，我抄錯了嗎？再對一次。","S08":"別急，回去把句子再讀一遍。","S09":"翻開抄本——這一個，劃掉！","S10":"巨人，你、你先別過來，我還沒讀完！","S11":"記下來：又開了一道鎖。","S12":"墨水快用完了，可是要抄的字還好多。","B01":"小兵報到！盾牌拿好，誰也別想過去！","B02":"我守在這裡，你們放心。","B03":"站崗站到腿都直了。","B04":"盾牌好重，可是我拿得動！","B05":"守住了！","B06":"這一下，打得漂亮！","B07":"哎呀，盾牌舉歪了。","B08":"沒事，站穩，再來！","B09":"盾牌舉起來——擋！","B10":"巨人？我才不讓開！","B11":"這一關守住了，前進！","B12":"我的膝蓋沒有抖，是地在抖。","M13":"報——！","X01":"先選一個身分吧。每個人都有一招，到了要緊的時候就用得上。","X02":"點一下地面，就會走過去。走近一點，就看得到上面寫什麼。","X03":"走到選項旁邊，按「就選這個」，就算選好了。","X04":"走到東西旁邊，按下面的大按鈕，就能拿起來或交出去。","X05":"別灰心，我們一起慢慢看。","X06":"錯兩次沒關係，第三次會看得更清楚。","X07":"連對三題！咻、咻、咻！","X08":"太厲害了，停都停不下來！","X09":"在想嗎？走過去，看看每一個選項吧。","X10":"要不要再看一次題目？點上面那一條就打開了。","X11":"記得，你還有一招沒用喔。","X12":"換新衣服啦！巨人一定認不出你。","X13":"別怕，我陪你。","X14":"哼，他就只會用喊的。","X15":"好香喔，分我一口！","X16":"哈哈，這張好可愛！","X17":"我也聽見了！","X18":"巨人要上來了！跑去踩對的盾牌，別讓他爬上坡！","X19":"今晚是以拉谷的夜，大家都睡不著。我們去營地看看。","X20":"這些軍令要送到營帳。看清楚帳篷上寫的白話，送到對的那一頂。","X21":"把字柴丟進對的火堆。火燒得越旺，大家就越不怕。","X22":"踩著踏石走到王的大帳。踩錯了，石頭會搖喔！","X23":"守夜的士兵在聊天。誰說得對，就走到他旁邊。","X24":"爬上瞭望台。這裡不計時，讀完文章，再去站對的旗子。","J11":"我又往上走一步囉！","J12":"再錯一題，我就上來了！","J13":"聽見我的腳步聲了嗎？","J14":"哼，我先退一步，等一下再來！","J15":"什麼？又被你答對了？","J16":"抓到你了！哈哈哈——回去重來！","J17":"快一點啊，我等得不耐煩了！","J18":"咦？是誰拿盾牌擋我？","J19":"哎喲，誰丟的石頭！","J20":"以色列人聽著！挑一個人，下來和我打！","J21":"天天都來罵，你們還是沒人敢下來！","J22":"哼！今天算了，明天再來！","J23":"挑一個人，下來和我打！","E01":"你們說，那槍桿到底有多粗？","E02":"對，家家戶戶都有織布機，誰沒看過那根大橫木？","E03":"我是耶西的長子，以利押。","E04":"哼，這點小事難不倒我。","E05":"我、我的膝蓋又在抖了……","E06":"伯利恆就在東邊那些山的後面……","E07":"他……他又來了！","E08":"這件事，回家一定要講給弟弟們聽。","E09":"我的膝蓋停不下來……","E10":"唉，又睡不著了。","E11":"好想回伯利恆。","E12":"你先上！不，你先！","F01":"非利士兵在此！","F02":"巨人走到哪，我的盾牌就跟到哪。","F03":"哈！再來！","F04":"嘖，盾牌敲太大聲，沒聽清楚。","F05":"咚、咚、咚……等得我都想敲盾牌了。","F06":"巨人大哥，加油！","F07":"好吧，這一關算你們贏。","F08":"咚！咚！咚！","F09":"哼，誰怕誰！","F10":"盾牌好重喔……","N01":"收到，謝謝你！","N02":"是給我的，沒錯。","N03":"這不是給我的啦，看看別頂帳篷。","N04":"我這裡不收這一封喔。","N05":"噓，小聲一點，巨人聽得見。","N06":"今晚誰睡得著啊？","N07":"聽說他比帳篷還高。","N08":"這封軍令，麻煩你送一下。"};
+/* ---------- 台詞（每一回一份：配音檔在那一回的資料夾，例如 a/w/、a/w2/） ---------- */
+const LTS = {"1":{"P01":"我放過羊，也趕過狼，巨人有什麼好怕的！","P02":"羊都睡了，換我來幫忙。","P03":"要是我的羊在這裡，早就跑過去了。","P04":"咩——咩——有人聽得懂嗎？","P05":"準！跟甩機弦一樣準！","P06":"找到了，跟找迷路的小羊一樣。","P07":"哎呀，走錯路了，再找一次。","P08":"沒關係，羊也常常走錯路。","P09":"看我的機弦——咻！","P10":"你再過來一步試試看！","P11":"石頭收進袋子，下一關！","P12":"放羊要有耐心，答題也一樣。","M01":"報——！傳令兵到！哪裡需要我，我就跑去哪裡！","M02":"軍令來了，我得快一點！","M03":"站著不動，我的腳會癢。","M04":"快走啦，消息不等人的！","M05":"報告，任務完成！","M06":"又快又準，這就是傳令兵！","M07":"跑太快，跑錯地方了……","M08":"喘一口氣，重新來過！","M09":"快腿出發！","M10":"巨人來了，快、快、快！","M11":"消息送到，下一站！","M12":"我的腿快跑斷了，可是還能再跑一圈！","S01":"書記官報到。每一個字，我都要看清楚。","S02":"先把題目讀兩遍，再出發。","S03":"等一下，我還在抄……","S04":"這句文言，越唸越有味道。","S05":"和我抄本上記的一模一樣！","S06":"字讀清楚，就不會選錯。","S07":"咦，我抄錯了嗎？再對一次。","S08":"別急，回去把句子再讀一遍。","S09":"翻開抄本——這一個，劃掉！","S10":"巨人，你、你先別過來，我還沒讀完！","S11":"記下來：又開了一道鎖。","S12":"墨水快用完了，可是要抄的字還好多。","B01":"小兵報到！盾牌拿好，誰也別想過去！","B02":"我守在這裡，你們放心。","B03":"站崗站到腿都直了。","B04":"盾牌好重，可是我拿得動！","B05":"守住了！","B06":"這一下，打得漂亮！","B07":"哎呀，盾牌舉歪了。","B08":"沒事，站穩，再來！","B09":"盾牌舉起來——擋！","B10":"巨人？我才不讓開！","B11":"這一關守住了，前進！","B12":"我的膝蓋沒有抖，是地在抖。","M13":"報——！","X01":"先選一個身分吧。每個人都有一招，到了要緊的時候就用得上。","X02":"點一下地面，就會走過去。走近一點，就看得到上面寫什麼。","X03":"走到選項旁邊，按「就選這個」，就算選好了。","X04":"走到東西旁邊，按下面的大按鈕，就能拿起來或交出去。","X05":"別灰心，我們一起慢慢看。","X06":"錯兩次沒關係，第三次會看得更清楚。","X07":"連對三題！咻、咻、咻！","X08":"太厲害了，停都停不下來！","X09":"在想嗎？走過去，看看每一個選項吧。","X10":"要不要再看一次題目？點上面那一條就打開了。","X11":"記得，你還有一招沒用喔。","X12":"換新衣服啦！巨人一定認不出你。","X13":"別怕，我陪你。","X14":"哼，他就只會用喊的。","X15":"好香喔，分我一口！","X16":"哈哈，這張好可愛！","X17":"我也聽見了！","X18":"巨人要上來了！跑去踩對的盾牌，別讓他爬上坡！","X19":"今晚是以拉谷的夜，大家都睡不著。我們去營地看看。","X20":"這些軍令要送到營帳。看清楚帳篷上寫的白話，送到對的那一頂。","X21":"把字柴丟進對的火堆。火燒得越旺，大家就越不怕。","X22":"踩著踏石走到王的大帳。踩錯了，石頭會搖喔！","X23":"守夜的士兵在聊天。誰說得對，就走到他旁邊。","X24":"爬上瞭望台。這裡不計時，讀完文章，再去站對的旗子。","J11":"我又往上走一步囉！","J12":"再錯一題，我就上來了！","J13":"聽見我的腳步聲了嗎？","J14":"哼，我先退一步，等一下再來！","J15":"什麼？又被你答對了？","J16":"抓到你了！哈哈哈——回去重來！","J17":"快一點啊，我等得不耐煩了！","J18":"咦？是誰拿盾牌擋我？","J19":"哎喲，誰丟的石頭！","J20":"以色列人聽著！挑一個人，下來和我打！","J21":"天天都來罵，你們還是沒人敢下來！","J22":"哼！今天算了，明天再來！","J23":"挑一個人，下來和我打！","E01":"你們說，那槍桿到底有多粗？","E02":"對，家家戶戶都有織布機，誰沒看過那根大橫木？","E03":"我是耶西的長子，以利押。","E04":"哼，這點小事難不倒我。","E05":"我、我的膝蓋又在抖了……","E06":"伯利恆就在東邊那些山的後面……","E07":"他……他又來了！","E08":"這件事，回家一定要講給弟弟們聽。","E09":"我的膝蓋停不下來……","E10":"唉，又睡不著了。","E11":"好想回伯利恆。","E12":"你先上！不，你先！","F01":"非利士兵在此！","F02":"巨人走到哪，我的盾牌就跟到哪。","F03":"哈！再來！","F04":"嘖，盾牌敲太大聲，沒聽清楚。","F05":"咚、咚、咚……等得我都想敲盾牌了。","F06":"巨人大哥，加油！","F07":"好吧，這一關算你們贏。","F08":"咚！咚！咚！","F09":"哼，誰怕誰！","F10":"盾牌好重喔……","N01":"收到，謝謝你！","N02":"是給我的，沒錯。","N03":"這不是給我的啦，看看別頂帳篷。","N04":"我這裡不收這一封喔。","N05":"噓，小聲一點，巨人聽得見。","N06":"今晚誰睡得著啊？","N07":"聽說他比帳篷還高。","N08":"這封軍令，麻煩你送一下。","N09":"天快亮了，運糧的驢隊要回伯利恆。這張取糧令，你帶著。","N10":"去找耶西家，他的三個兒子都在我們營裡。","X25":"跟著驢隊走一整夜，天亮就到伯利恆了！"},"2":{"Z01":"上一回，你在以拉谷的營裡守了一整夜，巨人天天走下山谷罵陣，營裡沒有一個人敢出去。","Z02":"天亮以前，你拿著取糧令，跟著運糧的驢隊回到伯利恆。這一回，要陪大衛把餅送到哥哥們手上。","Y10":"營裡派你來拿餅？正好，我的小兒子大衛今天也要去。","X25":"大衛找到哥哥們了，可是巨人正走下山谷。我們跟上去！","P01":"放羊的人起得最早，天還沒亮我就醒了！","M01":"報——！傳令兵到！要送什麼，交給我就對了！","S01":"書記官報到。耶西的吩咐，我一個字也不漏。","B01":"小兵報到！送餅的路上，我來保護大家！","P02":"走了一整夜，伯利恆的羊圈就在前面。","M02":"跟著驢隊跑了一整夜，腿還熱熱的。伯利恆到了！","S02":"取糧令收好了，伯利恆，我們到了。","B02":"跟著驢隊回到伯利恆，盾牌還掛在背上呢。","P03":"站在這裡，我都快跟羊一起打瞌睡了。","M03":"站著不動，太陽都要爬過山頭了。","S03":"等一下，我在記：烘穀一袋、餅十個、乳酪十塊……","B03":"村子好安靜，聽不到吶喊，我有點不習慣。","P04":"咩——黑臉小羊，你也想去以拉谷嗎？","M04":"大衛天沒亮就出門，我可不能輸給他。","S04":"「夙興」就是早起，今天我們都夙興了。","B04":"這袋烘穀，比我的盾牌還重！","P05":"準！跟數羊一樣，一隻也沒數錯！","M05":"送到！一步也沒多跑。","S05":"跟抄本上記的一樣，一字不差！","B05":"穩穩的，答對！","P06":"答對了！羊鈴都替我響起來了。","M06":"又快又對，驢子都追不上我！","S06":"先讀清楚，就送得準。","B06":"這一下，接得漂亮！","P07":"哎呀，看錯了，再數一次。","M07":"跑太快，敲錯門了……","S07":"咦，我記錯人家了嗎？再對一次。","B07":"哎呀，放錯了，再來！","P08":"沒關係，花斑母羊也常常亂跑。","M08":"喘口氣，看清楚再跑！","S08":"慢慢來，句子多讀一遍就清楚了。","B08":"站穩，再試一次！","P09":"機弦甩兩圈——咻！","M09":"快腿——下山囉！","S09":"抄本翻開——錯的這一個，先劃掉！","B09":"盾牌舉高——擋住！","P10":"他好高……可是我放羊的時候，連狼都趕跑過！","M10":"巨人上坡了，快、快，盾牌在哪裡？","S10":"巨人，你、你等我把這一行抄完！","B10":"巨人？我站在車陣前面，不讓開！","P11":"鎖開了，扛起袋子，繼續趕路！","M11":"鎖開了！下一站，往西跑！","S11":"記下來：這道鎖，打開了。","B11":"這一關守住了，跟上大衛！","P12":"餅好香，我先聞一下就好。","M12":"從伯利恆到以拉谷，我數過有幾步……算了，太多了。","S12":"餅是十個，乳酪也是十塊，我數了三遍。","B12":"哥哥們在車陣裡站了四十天，腳一定很痠。","X01":"先選一個身分吧。今天要陪大衛從伯利恆走到以拉谷，每個人的那一招，路上都用得到。","X02":"點一下地面，就會走過去。走近一點，才看得到門口木牌上寫什麼。","X03":"走到選項旁邊，再點一次，或按「就選這個」，就算選好了。","X04":"拿到東西以後，走到要放的地方，按下面的大按鈕，就能交出去。","X05":"別灰心，大衛的路也走了一整天。","X06":"錯兩次沒關係，再讀一次句子，答案就在裡面。","X07":"連對三題！比大衛下坡還快！","X08":"一路答對，大衛都要回頭看你了！","X09":"在想嗎？每一個都走近看看吧。","X10":"忘了題目嗎？點上面那一條，再看一次。","X11":"別忘了，你那一招還沒用呢。","X12":"換新衣服啦！大衛會不會認不出你？","X13":"夙，就是早！天還沒亮，大衛就起來了。","X14":"哼，站得那麼遠，還喊得那麼大聲。","X15":"問安卡！你最想問候誰平安？","X16":"哈哈，這張我也想要！","X17":"趨，就是跑！快跟上大衛！","X18":"巨人走上來了！快去踩對的盾牌，別讓他爬上北坡！","X19":"伯利恆到了，天還沒亮呢。耶西家的燈已經亮了。","X20":"耶西有口信要送給鄰居。看清楚門口木牌寫的白話，送到對的那一家。","X21":"字餅出爐了！看看餅上的字是什麼意思，放進對的籃子。","X22":"踩著踏石過溪。踩錯了，石頭會沉下去喔！","X23":"井邊的村民在聊天。誰說得對，就走到他旁邊。","X24":"這棵大樹，是大衛每天往西望的地方。這裡不計時，讀完文章，再去站對的旗子。","J20":"以色列人聽著！四十天了，還是沒人敢下來嗎？","J11":"嘿嘿，我又往上走一步。","J12":"再錯一題，我就爬到車陣前面了！","J13":"聽見我的腳步聲了嗎？咚——咚——咚！","J14":"哼，退一步就退一步！","J15":"什麼？又答對了？","J16":"到坡頂了！哈哈哈——回去重來！","J17":"快一點，我的腳都站痠了！","J18":"咦？這面盾牌怎麼擋在這裡？","J19":"哎喲！誰拿小石頭彈我？","J22":"哼！今天先回去，明天再來罵！","D01":"我是大衛！天還沒亮，我已經起來了。","D02":"對了！我高興得想吹口哨。","D03":"不對嗎？爸爸說過，做事要仔細。","D04":"哥哥們離家四十天了，不知道他們好不好。","D05":"他是誰？大家怎麼都往後退？","D06":"袋子扛好，繼續往西走！","Y01":"我是耶西，有八個兒子，三個在以拉谷。","Y02":"好孩子，做得對。","Y03":"別急，慢慢來，路還長。","Y04":"坐一下……我又在想以拉谷的兒子們了。","Y05":"那個巨人……我的兒子們天天都看著他嗎？","Y06":"開了。等他們平安回家，我要煮一大鍋湯。","G01":"我是隔壁的牧人，大衛的羊交給我了。","G02":"對了，放心吧！","G03":"哎呀，我連黑臉小羊都看錯了。","G04":"那隻花斑母羊，又跑到哪裡去了？","G05":"巨人？我還是回去顧羊好了……","G06":"開了！大衛的羊，我會好好看著。","K01":"東西交給我，我替你看好。","K02":"收到！放這一格，沒錯。","K03":"這不是放這裡的，再找找看。","K04":"袋子、盾牌、水囊……今天要看的東西真多。","K05":"巨人來了？東西我也要顧好！","K06":"開了！你的東西，一樣也沒少。","C01":"我是千夫長，帶著一千個士兵。","C02":"好！這一題，打得漂亮！","C03":"站好，重新排隊！","C04":"聽說伯利恆有人送乳酪來，我怎麼還沒收到？","C05":"各隊站穩，盾牌舉起來！","C06":"這道鎖拿下了，全隊前進！","R01":"我是以色列的王，掃羅。","R02":"答得好，賞你一塊乳酪！","R03":"嗯……再想想。","R04":"宮裡的琴聲，好久沒聽到了。","R05":"誰……誰願意下去跟他打？","R06":"開了！這道鎖，算你立了一功。","I01":"以色列士兵報到！我站在車陣第一排！","I02":"喔——！答對了！","I03":"錯了，退回來重排！","I04":"從早上喊到現在，喉嚨都啞了。","I05":"他、他又下來了！大家往後退！","I06":"開鎖了！大家一起喊：喔——！","Y11":"這卷口信，麻煩你幫我送給鄰居。","Y12":"餅都裝好了。大衛，扛上肩膀吧。","Y13":"烘穀一袋、餅十個、乳酪十塊，一樣都不能少。","Y14":"看看哥哥們平不平安，帶一樣信物回來。","V01":"是給我們家的，謝謝你！","V02":"是耶西的口信，沒錯，謝謝！","V03":"這不是給我們家的喔。","V04":"我們家沒在等口信，看看隔壁吧。","G11":"四十天沒有消息，耶西為什麼要大衛帶一樣信物回來？","G12":"對，就是要知道他們平安。耶西這幾天都睡不好。","G13":"大衛的羊交給我，你們放心去吧。","K11":"要送東西進營？袋子先交給我。","K12":"前面就是戰陣，小心別走散了。","V11":"聽說以拉谷那邊，天天都在吶喊。","V12":"耶西家的燈，一整夜都沒熄。","V13":"餅好香，是要送去營裡的吧？","D11":"天還沒亮？我馬上起來！","D12":"羊兒們，跟我回家囉！","D13":"哥哥們，你們在以拉谷還好嗎？","D14":"我看不到……走下來的那個人是誰？","D15":"烘穀、餅、乳酪，都扛好了！","D16":"爸爸說，要快快跑到營裡去！","Y21":"這袋烘穀和十個餅，拿去給你的哥哥們。","Y22":"孩子們，你們都平安嗎？","G21":"放心吧，你的羊，我替你看著。","K21":"下一個！要寄放什麼？","C21":"伯利恆送來的乳酪？謝啦！","R21":"誰能打敗那個巨人？","I21":"敲盾牌，喊大聲一點！","E21":"我是大哥以利押，比旁邊的人高半個頭。","E22":"我們三兄弟，都跟著王出征了。","T21":"我是二哥亞比拿達，他是三哥沙瑪。","V21":"以拉谷那邊啊，兩軍隔著山谷，誰也不敢先打。"}};
 const JOBS = {
   shepherd: {L: 'P', m: '小牧童', f: '牧羊女', sk: '機弦', ic: '🪨', how: '每道鎖一次：站在原地甩出石頭，不用走過去，就能選遠處的答案。', snd: 'w_shepherd'},
   runner: {L: 'M', m: '傳令兵', f: '傳令兵', sk: '快腿', ic: '💨', how: '一直有效：走路比別人快，跑起來腳下揚塵。', snd: 'w_runner'},
@@ -22,46 +22,179 @@ const JOBS = {
 };
 const JK = ['shepherd', 'runner', 'scribe', 'guard'];
 const RL = {pick: ['01'], enter: ['02'], idle: ['03', '04', '12'], ok: ['05', '06'], bad: ['07', '08'], skill: ['09'], near: ['10'], unlock: ['11']};
-const SKINS = {
-  eliab: {name: '以利押', n: 1, walk: 'eliab_lookeast', bad: 'eliab_scared', near: 'eliab_scared', idle: 'eliab_sleepless', v: {pick: 'E03', ok: 'E04', bad: 'E05', idle: 'E06', near: 'E07', unlock: 'E08'}},
-  phil: {name: '非利士兵', n: 1, walk: 'soldier_phil', ok: 'phil_bang', v: {pick: 'F01', ok: 'F03', bad: 'F04', idle: 'F05', near: 'F06', unlock: 'F07'}},
-  shield: {name: '拿盾牌的人', n: 1, walk: 'shield_bearer', v: {pick: 'F02', ok: 'F03', bad: 'F04', idle: 'F05', near: 'F06', unlock: 'F07'}}
+/* ---------- 每一回的場景設定（座標 0～1000）：引擎共用，換一回只換這一份 ---------- */
+const SCN = {};
+SCN[1] = {
+  map: 'img/w/map1.webp', alt: '以拉谷的夜營', vo: 'a/w/', amb: 'w_night',
+  poly: [[290, 245], [450, 245], [480, 300], [700, 305], [690, 340], [720, 395], [770, 452], [960, 458], [975, 700], [700, 705], [520, 722], [450, 752], [100, 752], [120, 600], [170, 520], [160, 450], [230, 400], [310, 330]],
+  spawn: {x: 400, y: 268},
+  st: {
+    story: {x: 530, y: 312, r: 48, name: '故事屋'},
+    dress: {x: 632, y: 322, r: 42, name: '換裝帳篷'},
+    chest: {x: 598, y: 588, r: 46, name: '寶盒'},
+    L0: {x: 335, y: 470, r: 40, li: 0},
+    L1: {x: 430, y: 562, r: 40, li: 1},
+    L2: {x: 450, y: 434, r: 34, li: 2},
+    L3: {x: 565, y: 642, r: 40, li: 3},
+    L4: {x: 300, y: 690, r: 40, li: 4},
+    RD: {x: 708, y: 550, r: 40, li: 5}
+  },
+  /* 營中士兵：走過身邊會說話 */
+  npcs: [{x: 600, y: 468, img: 'soldier_rubeyes', say: ['N05', 'N06', 'N07']}, {x: 468, y: 262, img: 'soldiers_whisper', say: ['N05', 'N06', 'N07']}],
+  /* 擺在場景裡的東西（唸唸看做完走到 arm） */
+  deco: [{k: 'arm', x: 712, y: 372, img: 'armor_stand', h: 84}],
+  warm: true,
+  intro: ['X19', 'enter', 'X02'],
+  /* 回尾：寶盒、下回分解之後，營中士兵交給孩子取糧令，再走過場到下一回 */
+  tail: {npc: 0, lines: ['N09', 'N10'], item: 'img/w/o_order.webp', card: '連夜趕路・第二天清晨，伯利恆', x: 'X25'},
+  /* 造型：n 是第幾回打開寶盒解鎖 */
+  skins: {
+    eliab: {name: '以利押', walk: 'eliab_lookeast', bad: 'eliab_scared', near: 'eliab_scared', idle: 'eliab_sleepless', v: {pick: 'E03', ok: 'E04', bad: 'E05', idle: 'E06', near: 'E07', unlock: 'E08'}},
+    phil: {name: '非利士兵', walk: 'soldier_phil', ok: 'phil_bang', v: {pick: 'F01', ok: 'F03', bad: 'F04', idle: 'F05', near: 'F06', unlock: 'F07'}},
+    shield: {name: '拿盾牌的人', walk: 'shield_bearer', v: {pick: 'F02', ok: 'F03', bad: 'F04', idle: 'F05', near: 'F06', unlock: 'F07'}}
+  },
+  /* 人物貼圖說的話：[台詞, 誰的聲音] */
+  stkv: {goliath_hand: ['J23', 'go'], phil_bang: ['F08'], soldier_phil: ['F09'], shield_bearer: ['F10'], eliab_scared: ['E09'], eliab_sleepless: ['E10'], eliab_lookeast: ['E11'], brothers_afraid: ['E12'], messenger: ['M13_m'], armor_stand: [null]},
+  giantStk: 'goliath_hand',
+  words: [['出', '走出'], ['冠', '戴'], ['衣', '穿'], ['簡', '挑選'], ['迎', '迎戰'], ['聞', '聽見'], ['冑', '頭盔'], ['厥', '他的'], ['柯', '槍桿'], ['汝', '你們'], ['咸', '都'], ['懼', '害怕']],
+  wordReply: {'懼': 'X13', '聞': 'X17'},
+  /* ① 找一找：把東西送到對的地方 */
+  L0: {
+    pos: [[380, 378], [282, 402], [215, 442], [190, 500], [250, 585]], r: 36, labDy: -46, glow: 'wtent',
+    tag: '帳篷', item: 'tax_scroll', verb: '交出軍令', intro: 'X20', focus: {x: 300, y: 450},
+    giver: {img: 'soldier', dx: 30, dy: 6, h: 80, line: 'N08', who: 'npc'},
+    ok: ['N01', 'N02'], bad: ['N03', 'N04'], peekOk: 'soldier_cheer', peekBad: 'soldier_facepalm', sfx: 'w_tent_light',
+    q: '這一句，藏在故事的哪一句？把軍令送到對的營帳。',
+    hint: '看下面的白話句，選一頂帳篷。點它，角色就會走過去，再按「交出軍令」。',
+    badWhy: '這頂帳篷寫的是別的句子。', badSay: '這不是給我的啦。'
+  },
+  /* ② 動詞配對：拿起中間的東西，丟進對的地方 */
+  L1: {
+    ring: {x: 430, y: 562, rx: 115, ry: 55}, pit: 'img/w/o_firepit.webp', pitH: 46, lit: 'campfire', litH: 70, flame: true,
+    wood: 'img/w/o_firewood.webp', woodH: 34, woodName: '字柴', take: '拿起字柴', verb: '丟進火堆', tag: '火堆', intro: 'X21',
+    q: '拿起字柴，丟進對的火堆。', first: '先拿起中間的字柴。', carryHint: '拿著字柴，走到對的火堆旁，按「丟進火堆」。',
+    noCarry: '先拿起中間的字柴！', walkHint: '先走到中間，拿起字柴。',
+    badWhy: '火堆冒出黑煙：意思不對。', back: '字柴彈回中間了，再拿一次。', badFx: 'smoke', okSfx: 'w_fire_up'
+  },
+  /* ③ 唸唸看：沿著一條路踩踏石 */
+  L2: {
+    p0: {x: 465, y: 430}, dx: 222, dy: -40, gap: 29, stone: 'img/w/o_stone.webp', intro: 'X22', focus: {x: 580, y: 400},
+    endDeco: 'arm', endAt: {dx: -40, dy: 22}, endBtn: '走到盔甲架前', endSfx: 'w_shield_clang',
+    badWhy: '這塊石頭搖起來了：不是這個音。'
+  },
+  /* ④ 巨人出題 */
+  L3: {s3: [[470, 690], [570, 694], [670, 690]], s4: [[430, 688], [520, 694], [610, 694], [700, 688]], giant: {x: 835, top: 812, gap: 38}, focus: {x: 690, y: 770}},
+  /* ⑤ 答一答：走到說對的人旁邊 */
+  L4: {
+    asker: {x: 285, y: 652, img: 'eliab', h: 92, who: 'el', ask: 'E01', ok: 'E02'},
+    pos: [[190, 705], [285, 738], [385, 712], [362, 628]], imgs: ['soldier', 'soldier_crouch', 'soldier_rubeyes', 'soldiers_whisper'], h: 80,
+    badImg: 'soldier_facepalm', tag: '守夜兵', intro: 'X23', focus: {x: 300, y: 690},
+    hint: '下面是四個守夜兵說的話。誰說得對，點他，走到他旁邊，再按「就選這個」。', badSay: '嗯……我好像說錯了。'
+  },
+  /* 閱讀挑戰：站到對的旗子下面 */
+  L5: {flags: [[665, 492], [752, 478], [668, 590], [738, 628]], focus: {x: 700, y: 560}}
 };
-/* 人物貼圖說的話 */
-const STKV = {goliath_hand: ['J23', 'go'], phil_bang: ['F08'], soldier_phil: ['F09'], shield_bearer: ['F10'], eliab_scared: ['E09'], eliab_sleepless: ['E10'], eliab_lookeast: ['E11'], brothers_afraid: ['E12'], messenger: ['M13_m'], armor_stand: [null]};
-const WORDS = [['出', '走出'], ['冠', '戴'], ['衣', '穿'], ['簡', '挑選'], ['迎', '迎戰'], ['聞', '聽見'], ['冑', '頭盔'], ['厥', '他的'], ['柯', '槍桿'], ['汝', '你們'], ['咸', '都'], ['懼', '害怕']];
-
-/* ---------- 營地地圖（座標 0～1000） ---------- */
-const POLY = [[290, 245], [450, 245], [480, 300], [700, 305], [690, 340], [720, 395], [770, 452], [960, 458], [975, 700], [700, 705], [520, 722], [450, 752], [100, 752], [120, 600], [170, 520], [160, 450], [230, 400], [310, 330]];
-const inPoly = (x, y) => { let c = false; for (let i = 0, j = POLY.length - 1; i < POLY.length; j = i++) { const [xi, yi] = POLY[i], [xj, yj] = POLY[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-const SPAWN = {x: 400, y: 268};
-const TENTS = [[380, 378], [282, 402], [215, 442], [190, 500], [250, 585]];
-const RING = {x: 430, y: 562, rx: 115, ry: 55};
-const PITS = [0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return [RING.x + Math.cos(a) * RING.rx, RING.y + Math.sin(a) * RING.ry]; });
-const PATH0 = {x: 465, y: 430}, PATHD = (() => { const dx = 222, dy = -40, l = Math.hypot(dx, dy); return {x: dx / l, y: dy / l}; })();
-const ARMOR = {x: 712, y: 372};
-const SHIELD3 = [[470, 690], [570, 694], [670, 690]], SHIELD4 = [[430, 688], [520, 694], [610, 694], [700, 688]];
-const GIANT = {x: 835, top: 812, gap: 38};
-const ELIAB = {x: 285, y: 652};
-const GUARDS = [[190, 705], [285, 738], [385, 712], [362, 628]];
-const GUARDIMG = ['soldier', 'soldier_crouch', 'soldier_rubeyes', 'soldiers_whisper'];
-const FLAGS = [[665, 492], [752, 478], [668, 590], [738, 628]];
+/* 造型、人物貼圖：每一回的都收在一起，換裝帳篷看得到全部；台詞代號前面加「回數:」，才找得到那一回的配音 */
+const SKINS = {}, STKV = {};
+function collectScenes() {
+  for (const k in SKINS) delete SKINS[k];
+  for (const k in STKV) delete STKV[k];
+  for (const n of Object.keys(SCN).map(Number).sort((a, b) => a - b)) {
+    const c = SCN[n];
+    for (const k in c.skins || {}) { const sk = Object.assign({}, c.skins[k], {n}); sk.v = {}; for (const x in c.skins[k].v) sk.v[x] = n + ':' + c.skins[k].v[x]; SKINS[k] = sk; }
+    for (const k in c.stkv || {}) { const v = c.stkv[k]; STKV[k] = [v[0] ? n + ':' + v[0] : null, v[1]]; }
+  }
+}
+/*SCENES*/
+SCN[2] = {
+  map: 'img/w/map2.webp', alt: '從伯利恆到以拉谷', vo: 'a/w2/', amb: 'w2_morning',
+  /* 越往左下的車陣走，清晨的聲音越小、吶喊越清楚 */
+  amb2: {name: 'w2_army', from: {x: 850, y: 320}, to: {x: 230, y: 760}},
+  poly: [[40, 330], [130, 300], [330, 290], [440, 250], [500, 205], [600, 235], [700, 240], [860, 235], [990, 250], [990, 700], [960, 930], [700, 930], [620, 840], [560, 800], [440, 785], [400, 805], [40, 805], [20, 600], [30, 450]],
+  spawn: {x: 672, y: 312},
+  st: {
+    story: {x: 632, y: 246, r: 44, name: '故事屋'},
+    dress: {x: 800, y: 248, r: 40, name: '換裝處'},
+    chest: {x: 603, y: 452, r: 44, name: '寶盒'},
+    L0: {x: 724, y: 338, r: 38, li: 0},
+    L1: {x: 420, y: 360, r: 38, li: 1},
+    L2: {x: 455, y: 490, r: 34, li: 2},
+    L3: {x: 300, y: 755, r: 40, li: 3},
+    L4: {x: 662, y: 722, r: 38, li: 4},
+    RD: {x: 225, y: 385, r: 40, li: 5}
+  },
+  /* 0 是耶西（開場、第一道鎖交口信都用他） */
+  npcs: [
+    {x: 712, y: 236, img: 'jesse_give', h: 84, say: ['Y13']},
+    {x: 665, y: 300, img: 'shepherd', h: 80, say: ['G13']},
+    {x: 350, y: 612, img: 'keeper', h: 80, say: ['K11', 'K12']},
+    {x: 815, y: 232, src: 'img/w/v_girl.webp', h: 72, say: ['V13']},
+    {x: 900, y: 700, src: 'img/w/v_woman.webp', h: 80, say: ['V11']},
+    {x: 640, y: 395, src: 'img/w/v_oldman.webp', h: 80, say: ['V12']}
+  ],
+  deco: [
+    {k: 'david', x: 610, y: 292, img: 'david_carry', h: 78},
+    {k: 'mile', x: 612, y: 655, src: 'img/w/o_milestone.webp', h: 60},
+    {k: 'sold1', x: 140, y: 662, img: 'soldier', h: 78},
+    {k: 'sold2', x: 238, y: 650, img: 'soldier', h: 78}
+  ],
+  warm: false,
+  /* 前情提要（上一回最後一幕的圖）→ 小沐 → 把取糧令交給耶西 → 耶西開口 → 孩子接話 → 耶西交代差事 */
+  intro: [{id: 'Z01', who: 'nar', pic: 'img/w/recap2.webp'}, {id: 'Z02', who: 'nar', pic: 'img/w/recap2.webp'}, 'X19', {give: 'img/w/o_order.webp', npc: 0}, {id: 'Y10', npc: 0}, 'enter', {id: 'Y14', npc: 0}, 'X02'],
+  tail: {card: '同一天傍晚・以拉谷北坡', x: 'X25'},
+  storyHint: '先走到耶西家門口的故事屋，把讀一讀每一段看完，寶盒就會打開！',
+  skins: {
+    david: {name: '大衛', walk: 'david_run', pick: 'david_wake', ok: 'david_whistle', idle: 'david_lookwest', near: 'david_tiptoe', unlock: 'david_carry', v: {pick: 'D01', ok: 'D02', bad: 'D03', idle: 'D04', near: 'D05', unlock: 'D06'}},
+    jesse: {name: '耶西', walk: 'jesse_give', idle: 'jesse_sit', v: {pick: 'Y01', ok: 'Y02', bad: 'Y03', idle: 'Y04', near: 'Y05', unlock: 'Y06'}},
+    shepherd: {name: '隔壁的牧人', walk: 'shepherd', v: {pick: 'G01', ok: 'G02', bad: 'G03', idle: 'G04', near: 'G05', unlock: 'G06'}},
+    keeper: {name: '看守物件的人', walk: 'keeper', v: {pick: 'K01', ok: 'K02', bad: 'K03', idle: 'K04', near: 'K05', unlock: 'K06'}},
+    officer: {name: '千夫長', walk: 'officer', v: {pick: 'C01', ok: 'C02', bad: 'C03', idle: 'C04', near: 'C05', unlock: 'C06'}},
+    saul: {name: '掃羅王', walk: 'saul', v: {pick: 'R01', ok: 'R02', bad: 'R03', idle: 'R04', near: 'R05', unlock: 'R06'}},
+    isoldier: {name: '以色列士兵', walk: 'soldier', v: {pick: 'I01', ok: 'I02', bad: 'I03', idle: 'I04', near: 'I05', unlock: 'I06'}}
+  },
+  stkv: {david_wake: ['D11'], david_whistle: ['D12'], david_lookwest: ['D13'], david_tiptoe: ['D14'], david_carry: ['D15'], david_run: ['D16'], jesse_give: ['Y21'], jesse_sit: ['Y22'], shepherd: ['G21'], keeper: ['K21'], officer: ['C21'], saul: ['R21'], soldier: ['I21'], eliab: ['E21', 'el'], brothers_back: ['E22', 'el'], two_brothers: ['T21'], merchant: ['V21'], goliath_far: ['J20', 'go']},
+  giantStk: 'goliath_far',
+  words: [['攜', '拿'], ['趨', '跑'], ['饋', '送'], ['付', '交給'], ['遵', '照著'], ['興', '爬起來'], ['夙', '早'], ['乃', '就'], ['爾', '你']],
+  wordReply: {'夙': 'X13', '趨': 'X17'},
+  L0: {
+    pos: [[755, 392], [838, 332], [895, 292], [972, 395], [865, 447]], r: 34, labDy: -40, glow: 'wtent',
+    tag: '人家', item: 'tax_scroll', verb: '交出口信', intro: 'X20', focus: {x: 840, y: 360},
+    giver: {npc: 0, line: 'Y11', who: 'npc'},
+    ok: ['V01', 'V02'], bad: ['V03', 'V04'], sfx: 'w_paper', knock: 'w_knock', door: 'w_door',
+    peekOk: ['img/w/v_oldman.webp', 'img/w/v_woman.webp', 'img/w/v_youngman.webp', 'img/w/v_girl.webp', 'img/w/v_woman.webp'],
+    peekBad: ['img/w/v_oldman.webp', 'img/w/v_woman.webp', 'img/w/v_youngman.webp', 'img/w/v_girl.webp', 'img/w/v_woman.webp'],
+    q: '這一句，藏在故事的哪一句？把口信送到對的人家。',
+    hint: '看下面的白話句，選一戶人家。點它，角色就會走過去，再按「交出口信」。',
+    badWhy: '這戶人家的木牌寫的是別的句子。', badSay: '這不是給我們家的喔。'
+  },
+  L1: {
+    ring: {x: 420, y: 360, rx: 95, ry: 42}, pit: 'img/w/o_basket.webp', pitH: 38, litSrc: 'img/w/o_basket_full.webp', litH: 50, flame: false,
+    wood: 'img/w/o_bread.webp', woodH: 30, woodName: '字餅', take: '拿起字餅', verb: '放進籃子', tag: '籃子', intro: 'X21',
+    q: '拿起字餅，放進對的籃子。', first: '先拿起中間的字餅。', carryHint: '拿著字餅，走到對的籃子旁，按「放進籃子」。',
+    noCarry: '先拿起中間的字餅！', walkHint: '先走到中間，拿起字餅。',
+    badWhy: '字餅從籃子邊滾回來：意思不對。', back: '字餅滾回中間了，再拿一次。', badFx: 'roll', okSfx: 'w_bread_in', steam: true
+  },
+  L2: {
+    p0: {x: 470, y: 505}, dx: 120, dy: 135, gap: 22, stone: 'img/w/o_stone.webp', intro: 'X22', focus: {x: 540, y: 580},
+    endDeco: 'mile', endAt: {dx: -30, dy: 12}, endBtn: '走到路石前', endSfx: 'w_mile_glow', badFx: 'sink',
+    badWhy: '踏石沉下去了：不是這個音。'
+  },
+  L3: {s3: [[120, 786], [235, 796], [350, 786]], s4: [[100, 784], [190, 796], [280, 796], [365, 784]], giant: {x: 470, top: 835, gap: 30}, focus: {x: 300, y: 820},
+    extra: [{x: 392, y: 735, img: 'david_tiptoe', h: 80}]},
+  L4: {
+    asker: {x: 730, y: 745, img: 'shepherd', h: 82, who: 'npc', ask: 'G11', ok: 'G12'},
+    pos: [[690, 800], [770, 880], [860, 885], [950, 790]], imgs: ['img/w/v_oldman.webp', 'img/w/v_woman.webp', 'img/w/v_youngman.webp', 'img/w/v_girl.webp'], h: 78,
+    badImg: null, tag: '村民', intro: 'X23', focus: {x: 800, y: 810},
+    hint: '下面是四個村民說的話。誰說得對，點他，走到他旁邊，再按「就選這個」。', badSay: '嗯……我好像說錯了。'
+  },
+  L5: {flags: [[150, 345], [255, 330], [160, 430], [290, 420]], focus: {x: 225, y: 380}}
+};
+collectScenes();
+let SC = SCN[1];
+const inPoly = (x, y) => { const P = SC.poly; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const FLAGC = ['#c0392b', '#2e86c1', '#d4ac0d', '#27855a'];
 const GAN = '甲乙丙丁';
-const ST = {
-  story: {x: 530, y: 312, r: 48, name: '故事屋'},
-  dress: {x: 632, y: 322, r: 42, name: '換裝帳篷'},
-  chest: {x: 598, y: 588, r: 46, name: '寶盒'},
-  L0: {x: 335, y: 470, r: 40, li: 0},
-  L1: {x: 430, y: 562, r: 40, li: 1},
-  L2: {x: 450, y: 434, r: 34, li: 2},
-  L3: {x: 565, y: 642, r: 40, li: 3},
-  L4: {x: 300, y: 690, r: 40, li: 4},
-  RD: {x: 708, y: 550, r: 40, li: 5}
-};
 const LNAME = ['找一找', '動詞配對', '唸唸看', '巨人出題', '答一答'];
-const LHOW = ['把軍令送到對的營帳', '把字柴丟進對的火堆', '踩對注音的踏石', '在巨人爬上來之前踩對盾牌', '走到說對的守夜兵旁邊'];
-const NPCS = [{x: 600, y: 468, img: 'soldier_rubeyes'}, {x: 468, y: 262, img: 'soldiers_whisper'}];
 
 /* ---------- 畫面 ---------- */
 const css = document.createElement('style');
@@ -173,6 +306,11 @@ css.textContent = `
 #walk .wmatb[hidden]{display:none}
 #walk .wxm{position:absolute;left:8px;top:8px;right:8px;z-index:3000;display:flex;align-items:flex-end;gap:6px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
 #walk .wxm.on{opacity:1;transform:none}
+#walk .wrecap{position:absolute;inset:0;z-index:2900;background:rgba(18,12,30,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:84px 14px 14px;opacity:0;transition:opacity .3s}
+#walk .wrecap.on{opacity:1}
+#walk .wrecap img{max-width:min(94%,760px);max-height:calc(100% - 70px);border-radius:14px;border:4px solid #fbf3e0;box-shadow:0 8px 24px rgba(0,0,0,.5);object-fit:contain}
+#walk .wrecap .tag{position:absolute;left:12px;bottom:12px;color:#f6e2b0;font-size:14px;letter-spacing:.1em}
+#walk .wrecap .btn{position:absolute;right:12px;bottom:10px;padding:6px 16px;font-size:15px}
 #walk .wxm img{width:52px;flex:none}
 #walk .wxm div{background:#fff;border-radius:14px;padding:6px 12px;font-size:17px;line-height:1.45;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #walk .wxm.nar img{display:none}
@@ -252,7 +390,7 @@ document.head.appendChild(css);
 const SEC = document.createElement('section');
 SEC.id = 'walk'; SEC.className = 'screen';
 SEC.innerHTML =
-  '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" src="img/w/map1.webp" alt="以拉谷的夜營"><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div><div class="wxm" id="wxm"><img src="img/xm_happy.webp" alt=""><div></div></div><div class="wvine" id="wvine" hidden></div></div>' +
+  '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" id="wmap" src="" alt=""><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div><div class="wxm" id="wxm"><img src="img/xm_happy.webp" alt=""><div></div></div><div class="wvine" id="wvine" hidden></div></div>' +
   '<div class="wtop" id="wtop"><div class="bar"><button class="ib" id="wBack" aria-label="回地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="wTitle"></h1><button class="ib mailb" id="wMail" aria-label="我的信箱"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6l8.4 6.4 8.4-6.4"/></svg><i class="mdot"></i></button><button class="ib" id="wPocket" aria-label="牧童的口袋"><img src="img/bag.webp" alt=""></button><button class="ib snd" aria-label="聲音開關"></button></div>' +
   '<div class="wchips" id="wchips"></div></div>' +
   '<div class="wqbox" id="wqbox"><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
@@ -262,7 +400,7 @@ document.body.appendChild(SEC);
 const wv = $('#wv'), ww = $('#ww'), objs = $('#wobjs'), sl = $('#wsl'), wq = $('#wq'), wopt = $('#wopt'), wxm = $('#wxm'), wmat = $('#wmat'), wmatb = $('#wmatb');
 
 /* ---------- 狀態 ---------- */
-const W = {n: 1, me: {x: SPAWN.x, y: SPAWN.y, face: 1}, target: null, tapObj: null, keys: new Set(), lock: null, moving: false, lastMove: 0, lastAct: now(), focus: null, ring: 0, cam: {x: SPAWN.x, y: SPAWN.y}, s: 1, run: false, raf: 0, last: 0, said: new Set(), lastTalk: 0, stkAt: 0, idleN: 0, armed: {}, busy: false, carry: null, pose: '', poseT: 0, dust: 0, stepT: 0, tut: {}, nearNpc: {}, ambient: ''};
+const W = {n: 1, me: {x: 400, y: 268, face: 1}, target: null, tapObj: null, keys: new Set(), lock: null, moving: false, lastMove: 0, lastAct: now(), focus: null, ring: 0, cam: {x: 400, y: 268}, s: 1, run: false, raf: 0, last: 0, said: new Set(), lastTalk: 0, stkAt: 0, idleN: 0, armed: {}, busy: false, carry: null, pose: '', poseT: 0, dust: 0, stepT: 0, tut: {}, nearNpc: {}, ambient: ''};
 const S = () => X.S;
 const job = () => { const j = S().wjob || {}; let k = '', t = -1; for (const x in j) if (j[x] > t) { t = j[x]; k = x; } return k; };
 const skin = () => { const j = S().wskin || {}; let k = '', t = -1; for (const x in j) if (j[x] > t) { t = j[x]; k = x; } return k === '-' || !SKINS[k] || !skinOpen(k) ? '' : k; };
@@ -290,6 +428,8 @@ function label(o) {
 function unlabel(o) { if (!o) return; o.el.remove(); LB = LB.filter(x => x !== o); }
 function unobj(o) { if (!o) return; o.el.remove(); OB = OB.filter(x => x !== o); }
 const simg = k => 'img/s/' + k + '.webp';
+/* 動物貼圖沒有台詞，按下去播叫聲 */
+const STKS = {sheep: 'w_sheep', lamb_black: 'w_sheep', sheepfold: 'w_sheep', wolf: 'w_wolf'};
 
 /* 我的角色 */
 let ME = null, RNG = null;
@@ -345,33 +485,61 @@ function edges(b) {
   while (z > a && Math.abs(d[z]) < 1e-4) z--;
   return [a / b.sampleRate, (z + 1) / b.sampleRate];
 }
-async function ambient(name, vol) {
-  W.ambient = name;
-  if (LOOP.name === name && LOOP.src) return;
-  stopAmbient(true);
-  LOOP.name = name;
-  if (!name || X.muted || !ac()) return;
-  if (AC.state === 'suspended') AC.resume().catch(() => {});
+/* 第二層環境聲：SC.amb2 有設定時，和 SC.amb 一起循環，依孩子站的位置交叉淡入（from 那頭全是 amb，to 那頭全是 amb2） */
+const LOOP2 = {src: null, g: null, name: '', vol: 0};
+let AMIX = 0, ADUCK = false;
+async function startLoop(L, name, vol) {
   const b = await buf('m/' + name + '.mp3');
-  if (!b || LOOP.name !== name || LOOP.src || X.muted || X.cur !== 'walk') return;
+  if (!b || L.name !== name || L.src || X.muted || X.cur !== 'walk') return;
   const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true;
   const [a, z] = edges(b); s.loopStart = a; s.loopEnd = z;
-  g.gain.value = 0; g.gain.linearRampToValueAtTime(vol || .35, AC.currentTime + 1.2);
-  s.connect(g); g.connect(GAIN); s.start(0, a);
-  LOOP.src = s; LOOP.g = g; LOOP.vol = vol || .35;
+  g.gain.value = 0; s.connect(g); g.connect(GAIN); s.start(0, a);
+  L.src = s; L.g = g; L.vol = vol;
+  ampApply(1.2);
+}
+function ampApply(slow) {
+  if (!AC) return;
+  const k = ADUCK ? .35 : 1, two = !!LOOP2.name, tc = slow ? .4 : ADUCK ? .15 : .3;
+  try {
+    if (LOOP.g) LOOP.g.gain.setTargetAtTime(LOOP.vol * k * (two ? Math.cos(AMIX * Math.PI / 2) : 1), AC.currentTime, tc);
+    if (LOOP2.g) LOOP2.g.gain.setTargetAtTime(LOOP2.vol * k * Math.sin(AMIX * Math.PI / 2), AC.currentTime, tc);
+  } catch (e) {}
+}
+function mixTick() {
+  const M = SC.amb2; if (!M || !LOOP2.name || W.ambient !== SC.amb) return;
+  const A = M.from, B = M.to, dx = B.x - A.x, dy = B.y - A.y;
+  const t = Math.max(0, Math.min(1, ((W.me.x - A.x) * dx + (W.me.y - A.y) * dy) / (dx * dx + dy * dy)));
+  if (Math.abs(t - AMIX) > .02) { AMIX = t; ampApply(); }
+}
+async function ambient(name, vol) {
+  W.ambient = name;
+  const two = SC.amb2 && name === SC.amb ? SC.amb2.name : '';
+  if (LOOP.name === name && LOOP.src && LOOP2.name === two) return;
+  stopAmbient(true);
+  LOOP.name = name; LOOP2.name = two; AMIX = -1; mixTick();
+  if (!name || X.muted || !ac()) return;
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  startLoop(LOOP, name, vol || .35);
+  if (two) startLoop(LOOP2, two, vol || .35);
 }
 function stopAmbient(keepName) {
-  if (LOOP.src) { const s = LOOP.src, g = LOOP.g; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + .4); s.stop(AC.currentTime + .45); } catch (e) {} }
-  LOOP.src = null; LOOP.g = null; if (!keepName) LOOP.name = '';
+  [LOOP, LOOP2].forEach(L => {
+    if (L.src) { const s = L.src, g = L.g; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + .4); s.stop(AC.currentTime + .45); } catch (e) {} }
+    L.src = null; L.g = null;
+  });
+  if (!keepName) { LOOP.name = ''; LOOP2.name = ''; }
 }
-const duckAmb = on => { if (LOOP.g && AC) { try { LOOP.g.gain.setTargetAtTime(on ? LOOP.vol * .35 : LOOP.vol, AC.currentTime, .15); } catch (e) {} } };
+const duckAmb = on => { ADUCK = on; ampApply(); };
 const loopRate = r => { if (LOOP.src) try { LOOP.src.playbackRate.setTargetAtTime(r, AC.currentTime, .3); } catch (e) {} };
 document.addEventListener('click', e => { if (e.target.closest('.snd') && X.cur === 'walk') setTimeout(() => { if (X.muted) stopAmbient(); else if (W.ambient) { const a = W.ambient; LOOP.name = ''; ambient(a, a === 'w_tension' ? .4 : .32); } }, 0); });
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.visibilityState === 'hidden') AC.suspend().catch(() => {}); else if (X.cur === 'walk') AC.resume().catch(() => {}); });
 
 /* ---------- 說話 ---------- */
 const PRIO = {xm: 4, nar: 4, go: 3, me: 2, el: 2, npc: 1};
-function lineSrc(id) { return 'a/w/' + id + '.mp3'; }
+/* 台詞代號可以寫成「回數:代號」，指定是哪一回的配音；沒寫就是現在這一回 */
+const vn = id => { const m = /^(\d+):(.+)$/.exec(id || ''); return m ? [+m[1], m[2]] : [W.n, id]; };
+function lineSrc(id) { const [n, k] = vn(id); return (SCN[n] || SC).vo + k + '.mp3'; }
+function lt(id) { const [n, k] = vn(id); const T = LTS[n] || {}; return T[k] || T[String(k).split('_')[0]] || ''; }
 function bubbleFor(who, actor, text, on) {
   if (who === 'xm' || who === 'nar') {
     wxm.classList.toggle('nar', who === 'nar');
@@ -407,7 +575,7 @@ const talking = () => !!(SPK && now() - SPK.t0 < 12000);
 const hush = () => { X.stopVoice(); if (SPK) bubbleFor(SPK.who, SPK.actor, '', false); SPK = null; };
 /* 小沐、巨人原本的台詞（a/g/） */
 const gline = id => talk(id[0] === 'j' ? 'go' : 'xm', 'a/g/' + id + '.mp3', VO[id], id[0] === 'j' ? W.giant : null);
-const xline = (id, o) => talk('xm', lineSrc(id), LT[id], null, o);
+const xline = (id, o) => talk('xm', lineSrc(id), lt(id), null, o);
 /* 同一句一回最多一次；自己冒出來的話（停太久、走過身邊）兩句要隔 15 秒 */
 function once(id) { if (W.said.has(id)) return false; W.said.add(id); return true; }
 const quietNow = () => (W.lock && W.lock.k === 3 && W.lock.left != null && W.lock.left < 5) || (W.lock && W.lock.k === 5);
@@ -429,8 +597,7 @@ function meSay(kind, o) {
   if (quietNow() && !o.force) return Promise.resolve(false);
   const id = meLineId(kind); if (!id) return Promise.resolve(false);
   if (!o.again && !once(id)) return Promise.resolve(false);
-  const t = LT[id.split('_')[0]] || LT[id];
-  return talk('me', lineSrc(id), t, ME, o);
+  return talk('me', lineSrc(id), lt(id), ME, o);
 }
 
 /* ---------- 鏡頭 ---------- */
@@ -565,16 +732,16 @@ function setMat(on) { wmat.hidden = !on; wmatb.textContent = on ? '📜 收起�
 function tick(t) {
   if (X.cur !== 'walk') { W.raf = 0; stop(true); return; }
   const dt = Math.min(.05, (t - (W.last || t)) / 1000); W.last = t;
-  moveTick(dt); camTick(dt); labelsTick(); senseTick(dt);
+  moveTick(dt); camTick(dt); labelsTick(); senseTick(dt); mixTick();
   if (W.lock && W.lock.tick) W.lock.tick(dt);
   idleTick();
   W.raf = requestAnimationFrame(tick);
 }
 
 /* ---------- 走近：站點、選項 ---------- */
-function stationList() { return Object.keys(ST).map(k => Object.assign({key: k}, ST[k])); }
+function stationList() { return Object.keys(SC.st).map(k => Object.assign({key: k}, SC.st[k])); }
 function senseTick(dt) {
-  if (X.ovOn() || W.busy) { setRing(0); return; }
+  if (X.ovOn() || W.busy || W.cine) { setRing(0); return; }
   if (!W.lock) {
     for (const st of STN) {
       const d = dist(W.me, st);
@@ -639,7 +806,7 @@ function listHtml(L) {
 }
 function hintText(L) {
   const f = W.focus;
-  if (f && !f.dim && !f.cut && !f.wood) return f.needCarry && !W.carry ? '先走到中間，拿起字柴。' : '要選這一個嗎？再點一下它，或按「' + (f.verb || L.verb || '就選這個') + '」。';
+  if (f && !f.dim && !f.cut && !f.wood) return f.needCarry && !W.carry ? SC.L1.walkHint : '要選這一個嗎？再點一下它，或按「' + (f.verb || L.verb || '就選這個') + '」。';
   return L.hint || '點下面的選項，或點地圖上的東西，角色就會走過去。';
 }
 function listFocus() {
@@ -707,7 +874,7 @@ function idleTick() {
   const sk = skin();
   const id = sk ? SKINS[sk].v.idle : cyc(RL.idle.map(nn => JOBS[jobK()].L + nn + '_' + jobG()));
   if (sk) W.said.delete(id);
-  spont(id, () => { if (sk && SKINS[sk].idle) pose('idle', 4000); talk('me', lineSrc(id), LT[id.split('_')[0]] || LT[id], ME); });
+  spont(id, () => { if (sk && SKINS[sk].idle) pose('idle', 4000); talk('me', lineSrc(id), lt(id), ME); });
 }
 function npcTick() {
   for (const n of NPCO) {
@@ -715,26 +882,28 @@ function npcTick() {
     if (d > 90) { n.near = false; continue; }
     if (n.near) continue;
     n.near = true;
-    const id = cyc(['N05', 'N06', 'N07']); spont(id, () => talk('npc', lineSrc(id), LT[id], n));
+    if (!n.say || !n.say.length) continue;
+    const id = cyc(n.say); spont(id, () => talk('npc', lineSrc(id), lt(id), n));
   }
 }
 
 /* ---------- 造營地 ---------- */
-let STN = [], NPCO = [], TENTL = [], PITO = [], CHEST = null, ARM = null;
+let STN = [], NPCO = [], TENTL = [], PITO = [], CHEST = null, DECO = {};
 const locks = () => X.CLon ? 0 : ((S().locks || {})[W.n] || 0);
 function build() {
   objs.innerHTML = ''; sl.innerHTML = ''; OB = []; LB = [];
   buildMe();
-  /* 營帳的燈（找一找送對了就亮） */
-  TENTL = TENTS.map(t => { const o = obj({x: t[0], y: t[1] - 10, z: t[1] - 40, cls: '', html: '<div class="wtent"></div>'}); return o; });
-  /* 火堆 */
-  PITO = PITS.map(p => obj({x: p[0], y: p[1], img: 'img/w/o_firepit.webp', h: 46, cls: 'wobj'}));
-  /* 盔甲架 */
-  ARM = obj({x: ARMOR.x, y: ARMOR.y, img: simg('armor_stand'), h: 84, cls: 'wobj'});
+  /* ① 送對了就亮的燈 */
+  TENTL = SC.L0.pos.map(t => { const o = obj({x: t[0], y: t[1] - 10, z: t[1] - 40, cls: '', html: '<div class="' + (SC.L0.glow || 'wtent') + '"></div>'}); return o; });
+  /* ② 放東西的地方（火堆、籃子） */
+  PITO = pits().map(p => obj({x: p[0], y: p[1], img: SC.L1.pit, h: SC.L1.pitH, cls: 'wobj'}));
+  /* 擺設 */
+  DECO = {};
+  (SC.deco || []).forEach(d => { DECO[d.k] = obj({x: d.x, y: d.y, img: d.src || simg(d.img), h: d.h, cls: 'wobj'}); });
   /* 寶盒 */
-  CHEST = obj({x: ST.chest.x, y: ST.chest.y, img: 'img/chest.webp', h: 58, cls: 'wobj'});
-  /* 營中士兵 */
-  NPCO = NPCS.map(n => { const o = obj({x: n.x, y: n.y, img: simg(n.img), h: 84, cls: 'wobj'}); o.bub = label({obj: o, dy: -92, cls: 'bub'}); return o; });
+  CHEST = obj({x: SC.st.chest.x, y: SC.st.chest.y, img: 'img/chest.webp', h: 58, cls: 'wobj'});
+  /* 走過身邊會說話的人 */
+  NPCO = (SC.npcs || []).map(n => { const o = obj({x: n.x, y: n.y, img: n.src || simg(n.img), h: n.h || 84, cls: 'wobj'}); o.say = n.say; o.bub = label({obj: o, dy: -((n.h || 84) + 8), cls: 'bub'}); return o; });
   /* 站點牌子 */
   STN = stationList();
   STN.forEach(st => {
@@ -752,7 +921,7 @@ function refresh() {
   STN.forEach(st => {
     let cls = 'st', txt = '';
     if (st.key === 'story') { const r = X.stRead(W.n), all = X.STORY[W.n]; txt = '📖 故事屋 ' + (X.CLon ? '' : r + '/' + all); cls += r >= all ? ' done' : gate ? ' now' : ''; }
-    else if (st.key === 'dress') { txt = '👕 換裝帳篷'; cls += ' mini'; }
+    else if (st.key === 'dress') { txt = '👕 ' + st.name; cls += ' mini'; }
     else if (st.key === 'chest') { txt = done ? '寶盒打開了' : k >= 5 ? '✨ 打開寶盒' : '寶盒'; cls += done ? ' done mini' : k >= 5 ? ' now' : ' mini lock'; }
     else if (st.key === 'RD') { const best = (S().read || {})[W.n] || 0; txt = '🍇 閱讀挑戰' + (best ? '・' + best + ' 顆' : ''); }
     else { const li = st.li, tch = X.isTeacher(), on = X.lockOn(W.n, li), nx = X.nextLi(W.n); txt = (on ? '✓ ' : (li === nx || tch) && !done && !gate ? '' : done ? '✓ ' : '🔒 ') + '①②③④⑤'[li] + ' ' + LNAME[li]; cls += on || done ? ' done' : li === nx && !gate ? ' now' : tch ? '' : ' lock'; }
@@ -762,26 +931,28 @@ function refresh() {
   TENTL.forEach(t => t.el.firstChild.classList.toggle('on', X.lockOn(W.n, 0) || done));
   const lit = X.lockOn(W.n, 1) || done;
   PITO.forEach(p => setPit(p, lit));
-  $('#wwarm').style.opacity = lit ? .55 : 0;
+  $('#wwarm').style.opacity = lit && SC.warm ? .55 : 0;
   CHEST.el.querySelector('img').src = done ? 'img/chest_open.webp' : 'img/chest.webp';
   CHEST.el.classList.toggle('lit', k >= 5 && !done);
   pathStones(X.lockOn(W.n, 2) || done ? 8 : 0);
   chips();
   skillBtn();
 }
+const pits = () => { const R = SC.L1.ring; return [0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return [R.x + Math.cos(a) * R.rx, R.y + Math.sin(a) * R.ry]; }); };
 function setPit(p, on) {
-  const im = p.el.querySelector('img');
-  im.src = on ? simg('campfire') : 'img/w/o_firepit.webp'; im.style.height = (on ? 70 : 46) + 'px';
+  const im = p.el.querySelector('img'), c = SC.L1;
+  im.src = on ? (c.litSrc || simg(c.lit)) : c.pit; im.style.height = (on ? c.litH : c.pitH) + 'px';
   let g = p.el.querySelector('.wglow');
-  if (on && !g) p.el.insertAdjacentHTML('afterbegin', '<div class="wglow"></div>');
+  if (on && !g && c.flame) p.el.insertAdjacentHTML('afterbegin', '<div class="wglow"></div>');
   if (!on && g) g.remove();
   p.lit = on;
 }
 let PSTONES = [];
-const pathPt = i => ({x: PATH0.x + PATHD.x * 29 * i, y: PATH0.y + PATHD.y * 29 * i});
+const pdir = () => { const c = SC.L2, l = Math.hypot(c.dx, c.dy); return {x: c.dx / l, y: c.dy / l}; };
+const pathPt = i => { const c = SC.L2, d = pdir(); return {x: c.p0.x + d.x * c.gap * i, y: c.p0.y + d.y * c.gap * i}; };
 function pathStones(n) {
   PSTONES.forEach(unobj); PSTONES = [];
-  for (let i = 0; i < n; i++) { const p = pathPt(i + 1); PSTONES.push(obj({x: p.x, y: p.y, z: 2, html: '<img class="wstone" src="img/w/o_stone.webp" alt="" style="width:46px;filter:brightness(1.1) drop-shadow(0 0 5px #ffe08a)">'})); }
+  for (let i = 0; i < n; i++) { const p = pathPt(i + 1); PSTONES.push(obj({x: p.x, y: p.y, z: 2, html: '<img class="wstone" src="' + SC.L2.stone + '" alt="" style="width:46px;filter:brightness(1.1) drop-shadow(0 0 5px #ffe08a)">'})); }
 }
 function chips() {
   const c = $('#wchips');
@@ -811,20 +982,21 @@ function atStation(st) {
 const xsay = t => talk('xm', null, t, null);
 
 /* ---------- 進營地 ---------- */
-function on(n) { return n === 1 && !X.CLon && !btnMode(); }
+function on(n) { return !!SCN[n] && !X.CLon && !btnMode(); }
 function enter(n, after) {
-  W.n = n; W.lock = null; W.busy = false; W.said = new Set(); W.lastTalk = 0; W.armed = {}; W.carry = null;
+  W.n = n; SC = SCN[n]; W.lock = null; W.busy = false; W.said = new Set(); W.lastTalk = 0; W.armed = {}; W.carry = null;
   layout();
   X.show('walk'); X.quiet();
   $('#wTitle').textContent = '第' + NUM[n - 1] + '回・' + CH[n - 1].place;
   $('#wMail').hidden = !X.isKid();
   wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true;
   closePanel();
-  if (!W.placed) { W.me.x = SPAWN.x; W.me.y = SPAWN.y; W.placed = true; }
+  const mp = $('#wmap'); if (mp.getAttribute('src') !== SC.map) { mp.src = SC.map; mp.alt = SC.alt; }
+  if (W.placed !== n) { W.me.x = SC.spawn.x; W.me.y = SC.spawn.y; W.placed = n; }
   build();
   camTick(0, true); labelsTick();
   if (!W.raf) { W.last = 0; W.raf = requestAnimationFrame(tick); }
-  ambient('w_night', .32);
+  ambient(SC.amb, .32);
   X.mailSync();
   if (after) { after(); return; }
   const k = locks();
@@ -836,14 +1008,75 @@ async function intro(n) {
   if (!S().seen['w' + n]) {
     S().seen['w' + n] = 1; X.save();
     await sleep(500);
-    if (!await xline('X19')) return;
-    await meSay('enter');
-    if (!await xline('X02')) return;
-    if (X.needStory(n)) xsay('先走到上面的故事屋，把讀一讀每一段看完，寶盒就會打開！');
+    const I = SC.intro;
+    for (let i = 0; i < I.length; i++) {
+      const st = I[i];
+      if (st === 'enter') { await meSay('enter'); continue; }
+      if (typeof st === 'function') { if (await st() === false) return; continue; }
+      if (st.pic) {
+        /* 前情提要：上一回最後一幕的圖，旁白唸兩句；按「跳過」就直接到這一回 */
+        recap(st.pic);
+        const ok = await talk(st.who || 'nar', lineSrc(st.id), lt(st.id), null);
+        if (W.recapSkip) { while (I[i + 1] && I[i + 1].pic) i++; }
+        else if (!ok) { recap(null); return; }
+        if (!(I[i + 1] && I[i + 1].pic)) recap(null);
+        continue;
+      }
+      if (st.give) { if (await give(st.give, NPCO[st.npc]) === false) return; continue; }
+      if (typeof st === 'object') { if (!await talk(st.who || 'npc', lineSrc(st.id), lt(st.id), st.npc != null ? NPCO[st.npc] : null)) return; continue; }
+      if (!await xline(st)) return;
+    }
+    if (X.needStory(n)) xsay(SC.storyHint || '先走到上面的故事屋，把讀一讀每一段看完，寶盒就會打開！');
     return;
   }
   await sleep(500);
   meSay('enter');
+}
+/* 前情提要的圖：蓋在場景上，旁白和小沐的對話框在它上面 */
+function recap(src) {
+  let r = $('#wrecap');
+  if (!src) { W.recapSkip = false; if (r) { r.classList.remove('on'); setTimeout(() => r.remove(), 300); } return; }
+  if (!r) {
+    W.recapSkip = false;
+    r = document.createElement('div'); r.id = 'wrecap'; r.className = 'wrecap';
+    r.innerHTML = '<span class="tag">前情提要</span><img alt="上一回最後一幕"><button class="btn ghost" type="button">跳過 ›</button>';
+    r.querySelector('img').onerror = function () { this.style.visibility = 'hidden'; };
+    r.querySelector('button').onclick = () => { W.recapSkip = true; hush(); };
+    wv.appendChild(r); requestAnimationFrame(() => r.classList.add('on'));
+  }
+  const im = r.querySelector('img'); if (im.getAttribute('src') !== src) im.src = src;
+}
+/* 接力物：孩子把上一回拿到的東西交給場景人物 */
+async function give(src, to) {
+  if (!to) return true;
+  W.me.face = to.x < W.me.x ? -1 : 1;
+  carry(src); fx('w_paper', .5);
+  await sleep(FAST ? 30 : 700);
+  carry(null);
+  await flyStone(W.me.x, W.me.y - 70, to.x, to.y - 60, 480, false, src);
+  fx('w_grab', .5);
+  return X.cur === 'walk';
+}
+/* 回尾：寶盒、下回分解看完以後接到下一回 */
+function tail(n) {
+  const T = SCN[n] && SCN[n].tail; if (!T || X.CLon) return false;
+  const go = () => X.journey(n, {card: T.card, src: lineSrc(n + ':' + T.x), text: lt(n + ':' + T.x), me: meImg('')});
+  if (!T.lines) { go(); return true; }
+  enter(n, async () => {
+    const npc = NPCO[T.npc];
+    W.cine = true;   // 演回尾的時候不觸發站點、旁人不搭話
+    try {
+      if (npc) walkTo(npc.x - 50, npc.y + 24);
+      await sleep(FAST ? 50 : 1200);
+      if (npc) W.me.face = npc.x < W.me.x ? -1 : 1;
+      for (const id of T.lines) { if (X.cur !== 'walk' || !await talk('npc', lineSrc(id), lt(id), npc, {force: true})) break; }
+      if (X.cur !== 'walk') return;
+      if (T.item) { carry(T.item); fx('w_paper', .6); await sleep(FAST ? 50 : 1000); }
+      if (X.cur !== 'walk') return;
+      carry(null); stop(true); go();
+    } finally { W.cine = false; STN.forEach(st => { if (dist(W.me, st) < st.r + 25) st.armed = false; }); }
+  });
+  return true;
 }
 function stop(soft) {
   if (!soft && W.lock) endLock(true);
@@ -867,6 +1100,8 @@ function startLock(li) {
   chips(); skillBtn();
   STN.forEach(st => { st.lab.hide = true; st.lab.el.style.display = 'none'; });
   ({0: lockMatch, 1: lockVerb, 2: lockZy, 3: lockQuiz, 4: lockOpen, 5: lockRead})[li](L);
+  const LX = (SC['L' + li] || {}).extra;
+  if (LX) L.extra = (L.extra || []).concat(LX.map(d => obj({x: d.x, y: d.y, img: d.src || simg(d.img), h: d.h || 80, cls: 'wobj'})));
 }
 function clearOpts(L) { tapMe(null); (L.opts || []).forEach(o => { if (o.lab) unlabel(o.lab); if (o.bubL) unlabel(o.bubL); if (o.own) unobj(o); }); L.opts = []; W.focus = null; }
 function endLock(abort) {
@@ -878,7 +1113,7 @@ function endLock(abort) {
   wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true;
   STN.forEach(st => { st.lab.hide = false; st.lab.el.style.display = ''; st.armed = false; });
   $('#wTitle').textContent = '第' + NUM[W.n - 1] + '回・' + CH[W.n - 1].place;
-  ambient('w_night', .32); loopRate(1);
+  ambient(SC.amb, .32); loopRate(1);
   refresh();
 }
 function leaveLock() { hush(); endLock(true); }
@@ -924,9 +1159,10 @@ async function lockOk(L) {
   hush();
   L.wait = true; W.busy = true;
   fx('w_unlock', .75);
+  if (skin() && SKINS[skin()].unlock) pose('unlock', 2600);
   await sleep(400);
   const id = meLineId('unlock');
-  if (id && !W.said.has(id)) { W.said.add(id); await talk('me', lineSrc(id), LT[id.split('_')[0]] || LT[id], ME, {force: true}); }
+  if (id && !W.said.has(id)) { W.said.add(id); await talk('me', lineSrc(id), lt(id), ME, {force: true}); }
   else await sleep(1600);
   const n = L.n, li = L.k;
   endLock(false);
@@ -992,62 +1228,70 @@ function flyStone(x0, y0, x1, y1, ms, big, img) {
 function lockMatch(L) {
   const c = CH[L.n - 1];
   L.total = 5; L.order = shuf([0, 1, 2, 3, 4]); L.done = new Set();
-  L.focus = {x: 300, y: 450};
-  L.verb = '交出軍令';
-  L.hint = '看下面的白話句，選一頂帳篷。點它，角色就會走過去，再按「交出軍令」。';
-  const giver = obj({x: ST.L0.x + 30, y: ST.L0.y + 6, img: simg('soldier'), h: 80, cls: 'wobj'});
-  giver.bub = label({obj: giver, dy: -88, cls: 'bub'});
-  L.extra = [giver, giver.bub];
+  const C = SC.L0, G = C.giver;
+  L.focus = C.focus;
+  L.verb = C.verb;
+  L.hint = C.hint;
+  const own = G.npc == null;
+  const giver = own ? obj({x: SC.st.L0.x + G.dx, y: SC.st.L0.y + G.dy, img: G.src || simg(G.img), h: G.h, cls: 'wobj'}) : NPCO[G.npc];
+  if (own) giver.bub = label({obj: giver, dy: -(G.h + 8), cls: 'bub'});
+  L.extra = own ? [giver, giver.bub] : [];
   L.giver = giver;
   /* 五頂帳篷：門口木牌寫故事裡的白話句 */
-  TENTS.forEach((t, ti) => {
+  C.pos.forEach((t, ti) => {
     const j = L.order[ti];
-    addOpt(L, {x: t[0], y: t[1], r: 36, kind: 'grab', verb: '交出軍令', j, key: '甲乙丙丁戊'[ti], tag: '帳篷' + '甲乙丙丁戊'[ti], text: c.sent[j].bh, labHtml: '帳篷' + '甲乙丙丁戊'[ti], labDy: -46, ti});
+    addOpt(L, {x: t[0], y: t[1], r: C.r, kind: 'grab', verb: C.verb, j, key: '甲乙丙丁戊'[ti], tag: C.tag + '甲乙丙丁戊'[ti], text: c.sent[j].bh, labHtml: C.tag + '甲乙丙丁戊'[ti], labDy: C.labDy, ti});
   });
   L.pick = (o, slung) => matchPick(L, o, slung);
   L.strike = () => { const w = L.opts.filter(o => !o.dim && !o.cut && !o.ok && o.j !== L.i); return w.length ? pick(w) : null; };
   L.end = () => carry(null);
   (async () => {
-    if (once('X20')) await xline('X20');
+    if (once(C.intro)) await xline(C.intro);
     if (W.lock !== L) return;
-    if (once('N08')) await talk('npc', lineSrc('N08'), LT.N08, giver);
+    if (once(G.line)) await talk(G.who || 'npc', lineSrc(G.line), lt(G.line), giver);
     matchItem(L);
   })();
 }
 function matchItem(L) {
   const c = CH[L.n - 1], s = c.sent[L.i];
   L.opts.forEach(o => { if (!o.ok) { o.dim = false; o.cut = false; o.why = ''; if (o.lab) o.lab.el.classList.remove('dim', 'cut'); } });
-  carry(simg('tax_scroll')); fx('w_paper', .5);
+  carry(SC.L0.itemSrc || simg(SC.L0.item)); fx('w_paper', .5);
   qbar('<span class="lab">找一找 ' + (L.i + 1) + '／5</span><button class="pl" id="wplay" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>' +
     '<p class="wy">' + '①②③④⑤'[L.i] + '　' + esc(s.wy) + '</p>' + (s.note ? '<p class="ctx">（' + esc(s.note) + '）</p>' : '') +
-    '<p class="q">這一句，藏在故事的哪一句？把軍令送到對的營帳。</p>' + (L.i === 0 && c.pre ? '<p class="tip">' + esc(c.pre) + '</p>' : '') + pipsHtml(5, L.i));
+    '<p class="q">' + esc(SC.L0.q) + '</p>' + (L.i === 0 && c.pre ? '<p class="tip">' + esc(c.pre) + '</p>' : '') + pipsHtml(5, L.i));
   const play = () => talk('nar', X.cha(c.n, s.a.wy), '', null);
   $('#wplay').onclick = () => play();
   L.wait = false; optBox(); skillBtn(); remind(L);
   play();
+}
+/* 第二回：先敲門，門吱呀一聲打開，屋主才探頭 */
+async function knockDoor() {
+  fx(SC.L0.knock, .8); await sleep(FAST ? 20 : 520);
+  fx(SC.L0.door, .5); await sleep(FAST ? 10 : 220);
 }
 async function matchPick(L, o, slung) {
   if (L.after || L.wait || o.dim || o.ok) return;
   const c = CH[L.n - 1], s = c.sent[L.i];
   if (o.j !== L.i) {
     const blocked = shieldUp();
-    fx('w_stone_wobble', .4);
-    dimOpt(o, '這頂帳篷寫的是別的句子。');
-    peek(o, 'soldier_facepalm');
-    const nid = shuf(['N03', 'N04']).find(x => !W.said.has(x));
-    if (nid) { W.said.add(nid); talk('npc', lineSrc(nid), LT[nid], o, {force: true}); } else bubbleText(o, '這不是給我的啦。');
+    if (SC.L0.knock) { L.wait = true; await knockDoor(); L.wait = false; if (W.lock !== L || L.after) return; } else fx('w_stone_wobble', .4);
+    dimOpt(o, SC.L0.badWhy);
+    peek(o, SC.L0.peekBad, o.ti);
+    const nid = shuf(SC.L0.bad).find(x => !W.said.has(x));
+    if (nid) { W.said.add(nid); talk('npc', lineSrc(nid), lt(nid), o, {force: true}); } else bubbleText(o, SC.L0.badSay);
     badFx(L, blocked);
     return;
   }
   hush();
   L.wait = true;
-  o.ok = true; carry(null); fx('w_tent_light', .7);
+  o.ok = true; carry(null); fx(SC.L0.sfx, .7);
+  if (SC.L0.knock) { await knockDoor(); if (W.lock !== L) return; }
   TENTL[o.ti].el.firstChild.classList.add('on');
-  if (o.lab) { o.lab.el.classList.add('ok'); o.lab.el.textContent = '✓ 帳篷' + '甲乙丙丁戊'[o.ti]; }
-  peek(o, 'soldier_cheer');
+  if (o.lab) { o.lab.el.classList.add('ok'); o.lab.el.textContent = '✓ ' + SC.L0.tag + '甲乙丙丁戊'[o.ti]; }
+  peek(o, SC.L0.peekOk, o.ti);
   okFx(L);
-  const nid = ['N01', 'N02'].find(x => !W.said.has(x));
-  if (nid) { W.said.add(nid); await talk('npc', lineSrc(nid), LT[nid], o); }
+  const nid = SC.L0.ok.find(x => !W.said.has(x));
+  if (nid) { W.said.add(nid); await talk('npc', lineSrc(nid), lt(nid), o); }
   if (W.lock !== L) return;
   L.wait = false;
   const last = L.i >= 4;
@@ -1057,9 +1301,10 @@ async function matchPick(L, o, slung) {
   if (await talk('nar', X.cha(c.n, s.a.bh), s.bh, null) && W.lock === L && L.after) await talk('xm', X.cha(c.n, s.a.gl), s.gloss.map(g => g[0] + '，是' + g[1]).join('；') + '。', null);
 }
 /* 帳篷裡的士兵探頭 */
-function peek(o, img) {
+function peek(o, img, ti) {
   if (o.peekEl) o.peekEl.remove();
-  const d = obj({x: o.x + 18, y: o.y - 4, img: simg(img), h: 66, cls: 'wobj'});
+  if (Array.isArray(img)) img = img[(ti || 0) % img.length];
+  const d = obj({x: o.x + 18, y: o.y - 4, img: /\//.test(img) ? img : simg(img), h: 66, cls: 'wobj'});
   OB = OB.filter(x => x !== d);
   o.peekEl = d.el; o.bub = o.bub || label({obj: o, dy: -80, cls: 'bub'});
   if (W.lock && W.lock.extra) W.lock.extra.push(o.bub);
@@ -1076,30 +1321,32 @@ function bubbleText(o, t) {
 function lockVerb(L) {
   const c = CH[L.n - 1];
   L.total = 6; L.list = shuf(c.verbs.map((v, i) => i)); L.vorder = shuf(c.verbs.map((v, i) => i)); L.lit = new Set();
-  L.focus = {x: RING.x, y: RING.y};
+  const C = SC.L1, R = C.ring;
+  L.focus = {x: R.x, y: R.y};
   PITO.forEach(p => setPit(p, false)); $('#wwarm').style.opacity = 0;
   PITO.forEach(p => p.el.style.display = 'none');
-  L.pits = PITS.map((p, pi) => {
+  L.pits = pits().map((p, pi) => {
     const j = L.vorder[pi];
-    return addOpt(L, {x: p[0], y: p[1], r: 40, kind: 'grab', verb: '丟進火堆', needCarry: true, j, pi, key: '', tag: '火堆', text: c.verbs[j][1], img: 'img/w/o_firepit.webp', h: 46, labHtml: esc(c.verbs[j][1]), labDy: -48});
+    return addOpt(L, {x: p[0], y: p[1], r: 40, kind: 'grab', verb: C.verb, needCarry: true, j, pi, key: '', tag: C.tag, text: c.verbs[j][1], img: C.pit, h: C.pitH, labHtml: esc(c.verbs[j][1]), labDy: -(C.pitH + 2)});
   });
-  L.wood = addOpt(L, {x: RING.x, y: RING.y, r: 34, kind: 'grab', verb: '拿起字柴', tag: '字柴', text: '', img: 'img/w/o_firewood.webp', h: 34, wood: true, labHtml: '', labDy: -36, labCls: 'zy'});
-  L.verb = '丟進火堆';
+  L.wood = addOpt(L, {x: R.x, y: R.y, r: 34, kind: 'grab', verb: C.take, tag: C.woodName, text: '', img: C.wood, h: C.woodH, wood: true, labHtml: '', labDy: -(C.woodH + 2), labCls: 'zy'});
+  L.verb = C.verb;
   L.pick = (o, slung) => verbPick(L, o, slung);
   L.strike = () => { const v = L.list[L.i]; const w = L.pits.filter(o => !o.dim && !o.cut && !o.lit && o.j !== v); return w.length ? pick(w) : null; };
   L.end = abort => { PITO.forEach(p => p.el.style.display = ''); carry(null); };
-  (async () => { if (once('X21')) await xline('X21'); if (W.lock === L) verbItem(L); })();
+  (async () => { if (once(C.intro)) await xline(C.intro); if (W.lock === L) verbItem(L); })();
 }
 function verbItem(L) {
   const c = CH[L.n - 1], v = c.verbs[L.list[L.i]], ch_ = v[0];
   const sent = c.sent.find(s => s.wy.includes(ch_));
   const ctx = sent ? esc(sent.wy).replace(new RegExp(ch_, 'g'), '<b>' + ch_ + '</b>') : '';
   L.pits.forEach(o => { if (!o.lit) { o.dim = false; o.cut = false; o.why = ''; o.el.classList.remove('dim'); o.lab.el.classList.remove('dim', 'cut'); } });
-  L.wood.gone = false; L.wood.el.style.display = ''; L.wood.x = RING.x; L.wood.y = RING.y; place(L.wood); L.wood.lab.hide = false; L.wood.lab.el.style.display = '';
-  L.wood.text = '寫著「' + ch_ + '」的字柴'; L.wood.lab.el.textContent = ch_;
+  L.wood.gone = false; L.wood.el.style.display = ''; L.wood.x = SC.L1.ring.x; L.wood.y = SC.L1.ring.y; place(L.wood); L.wood.lab.hide = false; L.wood.lab.el.style.display = '';
+  L.wood.text = '寫著「' + ch_ + '」的' + SC.L1.woodName; L.wood.lab.el.textContent = ch_;
+  if (SC.L1.steam) { fx('w_steam', .45); steam(L.wood); }
   carry(null);
-  qbar('<span class="lab">動詞配對 ' + (L.i + 1) + '／6</span><div class="bigrow"><div class="big">' + esc(ch_) + '</div><div><p class="ctx" style="text-align:left">' + ctx + '</p><p class="q">「' + esc(ch_) + '」在句子裡，是哪一個動作？拿起字柴，丟進對的火堆。</p></div></div>' + pipsHtml(6, L.i), false);
-  L.hint = '先拿起中間的字柴。';
+  qbar('<span class="lab">動詞配對 ' + (L.i + 1) + '／6</span><div class="bigrow"><div class="big">' + esc(ch_) + '</div><div><p class="ctx" style="text-align:left">' + ctx + '</p><p class="q">「' + esc(ch_) + '」在句子裡，是哪一個動作？' + esc(SC.L1.q) + '</p></div></div>' + pipsHtml(6, L.i), false);
+  L.hint = SC.L1.first;
   L.wait = false; optBox(); skillBtn(); remind(L);
   if (L.i === 0 && once('g04')) gline('g04');
 }
@@ -1108,29 +1355,29 @@ async function verbPick(L, o, slung) {
   const c = CH[L.n - 1], vi = L.list[L.i];
   if (o.wood) {
     L.wood.gone = true; L.wood.el.style.display = 'none'; L.wood.lab.hide = true; L.wood.lab.el.style.display = 'none';
-    carry('img/w/o_firewood.webp'); fx('w_grab', .6);
-    L.hint = '拿著字柴，走到對的火堆旁，按「丟進火堆」。'; optBox(); grabState();
+    carry(SC.L1.wood); fx('w_grab', .6);
+    L.hint = SC.L1.carryHint; optBox(); grabState();
     return;
   }
   if (o.dim || o.lit || o.cut) return;
-  if (!W.carry && !slung) { bubbleText(ME, '先拿起中間的字柴！'); fx('w_grab', .3, .7); return; }
+  if (!W.carry && !slung) { bubbleText(ME, SC.L1.noCarry); fx('w_grab', .3, .7); return; }
   carry(null); fx('w_throw', .6);
   W.busy = true;
-  await flyStone(W.me.x, W.me.y - 60, o.x, o.y - 10, 420, true, 'img/w/o_firewood.webp');
+  await flyStone(W.me.x, W.me.y - 60, o.x, o.y - 10, 420, true, SC.L1.wood);
   W.busy = false;
   if (W.lock !== L) return;
   if (o.j !== vi) {
     const blocked = shieldUp();
-    if (!blocked) { fx('w_smoke', .7); smoke(o); }
-    dimOpt(o, '火堆冒出黑煙：意思不對。');
+    if (!blocked) { if (SC.L1.badFx === 'smoke') { fx('w_smoke', .7); smoke(o); } else { fx(SC.L1.badSfx || 'w_stone_wobble', .6); bounce(o); } }
+    dimOpt(o, SC.L1.badWhy);
     L.wood.gone = false; L.wood.el.style.display = ''; L.wood.lab.hide = false; L.wood.lab.el.style.display = '';
-    L.hint = '字柴彈回中間了，再拿一次。'; optBox();
+    L.hint = SC.L1.back; optBox();
     badFx(L, blocked);
     return;
   }
   o.lit = true; setPit(o, true); o.el.classList.add('lit'); o.lab.el.classList.add('ok');
-  fx('w_fire_up', .8);
-  $('#wwarm').style.opacity = L.pits.filter(p => p.lit).length / 6 * .55;
+  fx(SC.L1.okSfx, .8);
+  if (SC.warm) $('#wwarm').style.opacity = L.pits.filter(p => p.lit).length / 6 * .55;
   okFx(L);
   const last = L.i >= 5;
   if (last) {
@@ -1138,6 +1385,21 @@ async function verbPick(L, o, slung) {
     await afterBox((c.verb_note ? '<div class="exp">' + esc(c.verb_note) + '</div>' : '') + '<div class="chips">' + c.verbs.map(v => '<span><b>' + esc(v[0]) + '</b>→' + esc(v[1]) + '</span>').join('') + '</div>', '打開這道鎖', () => lockOk(L));
     talk('xm', X.cha(c.n, c.a_verbs[0]), c.verbs_t[0], null);
   } else afterBox('<div class="chips"><span><b>' + esc(c.verbs[vi][0]) + '</b>→' + esc(c.verbs[vi][1]) + '</span></div>', '下一個', () => nextItem(L, () => verbItem(L)), 1500);
+}
+/* 東西從籃子邊彈回來 */
+function bounce(o) {
+  const im = o.el.querySelector('img'); if (!im) return;
+  im.animate([{transform: 'translateX(-50%)'}, {transform: 'translateX(-50%) translateY(-10px) rotate(-6deg)'}, {transform: 'translateX(-50%) rotate(5deg)'}, {transform: 'translateX(-50%)'}], {duration: 450});
+}
+/* 剛出爐的字餅冒熱氣 */
+function steam(o) {
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement('div'); d.className = 'wfx';
+    const x = o.x - 9 + (i - 1) * 11, y = o.y - 34;
+    d.style.cssText = 'width:18px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);transform:translate(' + x + 'px,' + y + 'px);z-index:1500';
+    objs.appendChild(d);
+    d.animate([{opacity: 0, transform: 'translate(' + x + 'px,' + y + 'px) scale(.6)'}, {opacity: .9, offset: .3}, {opacity: 0, transform: 'translate(' + (x + (i - 1) * 6) + 'px,' + (y - 46) + 'px) scale(1.4,1.8)'}], {duration: 1300 + i * 200, delay: i * 180, easing: 'ease-out', fill: 'backwards'}).onfinish = () => d.remove();
+  }
 }
 function smoke(o) {
   for (let i = 0; i < 4; i++) {
@@ -1154,22 +1416,22 @@ function lockZy(L) {
   L.total = c.zy.length;
   pathStones(0);
   L.stones = [];
-  L.focus = {x: 580, y: 400};
+  L.focus = SC.L2.focus;
   L.pick = (o, slung) => zyPick(L, o, slung);
   L.strike = () => { const z = c.zy[L.i]; const w = L.opts.filter(o => !o.dim && !o.cut && o.text !== z.z && !o.gone); return w.length ? pick(w) : null; };
   L.end = () => { (L.stones || []).forEach(unobj); };
-  L.at = PATH0;
-  walkTo(PATH0.x, PATH0.y);
-  (async () => { if (once('X22')) await xline('X22'); if (W.lock === L) zyItem(L); })();
+  L.at = SC.L2.p0;
+  walkTo(SC.L2.p0.x, SC.L2.p0.y);
+  (async () => { if (once(SC.L2.intro)) await xline(SC.L2.intro); if (W.lock === L) zyItem(L); })();
 }
 function zyItem(L) {
   const c = CH[L.n - 1], z = c.zy[L.i];
   clearOpts(L);
-  const base = pathPt(L.i + 1), px = -PATHD.y, py = PATHD.x;
+  const d = pdir(), base = pathPt(L.i + 1), px = -d.y, py = d.x;
   const opts = shuf(z.opts);
   opts.forEach((t, k) => {
     const off = (k - 1) * 56;
-    addOpt(L, {x: base.x + px * off, y: base.y + py * off, r: 26, kind: 'step', verb: '踩上去', key: '', text: t, tag: '踏石', html: '<img class="wstone" src="img/w/o_stone.webp" alt="" style="width:52px">', labHtml: esc(t), labCls: 'zy', labDy: 10});
+    addOpt(L, {x: base.x + px * off, y: base.y + py * off, r: 26, kind: 'step', verb: '踩上去', key: '', text: t, tag: '踏石', html: '<img class="wstone" src="' + SC.L2.stone + '" alt="" style="width:52px">', labHtml: esc(t), labCls: 'zy', labDy: 10});
   });
   L.opts.forEach(o => o.el.animate([{opacity: 0, transform: o.el.style.transform + ' scale(.4)'}, {opacity: 1, transform: o.el.style.transform}], {duration: 300}));
   qbar('<span class="lab">唸唸看 ' + (L.i + 1) + '／' + c.zy.length + '</span><div class="bigrow"><div class="big">' + esc(z.c) + '</div><p class="q">這個字怎麼唸？選一個注音，踩上那塊踏石。</p></div>' + pipsHtml(c.zy.length, L.i), false);
@@ -1183,12 +1445,15 @@ async function zyPick(L, o, slung) {
   const c = CH[L.n - 1], z = c.zy[L.i];
   if (o.text !== z.z) {
     const blocked = shieldUp();
-    fx('w_stone_wobble', .7);
-    o.el.animate([{transform: o.el.style.transform + ' rotate(0)'}, {transform: o.el.style.transform + ' rotate(-8deg)'}, {transform: o.el.style.transform + ' rotate(8deg)'}, {transform: o.el.style.transform + ' rotate(0)'}], {duration: 450});
+    if (SC.L2.badFx === 'sink' && !blocked) sink(o);
+    else {
+      fx('w_stone_wobble', .7);
+      o.el.animate([{transform: o.el.style.transform + ' rotate(0)'}, {transform: o.el.style.transform + ' rotate(-8deg)'}, {transform: o.el.style.transform + ' rotate(8deg)'}, {transform: o.el.style.transform + ' rotate(0)'}], {duration: 450});
+    }
     const tone = o.text.replace(/[ˊˇˋ˙]/g, '') === z.z.replace(/[ˊˇˋ˙]/g, '');
-    dimOpt(o, tone ? '注音對了，聲調不對喔！' : '這塊石頭搖起來了：不是這個音。');
+    dimOpt(o, tone ? '注音對了，聲調不對喔！' : SC.L2.badWhy);
     if (tone) bubbleText(ME, '注音對了，聲調不對喔！');
-    if (!blocked && !slung) { const p = L.i ? pathPt(L.i) : PATH0; W.busy = true; ME.el.classList.add('hop'); await sleep(250); W.me.x = p.x; W.me.y = p.y + 2; await sleep(260); ME.el.classList.remove('hop'); W.busy = false; }
+    if (!blocked && !slung) { const p = L.i ? pathPt(L.i) : SC.L2.p0; W.busy = true; ME.el.classList.add('hop'); await sleep(250); W.me.x = p.x; W.me.y = p.y + 2; await sleep(260); ME.el.classList.remove('hop'); W.busy = false; }
     badFx(L, blocked);
     return;
   }
@@ -1199,24 +1464,43 @@ async function zyPick(L, o, slung) {
   o.lab.el.classList.add('ok');
   if (slung) walkTo(o.x, o.y);
   L.opts.filter(x => x !== o).forEach(x => { x.gone = true; x.el.animate([{opacity: 1}, {opacity: 0}], {duration: 300}).onfinish = () => { x.el.style.display = 'none'; x.lab.el.style.display = 'none'; x.lab.hide = true; }; });
-  L.stones.push(obj({x: o.x, y: o.y, z: 2, html: '<img class="wstone" src="img/w/o_stone.webp" alt="" style="width:46px;filter:brightness(1.1) drop-shadow(0 0 5px #ffe08a)">'}));
+  L.stones.push(obj({x: o.x, y: o.y, z: 2, html: '<img class="wstone" src="' + SC.L2.stone + '" alt="" style="width:46px;filter:brightness(1.1) drop-shadow(0 0 5px #ffe08a)">'}));
   okFx(L);
   L.wait = false;
   const last = L.i >= c.zy.length - 1;
-  afterBox('<p style="text-align:center;margin:0"><b style="font-size:1.4em">「' + esc(z.c) + '」</b>唸作 <b style="font-size:1.3em">' + esc(z.z) + '</b></p>', last ? '走到盔甲架前' : '下一個', () => last ? zyRead(L) : nextItem(L, () => zyItem(L)));
+  afterBox('<p style="text-align:center;margin:0"><b style="font-size:1.4em">「' + esc(z.c) + '」</b>唸作 <b style="font-size:1.3em">' + esc(z.z) + '</b></p>', last ? SC.L2.endBtn : '下一個', () => last ? zyRead(L) : nextItem(L, () => zyItem(L)));
   await talk('nar', X.cha(c.n, z.a), '「' + z.c + '」唸作 ' + z.z, null);
   if (c.a_verbs[1] && '冠衣'.includes(z.c) && !L.v2 && W.lock === L) { L.v2 = 1; await talk('xm', X.cha(c.n, c.a_verbs[1]), c.verbs_t[1], null); }
+}
+/* 踩錯的踏石沉進溪裡，濺起水花，留下一圈漣漪 */
+function sink(o) {
+  fx('w_splash', .75);
+  const im = o.el.querySelector('img');
+  if (im) im.animate([{transform: 'translateX(-50%)', opacity: 1}, {transform: 'translateX(-50%) translateY(6px) rotate(-6deg)', opacity: .9, offset: .25}, {transform: 'translateX(-50%) translateY(22px) scale(.85)', opacity: 0}], {duration: 700, easing: 'ease-in', fill: 'forwards'});
+  const ring = document.createElement('div'); ring.className = 'wfx';
+  ring.style.cssText = 'width:56px;height:20px;border-radius:50%;border:3px solid rgba(220,240,255,.9);transform:translate(' + (o.x - 28) + 'px,' + (o.y - 10) + 'px);z-index:3';
+  objs.appendChild(ring);
+  ring.animate([{opacity: 1, transform: ring.style.transform + ' scale(.4)'}, {opacity: 0, transform: ring.style.transform + ' scale(1.9)'}], {duration: 1100, easing: 'ease-out'}).onfinish = () => ring.remove();
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI * (.15 + .7 * i / 7), d = document.createElement('div'); d.className = 'wfx';
+    const x = o.x - 4, y = o.y - 8;
+    d.style.cssText = 'width:8px;height:8px;border-radius:50%;background:rgba(200,230,255,.95);transform:translate(' + x + 'px,' + y + 'px);z-index:1500';
+    objs.appendChild(d);
+    const dx = Math.cos(a) * (26 + Math.random() * 14) * (i % 2 ? 1 : -1), dy = -(30 + Math.random() * 26);
+    d.animate([{transform: 'translate(' + x + 'px,' + y + 'px)', opacity: 1}, {transform: 'translate(' + (x + dx * .6) + 'px,' + (y + dy) + 'px)', opacity: 1, offset: .45}, {transform: 'translate(' + (x + dx) + 'px,' + (y + 10) + 'px)', opacity: 0}], {duration: 650, easing: 'ease-out'}).onfinish = () => d.remove();
+  }
 }
 async function zyRead(L) {
   const c = CH[L.n - 1];
   L.after = false; clearOpts(L);
   L.wait = true;
-  walkTo(ARMOR.x - 40, ARMOR.y + 22);
+  const E = DECO[SC.L2.endDeco];
+  if (E) walkTo(E.x + SC.L2.endAt.dx, E.y + SC.L2.endAt.dy);
   await sleep(900);
   if (W.lock !== L) return;
   W.me.face = 1;
-  ARM.el.animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.8) drop-shadow(0 0 12px #fff2b0)'}, {filter: 'brightness(1)'}], {duration: 900});
-  fx('w_shield_clang', .5);
+  if (E) E.el.animate([{filter: 'brightness(1)'}, {filter: 'brightness(1.8) drop-shadow(0 0 12px #fff2b0)'}, {filter: 'brightness(1)'}], {duration: 900});
+  fx(SC.L2.endSfx, .5);
   qbar('<span class="lab">一起唸</span><p class="q">八個難字都會唸了！跟著一起，把五句文言大聲唸出來。</p>', false);
   L.again = true;
   L.wait = false;
@@ -1238,8 +1522,8 @@ async function zyRead(L) {
 /* ========== 第四道鎖：巨人出題（在巨人爬上來之前踩對盾牌） ========== */
 function lockQuiz(L) {
   const c = CH[L.n - 1];
-  L.total = c.quiz.length; L.step = 1; L.focus = {x: 690, y: 770};
-  W.giant = obj({x: GIANT.x, y: giantY(1), img: simg('goliath_roar'), h: 290, cls: 'wobj'});
+  L.total = c.quiz.length; L.step = 1; L.focus = SC.L3.focus;
+  W.giant = obj({x: SC.L3.giant.x, y: giantY(1), img: simg('goliath_roar'), h: 290, cls: 'wobj'});
   OB = OB.filter(o => o !== W.giant);
   W.giant.bub = label({obj: W.giant, dy: -300, cls: 'bub'});
   L.extra = [W.giant, W.giant.bub];
@@ -1247,16 +1531,16 @@ function lockQuiz(L) {
   L.strike = () => { const q = c.quiz[L.i]; const w = L.opts.filter(o => !o.dim && !o.cut && o.ix !== q.ans); return w.length ? pick(w) : null; };
   L.end = () => { W.giant = null; loopRate(1); };
   ambient('w_tension', .4);
-  walkTo(ST.L3.x, ST.L3.y + 10);
+  walkTo(SC.st.L3.x, SC.st.L3.y + 10);
   (async () => {
     if (once('X18')) await xline('X18');
     if (W.lock !== L) return;
     W.giant.bub.dy = -300;
-    if (once('J20')) await talk('go', lineSrc('J20'), LT.J20, W.giant);
+    if (once('J20')) await talk('go', lineSrc('J20'), lt('J20'), W.giant);
     if (W.lock === L) quizItem(L);
   })();
 }
-const giantY = s => GIANT.top + (5 - s) * GIANT.gap;
+const giantY = s => SC.L3.giant.top + (5 - s) * SC.L3.giant.gap;
 function giantTo(s, ms) {
   const L = W.lock; L.step = s;
   const g = W.giant; if (!g) return;
@@ -1267,7 +1551,7 @@ function giantTo(s, ms) {
 function quizItem(L) {
   const c = CH[L.n - 1], q = c.quiz[L.i];
   clearOpts(L);
-  const pos = q.opts.length === 3 ? SHIELD3 : SHIELD4;
+  const pos = q.opts.length === 3 ? SC.L3.s3 : SC.L3.s4;
   q.opts.forEach((t, ix) => {
     addOpt(L, {x: pos[ix][0], y: pos[ix][1], r: 38, kind: 'step', ix, key: GAN[ix], text: t, tag: '盾牌' + GAN[ix], img: 'img/w/o_shield.webp', h: 62, labHtml: GAN[ix], labDy: -66});
   });
@@ -1290,7 +1574,7 @@ function quizTick(L, dt) {
     L.hb -= dt;
     if (L.hb <= 0) { L.hb = .4 + Math.max(0, L.left) * .1; fx('w_heartbeat', .7); }
     loopRate(1.18);
-    if (!L.j17 && !W.said.has('J17')) { L.j17 = true; W.said.add('J17'); talk('go', lineSrc('J17'), LT.J17, W.giant, {force: true}); }
+    if (!L.j17 && !W.said.has('J17')) { L.j17 = true; W.said.add('J17'); talk('go', lineSrc('J17'), lt('J17'), W.giant, {force: true}); }
   }
   if (L.left <= 0) { L.left = 0; quizBad(L, null, true); }
 }
@@ -1301,7 +1585,7 @@ async function quizBad(L, o, timeout) {
   const blocked = shieldUp();
   if (blocked) {
     bubbleText(ME, '擋住了！');
-    if (once('J18')) talk('go', lineSrc('J18'), LT.J18, W.giant, {force: true});
+    if (once('J18')) talk('go', lineSrc('J18'), lt('J18'), W.giant, {force: true});
     badFx(L, true);
     L.left = Math.max(L.left, timeout ? L.secs : L.left); L.running = true; return;
   }
@@ -1313,13 +1597,13 @@ async function quizBad(L, o, timeout) {
     L.wait = true;
     await sleep(500);
     fx('w_rumble', .9); fx('w_fail', .8); wv.classList.remove('bigshake'); void wv.offsetWidth; wv.classList.add('bigshake');
-    await talk('go', lineSrc('J16'), LT.J16, W.giant, {force: true});
+    await talk('go', lineSrc('J16'), lt('J16'), W.giant, {force: true});
     if (W.lock !== L) return;
     giantTo(2, 800);
     L.wait = false;
   } else {
     const ids = ['J11', 'J12', 'J13', 'j03', 'j04'].filter(x => !W.said.has(x));
-    if (ids.length) { const id = pick(ids); W.said.add(id); id[0] === 'j' ? gline(id) : talk('go', lineSrc(id), LT[id], W.giant); }
+    if (ids.length) { const id = pick(ids); W.said.add(id); id[0] === 'j' ? gline(id) : talk('go', lineSrc(id), lt(id), W.giant); }
     if (s >= 4 && Math.random() < .7) setTimeout(() => meSay('near'), 1200);
   }
   if (timeout) optBox(null);
@@ -1339,8 +1623,8 @@ async function quizPick(L, o, slung) {
   await flyStone(o.x, o.y - 40, W.giant.x, W.giant.y - 200, 600, true);
   if (W.lock !== L) return;
   fx('w_giant_step', .5, 1.3);
-  if (slung && once('J19')) talk('go', lineSrc('J19'), LT.J19, W.giant, {force: true});
-  else { const ids = ['J14', 'J15', 'j06', 'j07'].filter(x => !W.said.has(x)); if (ids.length) { const id = pick(ids); W.said.add(id); id[0] === 'j' ? gline(id) : talk('go', lineSrc(id), LT[id], W.giant); } }
+  if (slung && once('J19')) talk('go', lineSrc('J19'), lt('J19'), W.giant, {force: true});
+  else { const ids = ['J14', 'J15', 'j06', 'j07'].filter(x => !W.said.has(x)); if (ids.length) { const id = pick(ids); W.said.add(id); id[0] === 'j' ? gline(id) : talk('go', lineSrc(id), lt(id), W.giant); } }
   giantTo(Math.max(1, L.step - 1), 600);
   L.wait = false;
   const ex = q.expo ? q.expo[q.ans] : q.exp, last = L.i >= c.quiz.length - 1;
@@ -1351,7 +1635,7 @@ async function quizEnd(L) {
   qbar('');
   W.giant.el.classList.add('flip');
   W.giant.el.querySelector('img').style.transform = 'translateX(-50%) scaleX(-1)';
-  const t = talk('go', lineSrc('J22'), LT.J22, W.giant, {force: true});
+  const t = talk('go', lineSrc('J22'), lt('J22'), W.giant, {force: true});
   const g = W.giant, y0 = g.y, t0 = now();
   const go = () => { const k = Math.min(1, (now() - t0) / 2200); g.y = y0 + 220 * k; g.el.style.opacity = String(1 - k * .9); place(g); if (k < 1) requestAnimationFrame(go); };
   go();
@@ -1362,26 +1646,28 @@ async function quizEnd(L) {
 /* ========== 第五道鎖：答一答（走到說對的守夜兵旁邊） ========== */
 function lockOpen(L) {
   const c = CH[L.n - 1], qa = c.qa;
-  L.total = 1; L.f1 = null; L.focus = {x: 300, y: 690};
-  const el = obj({x: ELIAB.x, y: ELIAB.y, img: simg('eliab'), h: 92, cls: 'wobj'});
+  const C = SC.L4, A = C.asker;
+  L.total = 1; L.f1 = null; L.focus = C.focus;
+  const el = obj({x: A.x, y: A.y, img: A.src || simg(A.img), h: A.h, cls: 'wobj'});
   OB = OB.filter(o => o !== el);
-  el.bub = label({obj: el, dy: -100, cls: 'bub'});
+  el.bub = label({obj: el, dy: -(A.h + 8), cls: 'bub'});
   L.extra = [el, el.bub]; L.eliab = el;
-  GUARDS.forEach((g, i) => {
-    const o = addOpt(L, {x: g[0], y: g[1], r: 40, kind: 'step', ix: i, key: String(i + 1), tag: '守夜兵' + (i + 1), text: qa.opts[i], img: simg(GUARDIMG[i]), h: 80, labHtml: String(i + 1), labDy: -88});
-    o.bub = label({obj: o, dy: -92, cls: 'bub say'});
+  C.pos.forEach((g, i) => {
+    const im = C.imgs[i];
+    const o = addOpt(L, {x: g[0], y: g[1], r: 40, kind: 'step', ix: i, key: String(i + 1), tag: C.tag + (i + 1), text: qa.opts[i], img: /\//.test(im) ? im : simg(im), h: C.h, labHtml: String(i + 1), labDy: -(C.h + 8)});
+    o.bub = label({obj: o, dy: -(C.h + 12), cls: 'bub say'});
     L.extra.push(o.bub);
   });
   L.pick = (o, slung) => openPick(L, o, slung);
   L.strike = () => { const w = L.opts.filter(o => !o.dim && !o.cut && o.ix !== qa.ans); return w.length ? pick(w) : null; };
   qbar('<span class="lab">答一答</span><p class="q">' + esc(qa.q.replace(/（\d+字以內）/, '')) + '</p>');
   L.verb = '就選這個';
-  L.hint = '下面是四個守夜兵說的話。誰說得對，點他，走到他旁邊，再按「就選這個」。';
+  L.hint = C.hint;
   L.wait = false; optBox(); skillBtn();
   (async () => {
-    if (once('X23')) await xline('X23');
+    if (once(C.intro)) await xline(C.intro);
     if (W.lock !== L || L.wait || L.after) return; // 已經答對了，以利押就不再起頭
-    if (once('E01')) await talk('el', lineSrc('E01'), LT.E01, el);
+    if (once(A.ask)) await talk(A.who, lineSrc(A.ask), lt(A.ask), el);
   })();
 }
 async function openPick(L, o, slung) {
@@ -1390,9 +1676,9 @@ async function openPick(L, o, slung) {
   if (L.f1 == null) { L.f1 = o.ix; X.rec('qa', L.n, {f: o.ix, ok: o.ix === qa.ans}); }
   if (o.ix !== qa.ans) {
     const blocked = shieldUp();
-    o.el.querySelector('img').src = simg('soldier_facepalm');
+    if (SC.L4.badImg) o.el.querySelector('img').src = simg(SC.L4.badImg);
     dimOpt(o, qa.expo[o.ix]);
-    bubbleText(o, '嗯……我好像說錯了。');
+    bubbleText(o, SC.L4.badSay);
     fx('w_stone_wobble', .4);
     badFx(L, blocked);
     return;
@@ -1401,10 +1687,10 @@ async function openPick(L, o, slung) {
   fx('w_ring_done', .6); X.sfx('chime');
   L.eliab.el.animate([{transform: L.eliab.el.style.transform}, {transform: L.eliab.el.style.transform + ' translateY(-8px)'}, {transform: L.eliab.el.style.transform}], {duration: 500, iterations: 2});
   okFx(L);
-  await talk('el', lineSrc('E02'), LT.E02, L.eliab, {force: true});
+  await talk(SC.L4.asker.who, lineSrc(SC.L4.asker.ok), lt(SC.L4.asker.ok), L.eliab, {force: true});
   if (W.lock !== L) return;
   L.wait = false;
-  afterBox('<div class="exp"><b>為什麼守夜兵' + (qa.ans + 1) + '說得對？</b>' + esc(qa.why) + X.othersHtml(qa.expo, qa.ans).replace(/（([ＡＢＣＤ])）/g, (m, a) => '（守夜兵' + (ABCD.indexOf(a) + 1) + '）') + '</div>' +
+  afterBox('<div class="exp"><b>為什麼' + SC.L4.tag + (qa.ans + 1) + '說得對？</b>' + esc(qa.why) + X.othersHtml(qa.expo, qa.ans).replace(/（([ＡＢＣＤ])）/g, (m, a) => '（' + SC.L4.tag + (ABCD.indexOf(a) + 1) + '）') + '</div>' +
     '<div class="ref"><b>講義上的參考答案</b><br>' + esc(qa.ref) + '</div>' +
     '<p class="hint">回到講義，用自己的話寫一遍：' + esc(qa.s34) + esc(qa.s56) + '</p>' +
     (X.isKid() && !X.CLon ? '<p class="hint">✉ 打開這道鎖以後，按上面的信封，就能寫信給子蘇老師，說說你自己的想法。</p>' : ''), '打開這道鎖', () => lockOk(L));
@@ -1417,10 +1703,10 @@ async function openPick(L, o, slung) {
 function lockRead(L) {
   const c = CH[L.n - 1];
   if (!c.reading) { endLock(true); return; }
-  L.list = c.reading; L.total = L.list.length; L.grapes = 0; L.first = []; L.focus = {x: 700, y: 560};
+  L.list = c.reading; L.total = L.list.length; L.grapes = 0; L.first = []; L.focus = SC.L5.focus;
   L.pick = (o) => readPick(L, o);
   $('#wvine').hidden = false; drawVine();
-  walkTo(ST.RD.x, ST.RD.y + 12);
+  walkTo(SC.st.RD.x, SC.st.RD.y + 12);
   readItem(L);
   if (once('X24')) xline('X24');
 }
@@ -1429,7 +1715,7 @@ function readItem(L) {
   const q = L.list[L.i], pts = X.DP[q.d];
   clearOpts(L);
   q.opts.forEach((t, ix) => {
-    addOpt(L, {x: FLAGS[ix][0], y: FLAGS[ix][1], r: 40, kind: 'step', ix, key: GAN[ix], text: t, tag: '旗子' + GAN[ix], img: 'img/w/o_flag.webp', h: 74, labHtml: GAN[ix], labDy: -80});
+    addOpt(L, {x: SC.L5.flags[ix][0], y: SC.L5.flags[ix][1], r: 40, kind: 'step', ix, key: GAN[ix], text: t, tag: '旗子' + GAN[ix], img: 'img/w/o_flag.webp', h: 74, labHtml: GAN[ix], labDy: -80});
   });
   L.opts.forEach((o, ix) => { const im = o.el.querySelector('img'); im.style.filter = 'drop-shadow(0 0 0 ' + FLAGC[ix] + ') sepia(1) saturate(4) hue-rotate(' + [-40, 170, 10, 80][ix] + 'deg)'; o.lab.el.style.background = FLAGC[ix]; });
   qbar('<span class="lab">閱讀挑戰 ' + (L.i + 1) + '／' + L.total + '・' + X.DL[q.d] + ' ' + '●'.repeat(pts) + '</span><p class="q">' + esc(q.q) + '</p>', false);
@@ -1507,7 +1793,7 @@ function openDress() {
   const sk = skin(), cur = job();
   const skins = '<div class="wpick"><button data-s="" class="' + (sk ? '' : 'on') + '"><img src="img/w/j_' + cur + '.webp" alt=""><b>不換造型</b><small>穿職業的衣服</small></button>' +
     Object.keys(SKINS).map(k => { const s = SKINS[k], open = skinOpen(k); return '<button data-s="' + k + '" class="' + (open ? '' : 'lock') + (sk === k ? ' on' : '') + '"><img src="' + simg(s.walk) + '" alt=""><b>' + esc(s.name) + '</b><small>' + (open ? '第' + NUM[s.n - 1] + '回造型' : '打開第' + NUM[s.n - 1] + '回寶盒解鎖') + '</small></button>'; }).join('') + '</div>';
-  const d = X.ov('<h2>換裝帳篷</h2><h3 class="ptitle">職業（能力看職業）</h3>' + jobCards(cur) + '<div class="wsk" id="wjd"><b>' + esc(jobName(jobK(), jobG())) + '・' + JOBS[jobK()].ic + esc(JOBS[jobK()].sk) + '</b>：' + esc(JOBS[jobK()].how) + '</div><h3 class="ptitle">造型（只換外表）</h3>' + skins +
+  const d = X.ov('<h2>' + esc(SC.st.dress.name) + '</h2><h3 class="ptitle">職業（能力看職業）</h3>' + jobCards(cur) + '<div class="wsk" id="wjd"><b>' + esc(jobName(jobK(), jobG())) + '・' + JOBS[jobK()].ic + esc(JOBS[jobK()].sk) + '</b>：' + esc(JOBS[jobK()].how) + '</div><h3 class="ptitle">造型（只換外表）</h3>' + skins +
     '<label class="wset"><input type="checkbox" id="wbm"' + (btnMode() ? ' checked' : '') + '>改用按鈕作答（只記在這台裝置）</label>' +
     (X.isTeacher() ? '<div class="wsk"><b>老師專用</b>：要把這一回的鎖或寶盒關起來示範，請到地圖頁上方的「老師控制台」。</div>' : '') +
     '<div class="row"><button class="btn" id="wdok">好了</button></div>');
@@ -1523,7 +1809,7 @@ function openDress() {
     if (k && !skinOpen(k)) { b.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-6px)'}, {transform: 'translateX(6px)'}, {transform: 'translateX(0)'}], {duration: 300}); return; }
     d.querySelectorAll('.wpick button[data-s]').forEach(x => x.classList.toggle('on', x === b));
     setSkin(k); pose(''); chips();
-    if (k) { hush(); const id = SKINS[k].v.pick; X.playFile(lineSrc('X12')).then(() => X.playFile(lineSrc(id))); }
+    if (k) { hush(); const id = SKINS[k].v.pick; if (SKINS[k].pick) setTimeout(() => pose('pick', 3200), 50); X.playFile(lineSrc('X12')).then(() => X.playFile(lineSrc(id))); }
   });
   d.querySelector('#wdok').onclick = () => {
     X.ovOff();
@@ -1540,10 +1826,10 @@ function openStickers() {
   const tab = t => { PTAB = t; render(); };
   const render = () => {
     let body = '';
-    if (!unlocked) body = '<p class="empty">打開第一回的寶盒，就能用第一回的貼圖。</p>';
+    if (!unlocked) body = '<p class="empty">打開第' + NUM[W.n - 1] + '回的寶盒，就能用第' + NUM[W.n - 1] + '回的貼圖。</p>';
     else if (PTAB === 'p') body = '<div class="grid">' + Object.keys(STKV).filter(k => STK[k] && STK[k].n === W.n).map(k => '<button data-k="' + k + '"><img src="' + simg(k) + '" alt=""><span>' + esc(STK[k].name) + '</span></button>').join('') + '</div>';
-    else if (PTAB === 'w') body = '<div class="grid">' + WORDS.map((w, i) => '<button data-w="' + i + '"><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></button>').join('') + '</div>';
-    else body = '<div class="grid"><button data-g="1"><img src="img/gift/g1.webp" alt=""><span>' + esc(X.GIFT[0].name) + '</span></button></div>';
+    else if (PTAB === 'w') body = '<div class="grid">' + SC.words.map((w, i) => '<button data-w="' + i + '"><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></button>').join('') + '</div>';
+    else body = '<div class="grid"><button data-g="1"><img src="img/gift/g' + W.n + '.webp" alt=""><span>' + esc(X.GIFT[W.n - 1].name) + '</span></button></div>';
     p.innerHTML = '<div class="tabs"><button data-t="p" class="' + (PTAB === 'p' ? 'on' : '') + '">人物</button><button data-t="w" class="' + (PTAB === 'w' ? 'on' : '') + '">字卡</button><button data-t="g" class="' + (PTAB === 'g' ? 'on' : '') + '">禮物</button></div>' + body;
     p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
     p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => sendStk({k: b.dataset.k}));
@@ -1561,15 +1847,15 @@ async function sendStk(s) {
   if (s.k) {
     html = '<img src="' + simg(s.k) + '" alt="">';
     const v = STKV[s.k] || [];
-    if (v[0]) { voice = v[0]; who = v[1] || 'me'; html += '<span>' + esc(LT[v[0].split('_')[0]] || '') + '</span>'; }
-    else fx('w_shield_clang', .7);
-    if (s.k === 'goliath_hand') reply = 'X14';
+    if (v[0]) { voice = v[0]; who = v[1] || 'me'; html += '<span>' + esc(lt(v[0])) + '</span>'; }
+    else fx(STKS[s.k] || 'w_shield_clang', .7);
+    if (s.k === SC.giantStk) reply = 'X14';
   } else if (s.w != null) {
-    const w = WORDS[s.w]; html = '<span class="wc">' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>';
+    const w = SC.words[s.w]; html = '<span class="wc">' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>';
     const z = CH[W.n - 1].zy.find(x => x.c === w[0]);
     if (z) X.playFile(X.cha(W.n, z.a));
-    reply = w[0] === '懼' ? 'X13' : w[0] === '聞' ? 'X17' : 'X16';
-  } else { html = '<img src="img/gift/g1.webp" alt=""><span>' + esc(X.GIFT[0].name) + '</span>'; reply = 'X15'; }
+    reply = (SC.wordReply || {})[w[0]] || 'X16';
+  } else { html = '<img src="img/gift/g' + W.n + '.webp" alt=""><span>' + esc(X.GIFT[W.n - 1].name) + '</span>'; reply = 'X15'; }
   const lb = label({obj: ME, dy: -104, cls: 'pop', html});
   setTimeout(() => unlabel(lb), 2000);
   if (voice && !quietNow()) await talk(who === 'go' ? 'go' : 'me', lineSrc(voice), null, ME);
@@ -1578,15 +1864,17 @@ async function sendStk(s) {
 
 /* ---------- 給 app.js 用 ---------- */
 window.XDW = {
-  on, enter, _W: DBG ? W : null,
+  on, enter, _W: DBG ? W : null, _D: DBG ? {lineSrc, lt, SKINS, STKV, SCN, sc: () => SC, amb: () => ({mix: AMIX, n1: LOOP.name, n2: LOOP2.name, g1: LOOP.g && +LOOP.g.gain.value.toFixed(3), g2: LOOP2.g && +LOOP2.g.gain.value.toFixed(3)})} : null,
   chips: () => { if (X.cur === 'walk' && W.n) chips(); },
-  lock: li => { if (X.cur !== 'walk') enter(1, () => startLock(li)); else startLock(li); },
-  reading: () => { if (X.cur !== 'walk') enter(1, () => startLock(5)); else startLock(5); },
+  lock: (li, n) => { if (X.cur !== 'walk' || (n && n !== W.n)) enter(n || W.n || 1, () => startLock(li)); else startLock(li); },
+  reading: n => { if (X.cur !== 'walk' || (n && n !== W.n)) enter(n || W.n || 1, () => startLock(5)); else startLock(5); },
   busy: () => X.cur === 'walk' && !!W.lock,
+  hasTail: n => !!(SCN[n] && SCN[n].tail),
+  tail,
   campHook(n) {
-    const bar = $('#classBar'); if (!bar || n !== 1 || X.CLon || !btnMode()) return;
+    const bar = $('#classBar'); if (!bar || !SCN[n] || X.CLon || !btnMode()) return;
     const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = '🚶 換回走路作答'; b.style.marginTop = '10px';
-    b.onclick = () => { setBtnMode(false); X.enterCamp(1, () => {}); };
+    b.onclick = () => { setBtnMode(false); X.enterCamp(n, () => {}); };
     bar.appendChild(b);
   }
 };

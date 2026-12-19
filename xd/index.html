@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script>window.XD_V="12181810"</script>
+<head><script>window.XD_V="12191700"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咻——咚！文言小寶盒｜沐林國語文</title>
@@ -330,6 +330,18 @@ body:not(.kid):not(.guest) #title .tmain{grid-template-columns:1fr;max-width:360
 .mk.done{background:var(--leaf)}
 .mk .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--ink);background:rgba(251,243,224,.92);padding:0 6px;border-radius:6px;margin-top:3px}
 .mapxm{position:absolute;width:54px;transform:translate(-30%,-115%);pointer-events:none;animation:bob 2s ease-in-out infinite}
+.mapinner .jpath{position:absolute;left:0;top:0;width:100%;height:100%;transform:none;animation:none;overflow:visible}
+.jpath path{fill:none;stroke:#f0b429;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.jpath path.all{stroke:rgba(255,247,214,.85);stroke-width:3;stroke-dasharray:2 9;filter:none}
+.mapinner .jme{width:auto;transform:translate(-50%,-88%);animation:jbob .45s ease-in-out infinite}
+.jme img{height:74px;width:auto;max-width:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+@keyframes jbob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+.mapinner .jsign{width:auto;transform:translate(-50%,-260%);animation:none;background:#7a5230;color:#fff;padding:4px 12px;border-radius:8px;font-size:15px;white-space:nowrap;border:2px solid #f6e2b0;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.jcard{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:64px;z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);background:rgba(251,243,224,.97);border:3px solid #c9a86a;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;transform:translateY(-12px);transition:opacity .4s,transform .4s}
+.jcard.on{opacity:1;transform:none}
+.jcard b{font-size:clamp(17px,4.4vw,24px);color:#4a3520;letter-spacing:.04em}
+.jcard .btn{padding:5px 12px;font-size:14px;flex:none}
+@media (prefers-reduced-motion:reduce){.mapinner .jme{animation:none}}
 .coin{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
 .coinpop{position:fixed;left:50%;transform:translateX(-50%);z-index:10000;display:flex;align-items:center;gap:6px;background:#fff7d6;border:2px solid #f0b429;border-radius:999px;padding:6px 16px 6px 10px;color:#6b4300;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;animation:coinUp 2.3s ease forwards}
 .coinpop .coin{width:28px;height:28px}
@@ -725,6 +737,6 @@ mark{background:rgba(232,184,74,.55);color:inherit;border-radius:3px;padding:0 1
 }
 #xda2{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:470px;background:rgba(253,248,236,.96);color:#3b2a4f;border-radius:14px;padding:8px 4px 8px 10px;text-align:left;font-size:.95rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25)}#xda2 img{width:38px;height:38px;border-radius:9px;flex:none}#xda2 p{margin:0;flex:1}#xda2 svg{vertical-align:-3px}#xda2 .go{flex:none;background:#7E5499;color:#fff;border:0;border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}#xda2 .x{flex:none;background:none;border:0;font-size:22px;line-height:1;color:#7a6a88;width:34px;height:34px;cursor:pointer}@media (min-width:1080px){#xda2{position:fixed;right:16px;bottom:16px;z-index:20;margin:0;max-width:330px;font-size:.88rem}}@media (max-width:1079px) and (orientation:landscape){#xda2{display:none}}@media (max-width:640px) and (orientation:portrait){#xda2{margin-top:10px;font-size:.86rem;padding:6px 2px 6px 8px;gap:8px}#xda2 img{width:32px;height:32px}#xda2 .go{padding:6px 11px}}
 </style>
-<script src="boot.js?v=12181810"></script>
+<script src="boot.js?v=12191700"></script>
 </body>
 </html>

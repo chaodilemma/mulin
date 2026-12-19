@@ -293,6 +293,46 @@ function openMap() {
     else if (S.unlock) { const u = S.unlock; S.unlock = 0; save(); if (inCap(u)) gv(u === 8 ? 'g22' : 'g21'); }
   }, 500);
 }
+/* ---------- 過場：在地圖上從這一回的營地走到下一回 ---------- */
+async function journey(n, o) {
+  const a = CH[n - 1] && CH[n - 1].pos, b = CH[n] && CH[n].pos;
+  if (S.unlock === n + 1) { S.unlock = 0; save(); }
+  openMap();
+  if (!a || !b) return;
+  const mi = $('#mapInner'), sc = mi.parentElement, open = isOpen(n + 1), end = open ? 1 : .55;
+  const ax = a[0] * 100, ay = a[1] * 100, bx = b[0] * 100, by = b[1] * 100, cx = (ax + bx) / 2, cy = Math.min(ay, by) - 10;
+  const pt = t => [(1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * cy + t * t * by];
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'jpath mapxm'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+  /* 整條路先用淡淡的虛線畫出來，走過的地方再描成金色 */
+  const all = document.createElementNS(NS, 'path'), pa = document.createElementNS(NS, 'path');
+  all.setAttribute('class', 'all'); all.setAttribute('d', 'M' + ax + ' ' + ay + 'Q' + cx + ' ' + cy + ' ' + bx + ' ' + by);
+  [all, pa].forEach(e => { e.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(e); });
+  mi.appendChild(svg);
+  const me = document.createElement('div'); me.className = 'jme mapxm'; me.innerHTML = '<img src="' + o.me + '" alt="">'; mi.appendChild(me);
+  const card = document.createElement('div'); card.className = 'jcard'; card.innerHTML = '<b>' + esc(o.card) + '</b><button class="btn ghost" type="button">跳過 ›</button>';
+  $('#map').appendChild(card);
+  let skip = false, t = 0;
+  const finish = () => { skip = true; stopVoice(); };
+  card.querySelector('button').onclick = finish; mi.addEventListener('click', finish, {once: true});
+  const put = tt => {
+    const [x, y] = pt(tt); me.style.left = x + '%'; me.style.top = y + '%';
+    let d = 'M' + ax + ' ' + ay; for (let i = 1; i <= 40; i++) { const q = pt(tt * i / 40); d += 'L' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); } pa.setAttribute('d', d);
+    const w = mi.clientWidth; if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = x / 100 * w - sc.clientWidth / 2;
+  };
+  put(0);
+  requestAnimationFrame(() => card.classList.add('on'));
+  const voice = say(o.src, o.text, 'xm');
+  const T0 = Date.now(), dur = 3800 * end;
+  await new Promise(res => { const go = () => { t = skip ? end : Math.min(end, (Date.now() - T0) / dur); put(t); if (t >= end) res(); else requestAnimationFrame(go); }; go(); });
+  if (!skip) await voice;
+  bubble(null);
+  card.classList.remove('on'); setTimeout(() => card.remove(), 400);
+  if (cur !== 'map') return;
+  if (open) { await sleep(skip ? 100 : 500); if (cur === 'map') { svg.remove(); me.remove(); enterCamp(n + 1); } return; }
+  const sg = document.createElement('div'); sg.className = 'jsign mapxm'; sg.textContent = '老師開放後再出發';
+  sg.style.left = me.style.left; sg.style.top = me.style.top; mi.appendChild(sg);
+}
 function nope(el, t) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('whoosh'); bubble('xm', t); setTimeout(() => bubble(null), 2600); }
 function goCamp(n, el) {
   if (!isOpen(n)) { nope(el, GUEST ? GLOCK : capped(n) && S.done[n] ? '這一回你已經完成了，老師暫時關起來，上課時再打開。' : tLater(n) ? '這一回老師還沒開放，上課時再一起打開。' : '先把第' + NUM[n - 2] + '回的寶盒打開，這裡的路才會亮起來。'); return; }
@@ -476,7 +516,7 @@ function items(n, li) {
   return [{t:'open'}];
 }
 function startLock(li) {
-  if (window.XDW && XDW.on(N)) { XDW.lock(li); return; }
+  if (window.XDW && XDW.on(N)) { XDW.lock(li, N); return; }
   const n = N, c = CH[n - 1];
   P = {n, li, list: items(n, li), i: 0, matched: new Set(), order: shuf([0,1,2,3,4]), vorder: shuf(c.verbs.map((v, i) => i)), vdone: new Set(), oldSaid: false};
   show('play');
@@ -663,7 +703,7 @@ function medalSVG(k, w) {
 }
 const badgeOf = g => g >= 17 ? '金' : g >= 13 ? '銀' : g >= 9 ? '銅' : '';
 function startReading() {
-  if (window.XDW && XDW.on(N)) { XDW.reading(); return; }
+  if (window.XDW && XDW.on(N)) { XDW.reading(N); return; }
   const n = N, c = CH[n - 1];
   if (!c.reading) return;
   P = {n, li: 5, reading: true, list: c.reading.map(q => ({t: 'rq', q})), i: 0, grapes: 0, first: []};
@@ -775,8 +815,10 @@ function movie(n, then) {
 }
 async function tease(n) {
   const c = CH[n - 1];
-  const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">' + (GUEST ? '還想繼續玩' : '回到地圖') + '</button></div>');
-  d.querySelector('#tm').onclick = () => { if (GUEST) { stopVoice(); guestEnd(); } else { ovOff(); openMap(); } };
+  /* 角色情境版的回尾：接著走到下一回（取糧令、過場） */
+  const tl = !GUEST && !CL.on && n < 7 && window.XDW && XDW.hasTail && XDW.hasTail(n);
+  const d = ov('<h2>' + (n < 7 ? '欲知後事如何……' : '故事說完了') + '</h2><img class="tease" src="img/b/' + c.tease + '.webp" alt=""><div class="lines">' + c.next.map(l => '<p class="' + (l.v === '小沐' ? 'mu' : '') + '">' + esc(l.t) + '</p>').join('') + '</div><div class="row"><button class="btn" id="tm">' + (GUEST ? '還想繼續玩' : tl ? '接著走 ›' : '回到地圖') + '</button></div>');
+  d.querySelector('#tm').onclick = () => { if (GUEST) { stopVoice(); guestEnd(); } else { stopVoice(); ovOff(); if (!(tl && XDW.tail(n))) openMap(); } };
   let tk = null;
   for (const l of c.next) { if (tk !== null && tk !== token) break; const pl = say(cha(n, l.id), '', null); if (tk === null) tk = token; await pl; }
 }
@@ -2201,7 +2243,7 @@ window.XDG = {
   $, esc, sleep, shuf, pick, NUM, ABCD, CH, STK, VO, GIFT, STORY, DP, DL,
   get S() { return S; }, get token() { return token; }, get muted() { return muted; }, get cur() { return cur; }, get CLon() { return CL.on; },
   save, rec, say, playFile, stopVoice, sfx, gv, cha, show, ov, ovOff, ovOn: () => $('#ov').classList.contains('on'), quiet,
-  needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync,
+  needStory, stRead, openStory, openChest, openMap, openPocket, enterCamp, isKid, mailSync, journey,
   isTeacher: () => !!(window.XD && XD.isTeacher()),
   lockOn, nextLi, got, coinsOf, coinLeft, coinCalc, COINSVG,
   grapeSVG, matHtml, othersHtml,
