@@ -1870,6 +1870,8 @@ window.XDW = {
   reading: n => { if (X.cur !== 'walk' || (n && n !== W.n)) enter(n || W.n || 1, () => startLock(5)); else startLock(5); },
   busy: () => X.cur === 'walk' && !!W.lock,
   hasTail: n => !!(SCN[n] && SCN[n].tail),
+  /* 故事屋重看前情提要：開場戲裡有圖的那幾句 */
+  recap: n => ((SCN[n] || {}).intro || []).filter(s => s && s.pic).map(s => ({src: lineSrc(n + ':' + s.id), text: lt(n + ':' + s.id), pic: s.pic})),
   tail,
   campHook(n) {
     const bar = $('#classBar'); if (!bar || !SCN[n] || X.CLon || !btnMode()) return;

@@ -405,6 +405,29 @@ const stRead = n => Object.keys((S.story || {})[n] || {}).length;
 const stDone = n => stRead(n) >= STORY[n];
 const lim = (n, k) => !CL.on && !(window.XD && XD.isTeacher()) && !((S.story || {})[n] || {})[k];
 function needStory(n) { return !CL.on && !(window.XD && XD.isTeacher()) && !S.done[n] && !((S.locks || {})[n] > 0) && !stDone(n); }
+/* 故事屋最上面：重看前情提要（第一次進這一回時在走路版播過，這裡可以再聽） */
+function recapCard(n) {
+  const R = window.XDW && XDW.recap ? XDW.recap(n) : [];
+  if (!R.length) return;
+  const box = document.createElement('div');
+  box.innerHTML = '<h2>前情提要<small>上一回講到哪裡</small></h2><div class="vc rcap"><div class="vh"><i>↺</i>上一回的最後一幕</div><img alt="上一回的最後一幕" src="' + R[0].pic + '">' +
+    R.map((r, i) => '<p data-i="' + i + '">' + r.text + '</p>').join('') + '<div class="spd"><button id="rcGo">▶ 聽旁白說</button></div></div>';
+  $('#sy').prepend(...box.children);
+  const btn = $('#rcGo'), ps = [...$('#sy').querySelectorAll('.rcap p')];
+  let on = false;
+  const end = () => { on = false; btn.textContent = '▶ 再聽一次'; btn.classList.remove('on'); ps.forEach(p => p.classList.remove('on')); };
+  btn.onclick = async () => {
+    if (on) { stopVoice(); end(); return; }
+    $('#sy').querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
+    stopVoice(); bgm.pause(); on = true; btn.textContent = '■ 停'; btn.classList.add('on');
+    for (let i = 0; i < R.length; i++) {
+      ps.forEach((p, j) => p.classList.toggle('on', j === i));
+      const ok = await say(R[i].src, R[i].text, null);
+      if (!ok || !on) break;
+    }
+    if (on) end();
+  };
+}
 function openStory() {
   const n = N, c = CH[n - 1], cnt = STORY[n], o = (S.story || {})[n] || {};
   show('story'); quiet();
@@ -415,6 +438,7 @@ function openStory() {
     '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
     '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="syGo"></button></div>';
+  recapCard(n);
   const prog = () => {
     const r = stRead(n), ok = r >= cnt;
     $('#syc').textContent = CL.on ? '共 ' + cnt + ' 段' : '讀了 ' + r + '／' + cnt + ' 段';
