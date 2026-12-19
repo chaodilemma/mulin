@@ -267,7 +267,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,.chip:focus-visible{out
 /* 學生／老師模式、方法卡、闖關、分析 */
 body:not(.tch) .t-only{display:none!important}
 body.kid #modeBtn,body.kid #mineLink,body.kid .noprint,body.kid [data-add],body.kid [data-cpk],body.kid [data-act="cadd"],body.kid [data-ana],body.kid [data-act="anapdf"],body.kid [data-wadd],body.kid a[href="#mine"],body.kid .tg.on{display:none!important}
-.acpw{border:2px solid var(--red);border-radius:10px;padding:10px 14px;margin:10px 0}.acpw p{margin:0 0 8px}.acpw textarea{width:100%;box-sizing:border-box;font:15px/1.6 system-ui,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.acpw{border:2px solid var(--red);border-radius:10px;padding:10px 14px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 4px}.kpis>div{border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}.kpis small,.kpis span{font-size:13px;color:var(--mut)}.kpis b{font-size:20px;font-variant-numeric:tabular-nums}
+.dch{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);margin:8px 0 6px}.dch>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.dch i{display:block;width:72%;max-width:18px;background:#2e7d32;border-radius:3px 3px 0 0;min-height:1px}.dch em{font-style:normal;font-size:10px;color:var(--mut);line-height:1.3}.dch small{font-size:10px;color:var(--mut);line-height:1.5}.dch small.mo{font-weight:700;color:var(--ink)}
+.tb th button{background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:inherit;white-space:nowrap}.tb td,.wl td{vertical-align:top}
+.tg{display:inline-block;font-size:12px;line-height:1.5;padding:1px 7px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin:0 4px 2px 0;white-space:nowrap}.tg.ol{background:var(--redbg);border-color:var(--red);color:var(--red)}.wl tr.fx td{color:var(--mut)}.wl th,.tb th{white-space:nowrap}.tb td:not(:last-child),.wl td:nth-child(n+2):nth-child(-n+5){white-space:nowrap}.acpw p{margin:0 0 8px}.acpw textarea{width:100%;box-sizing:border-box;font:15px/1.6 system-ui,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
 #modeBtn.on{background:var(--red);color:#fff;border-color:var(--red)}
 .cardb{font-family:"Noto Serif TC",serif;line-height:1.85}
 .cardb table{border-collapse:collapse;margin:10px 0;width:100%;font-size:.95em}
@@ -1450,7 +1454,7 @@ async function sheetExport(kind){const sm=t=>{const m=$("shmsg");if(m)m.textCont
     if(!SH.saved&&DBR){const sid=nid();await tdoc().collection("sheet").doc(sid).set({name:SH.name,ids,t:Date.now(),who:SH.kind+"|"+SH.id});SH.saved=sid;m+="這份學習單已存起來，批改時可以直接選它。"}
     sm(m)}
   catch(e){sm(errMsg(e));console.error(e)}busy=false}
-window.__hk={get STU(){return STU},docModel,itemsNb,paperModel,blockModel,sheetModel,partsQ,partsT,buildFile,prepImgs,subsOf,numbered,
+window.__hk={get STU(){return STU},get TD(){return TD},get GR(){return GR},gradeItems:s=>gradeItems(s),paperItems:()=>paperItems(),learn:s=>learn(s),docModel,itemsNb,paperModel,blockModel,sheetModel,partsQ,partsT,buildFile,prepImgs,subsOf,numbered,
   get IT(){return IT},get D(){return D},get P(){return P},get PM(){return PM},
   add:(bs,lay)=>{for(const b of bs)if(!inPaper(b))togglePaper(b);if(lay)PM.lay=lay;saveP()},clear:()=>{P={s:[],g:[],c:{},o:{}};PM.pick={};saveP()},
   setFont:(k,buf,name)=>{FONTBUF[k]={buf,name}},sheet:(sh)=>{SH=sh}};
@@ -1607,10 +1611,11 @@ function diag(s,cid){const st=cardStat(s),prog=progOf(clsOf(cid));
   for(const c of prog)if(!st[c]&&!l.includes(c))l.push(c);return l}
 /* ── 網站版（GitHub）學生帳號後台：TK 由入口頁提供；Claude 版沒有 TK，這些區塊不會出現 ── */
 const TKT=()=>window.TK?.role==="t",TKA=()=>TKT()&&!!TK.admin;
-let ACC=null,ACCt=0,ACPW=null,ACLOG={},ACMSG="",IMPMSG="",TDEV=null,TLIST=null,TPW=null,TMSG="";
+let ACC=null,ACCt=0,ACPW=null,ACLOG={},ACLOGOPEN={},ACMSG="",IMPMSG="",TDEV=null,TLIST=null,TPW=null,TMSG="";
 const tName=id=>!id?"管理者":((TLIST||TK.tchrs||[]).find(t=>t.id===id)?.name||"（已刪除的老師）");
 function accLoad(force){if(!TKT())return;if(!force&&Date.now()-ACCt<15000)return;ACCt=Date.now();
-  TK.api("/t/acct/list",{}).then(r=>{if(r?.ok){ACC=r.list;rerT()}}).catch(()=>{});
+  TK.api("/t/acct/list",{}).then(r=>{if(r?.ok){ACC=r.list;rerT()}}).catch(()=>{});statsLoad(true);
+  for(const id of Object.keys(ACLOG))TK.api("/t/acct/log",{id:+id}).then(r=>{if(r?.ok){ACLOG[id]=r;rerT()}}).catch(()=>{});
   TK.api("/t/sess/list",{}).then(r=>{if(r?.ok){TDEV=r.list;rerT()}}).catch(()=>{});
   if(TKA())TK.api("/t/tchr/list",{}).then(r=>{if(r?.ok){TLIST=r.list;rerT()}}).catch(()=>{});
   TK.refresh?.()}
@@ -1651,22 +1656,20 @@ function accSec(sid,s){if(!TKT())return "";const a=accOf(sid),msg=ACMSG&&typeof 
   if(!a)return `<h3>線上帳號</h3>${pw}<p class="note">還沒有帳號。輸入學生的 EMAIL 建立帳號，系統會給一組 6 位數密碼。學生登入時要輸入 EMAIL、姓名「${esc(s.name)}」和密碼，姓名不同就進不去。</p>
   <form class="bar" id="acNew" data-tid="${esc(sid)}"><input id="acEmail" type="email" autocomplete="off" placeholder="學生的 EMAIL" style="flex:1;min-width:14em;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit"><button class="btn pri">建立帳號</button></form>${msg}`;
   const lg=ACLOG[a.id];
-  return `<h3>線上帳號</h3>${pw}<table class="mt"><tr><td>EMAIL</td><td>${esc(a.email)}</td></tr><tr><td>狀態</td><td>${accState(a)}</td></tr><tr><td>這次登入</td><td>${a.online&&a.vstart?fmtT(a.vstart):"—"}</td></tr><tr><td>最後活動</td><td>${fmtT(a.seen||a.last_login)}</td></tr><tr><td>近 7 天使用</td><td>${mins(a.use7)}（只算有操作的分鐘）</td></tr><tr><td>線上作答</td><td>${a.n} 次，答對 ${a.c} 次${a.n?`（${Math.round(a.c/a.n*100)}%）`:""}・近 7 天 ${a.n7} 次・最後作答 ${fmtT(a.last_ans)}</td></tr></table>
+  return `<h3>線上帳號</h3>${pw}<table class="mt"><tr><td>EMAIL</td><td>${esc(a.email)}</td></tr><tr><td>狀態</td><td>${accState(a)}</td></tr><tr><td>這次登入</td><td>${a.online&&a.vstart?fmtT(a.vstart):"—"}</td></tr><tr><td>最後活動</td><td>${fmtT(a.seen||a.last_login)}</td></tr><tr><td>最後作答</td><td>${fmtT(a.last_ans)}</td></tr></table>
   <p class="note">線上練習的作答會自動併進這位學生的紀錄，診斷、錯題和錯題卷都會跟著更新。</p>
-  <div class="bar"><button class="btn" data-ac="reset|${a.id}">重設密碼</button><button class="btn" data-ac="kick|${a.id}">強制登出</button>${a.active?`<button class="btn" data-ac="off|${a.id}">停用帳號</button>`:`<button class="btn" data-ac="on|${a.id}">重新啟用</button>`}<button class="btn" data-ac="email|${a.id}">改 EMAIL</button><button class="btn" data-ac="log|${a.id}">${lg?"收起紀錄":"使用與作答紀錄"}</button><span class="sp"></span><button class="btn" data-ac="del|${a.id}">刪除帳號</button></div>${msg}
-  ${lg?`<h4>使用紀錄</h4>${lg.visits?.length?`<div class="scroll"><table class="mt"><tr><th>登入</th><th>最後活動</th><th class="n">使用</th><th class="n">作答</th><th>裝置</th><th>結束</th></tr>${lg.visits.map(v=>`<tr><td>${fmtT(v.start)}</td><td>${fmtT(v.last)}</td><td class="n">${mins(v.active)}</td><td class="n">${v.n} 題</td><td>${esc(uaLbl(v.ua))}</td><td>${v.ended?esc(WHY[v.why]||v.why||""):"還在線上"}</td></tr>`).join("")}</table></div>`:`<p class="note">還沒有使用紀錄。</p>`}
-  <h4>最近登入</h4><table class="mt"><tr><th>時間</th><th>裝置</th><th>結果</th></tr>${lg.logins.map(l=>`<tr><td>${fmtT(l.at)}</td><td>${esc(uaLbl(l.ua))}</td><td>${l.ok?"登入成功":`<span style="color:var(--red)">姓名或密碼不對</span>`}</td></tr>`).join("")||`<tr><td colspan="3">還沒有登入過</td></tr>`}</table>
+  <div class="bar"><button class="btn" data-ac="reset|${a.id}">重設密碼</button><button class="btn" data-ac="kick|${a.id}">強制登出</button>${a.active?`<button class="btn" data-ac="off|${a.id}">停用帳號</button>`:`<button class="btn" data-ac="on|${a.id}">重新啟用</button>`}<button class="btn" data-ac="email|${a.id}">改 EMAIL</button><button class="btn" data-ac="log|${a.id}">${ACLOGOPEN[a.id]?"收起明細":"登入與作答明細"}</button><span class="sp"></span><button class="btn" data-ac="del|${a.id}">刪除帳號</button></div>${msg}
+  ${lg&&ACLOGOPEN[a.id]?`<h4>最近登入</h4><table class="mt"><tr><th>時間</th><th>裝置</th><th>結果</th></tr>${lg.logins.map(l=>`<tr><td>${fmtT(l.at)}</td><td>${esc(uaLbl(l.ua))}</td><td>${l.ok?"登入成功":`<span style="color:var(--red)">姓名或密碼不對</span>`}</td></tr>`).join("")||`<tr><td colspan="3">還沒有登入過</td></tr>`}</table>
   <h4>最近作答</h4>${lg.ans.length?`<div class="scroll"><table class="mt"><tr><th>時間</th><th>題目</th><th>選</th><th>結果</th></tr>${lg.ans.map(r=>{const x=itemById(r.item);return `<tr><td>${fmtT(r.at)}</td><td>${x?`<a href="#q-${x.i}">${esc(label(x))}</a>`:esc(r.item)}</td><td>${esc(r.k)}</td><td>${r.ok?"對":`<span style="color:var(--red)">錯</span>`}</td></tr>`}).join("")}</table></div>`:`<p class="note">還沒有線上作答。</p>`}`:""}`}
 function accAll(){
   if(!TKT())return TDst==="ok"&&!window.TK?`<h3>搬到網站版</h3><p class="note">網站版（chaodilemma.github.io/mulin/tiku/）有自己的紀錄。按下面的按鈕下載這裡的班級、學生與批改紀錄（檔案約 10 MB，也帶著網站版要用的金安圖檔），再到網站版的老師工作台選這個檔案匯入。</p><div class="bar"><button class="btn" data-act="tdexp">匯出紀錄（搬到網站版用）</button><span id="expMsg" class="note"></span></div>`:"";
   const imp=!TKA()?devSec():tchrSec()+devSec()+`<h3>匯入 Claude 版的紀錄</h3><p class="note">在 Claude 版的老師工作台按「匯出紀錄」，再把下載的檔案選進來。已有的班級與學生不會被蓋掉，同一題留較新的作答。</p><div class="bar"><input type="file" id="tdImp" accept=".json,application/json"><span id="impMsg" class="note">${esc(IMPMSG)}</span></div>`;
   if(!ACC)return `<h3>學生帳號</h3><p class="note">讀取中……</p>`+imp;
-  const rows=ACC.map(a=>{const s=STU[a.tid],c=s&&clsOf(s.cid);return `<tr><td>${s?`<a href="#stu-${esc(a.tid)}">${esc(a.name)}</a>`:esc(a.name)}</td><td>${esc(c?.name||"")}</td><td>${esc(a.email)}</td><td>${accState(a)}</td><td>${fmtT(a.seen||a.last_login)}</td><td class="n">${mins(a.use7)}</td><td class="n">${a.n7}</td><td class="n">${a.n?Math.round(a.c/a.n*100)+"%":"—"}</td></tr>`}).join("");
   const iS="min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit";
   return `<h3>新增學生帳號</h3><p class="note">填姓名、EMAIL、班級，按「建立」就同時建好學生和帳號。還沒分班就選「未分班」，之後到學生頁換班。</p>
   <form class="bar" id="acQuick"><input id="aqName" placeholder="學生姓名" autocomplete="off" style="${iS};width:9em"><input id="aqEmail" type="email" placeholder="學生的 EMAIL" autocomplete="off" style="${iS};flex:1;min-width:13em"><select id="aqCls" style="${iS}">${clsOpts(noC())}</select><button class="btn pri">建立</button></form>
   ${ACPW?.home?pwBox():""}${ACMSG&&ACMSG.home?`<p class="cmsg">${esc(ACMSG.t)}</p>`:""}
-  <h3>學生帳號（${ACC.length} 個）</h3><p class="note">「使用中」是 3 分鐘內有操作；連續 60 分鐘沒有操作會自動登出。使用時間只算有操作的分鐘。</p>${ACC.length?`<div class="scroll"><table class="mt"><tr><th>姓名</th><th>班級</th><th>EMAIL</th><th>狀態</th><th>最後活動</th><th class="n">近 7 天使用</th><th class="n">近 7 天作答</th><th class="n">答對率</th></tr>${rows}</table></div>`:""}`+imp}
+  <p class="note">目前有 ${ACC.length} 個學生帳號，使用情形看上面的「學習總表」。「使用中」是 3 分鐘內有操作；連續 60 分鐘沒有操作會自動登出。重設密碼、停用、改 EMAIL 在各學生的個人紀錄頁最下面。</p>`+imp}
 document.addEventListener("submit",async e=>{if(e.target.id!=="acQuick"||!TKT())return;e.preventDefault();
   const name=$("aqName").value.trim(),email=$("aqEmail").value.trim(),cid=$("aqCls").value;ACMSG="";ACPW=null;
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ACMSG={home:1,t:"請填姓名和正確的 EMAIL。"};keepY();return}
@@ -1679,7 +1682,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="acQuick"||!TKT())
 async function accAct(t){const [k,id]=(t.dataset.ac||"").split("|"),api=(p,b)=>TK.api(p,{id:+id,...b});ACMSG="";
   if(k==="copy"){const v=$("acmsg")?.value||"";try{await navigator.clipboard.writeText(v);t.textContent="已複製"}catch(e){$("acmsg")?.select()}return}
   if(k==="hide"){ACPW=null;keepY();return}
-  if(k==="log"){if(ACLOG[id]){delete ACLOG[id];keepY();return}const r=await api("/t/acct/log");if(r?.ok){ACLOG[id]=r;keepY()}return}
+  if(k==="log"){ACLOGOPEN[id]=!ACLOGOPEN[id];if(!ACLOG[id]){const r=await api("/t/acct/log");if(r?.ok)ACLOG[id]=r}keepY();return}
   if((k==="reset"||k==="del"||k==="off")&&!t.dataset.sure){t.dataset.sure=1;t.textContent=k==="reset"?"再按一次確認重設（舊密碼立刻失效）":k==="del"?"再按一次確認刪除帳號（線上紀錄一併刪除）":"再按一次確認停用";return}
   const a=ACC?.find(x=>x.id===+id);let r;
   if(k==="reset"){r=await api("/t/acct/reset");if(r?.ok)ACPW={kind:"reset",tid:a?.tid,...r}}
@@ -1696,35 +1699,150 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="acNew"||!TKT())re
 document.addEventListener("change",async e=>{if(e.target.id!=="tdImp"||!TKT())return;const f=e.target.files?.[0],m=$("impMsg");if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||typeof d!=="object"||(!d.tch&&!d.stu))throw 0;m.textContent="匯入中……";const r=await TK.api("/t/import",{tch:d.tch||null,stu:d.stu||{},sheet:d.sheet||{}});
     if(!r?.ok)throw 0;IMPMSG=`已匯入 ${r.n} 筆學生與學習單資料。`;await TK.refresh?.(true);keepY()}catch(err){IMPMSG="這個檔案不是老師工作台的匯出檔，或匯入失敗。";keepY()}});
+/* ===== 學習總表：使用時間、作答、錯題（線上＋紙本） ===== */
+let STATS=null,STATSt=0,TBCLS="",TBSORT={k:"w",d:-1},WRALL=0,QAALL={},LOGING={};
+const DAYK=t=>new Date(t+288e5).toISOString().slice(0,10);
+const dayKeys=n=>{const o=[],t=Date.now();for(let i=n-1;i>=0;i--)o.push(DAYK(t-i*864e5));return o};
+const pct=(c,n)=>n?Math.round(c/n*100)+"%":"—";
+function statsLoad(force){if(!TKT())return;if(!force&&Date.now()-STATSt<15000)return;STATSt=Date.now();
+  TK.api("/t/stats",{}).then(r=>{if(r?.ok){STATS=r;rerT()}}).catch(()=>{})}
+/* 紙本批改的次數：舊紀錄沒有 pn，就把這筆當成一次紙本作答 */
+function papOf(r){if(!r)return null;if(r.pn)return r;if(!r.w&&r.t)return {pn:1,pc:r.ok?1:0,pt:r.t,po:r.ok?1:0,pf:r.ok?1:0,pfk:r.k,p0:r.t};return null}
+function stIdx(){if(!STATS)return {};if(STATS._ix)return STATS._ix;const ix={},t={};for(const a of STATS.acc||[])t[a.id]=a.tid;const g=a=>ix[t[a]]??={vd:{},ad:{},vt:null,it:{}};
+  for(const r of STATS.vd||[])g(r.aid).vd[r.d]=r;for(const r of STATS.ad||[])g(r.aid).ad[r.d]=r;for(const r of STATS.vt||[])g(r.aid).vt=r;for(const r of STATS.it||[])g(r.aid).it[r.item]=r;return STATS._ix=ix}
+function learn(sid){const s=STU[sid]||{},O=stIdx()[sid]||{vd:{},ad:{},vt:null,it:{}},a=accOf(sid),k7=new Set(dayKeys(7)),pday={};
+  let m7=0,on7=0,oc7=0,pn7=0,pc7=0,onA=0,ocA=0,pnA=0,pcA=0,lastP=0;const wrong=[];
+  for(const d of k7){m7+=O.vd[d]?.act||0;on7+=O.ad[d]?.n||0;oc7+=O.ad[d]?.c||0}
+  for(const id of new Set([...Object.keys(s.recs||{}),...Object.keys(O.it)])){const r=s.recs?.[id],o=O.it[id],p=papOf(r),x=itemById(id);
+    if(o){onA+=o.n;ocA+=o.c}
+    if(p){pnA+=p.pn;pcA+=p.pc;lastP=Math.max(lastP,p.pt);const d=DAYK(p.pt);pday[d]=(pday[d]||0)+1;if(k7.has(d)){pn7++;if(p.po)pc7++}}
+    const ow=o?o.n-o.c:0,pw=p?p.pn-p.pc:0;if(!x||!(ow>0||pw>0||(r&&!r.ok)))continue;
+    const fix=!!(r&&r.ok),k=r&&!r.ok?r.k:o&&!o.fo?o.fk:p&&!p.pf?p.pfk:"";
+    wrong.push({x,id,r,ow,pw,n:Math.max(1,ow+pw),fix,k,t:fix?r.t:(r?.t||o?.t1||p?.pt||0)})}
+  wrong.sort((a,b)=>a.fix-b.fix||b.n-a.n||b.t-a.t);
+  return {a,O,pday,m7,mAll:O.vt?.act||0,on7,oc7,pn7,pc7,onA,ocA,pnA,pcA,n7:on7+pn7,c7:oc7+pc7,nA:onA+pnA,cA:ocA+pcA,wrong,open:wrong.filter(w=>!w.fix),last:Math.max(a?.seen||a?.last_login||0,lastP)}}
+const srcTag=w=>[w.pw>0?`<span class="tg">紙本${w.pw>1?" "+w.pw:""}</span>`:"",w.ow>0?`<span class="tg ol">線上${w.ow>1?" "+w.ow:""}</span>`:""].join("");
+/* 總表 */
+function sumRows(){return Object.keys(STU).filter(sid=>!TBCLS||STU[sid].cid===TBCLS).map(sid=>{const s=STU[sid],L=learn(sid),c=clsOf(s.cid),d=diag(s,s.cid)[0];
+  return {sid,s,L,c,d,name:s.name,cls:c?.name||"",st:L.a?(!L.a.active?0:L.a.online?(Date.now()-(L.a.seen||0)<=18e4?3:2):1):-1,last:L.last,m7:L.m7,n7:L.n7,r7:L.n7?L.c7/L.n7:-1,rA:L.nA?L.cA/L.nA:-1,w:L.open.length,dn:d||999}})}
+const TBCOL=[["name","姓名"],["cls","班級"],["st","狀態"],["last","最後使用"],["m7","近 7 天使用",1],["n7","近 7 天作答",1],["r7","近 7 天正確率",1],["rA","累計正確率",1],["w","還沒訂正的錯題",1],["dn","先練哪張卡"]];
+function sumSec(){const all=Object.keys(STU);if(!all.length)return "";
+  const R=sumRows(),{k,d}=TBSORT;R.sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==="string"?x.localeCompare(y,"zh-Hant"):x-y)*d||a.name.localeCompare(b.name,"zh-Hant")});
+  const cls=[...new Set(all.map(sid=>STU[sid].cid))].map(clsOf).filter(Boolean);
+  return `<h3>學習總表</h3><p class="note">「近 7 天」是今天和前 6 天。使用時間只算線上有操作的分鐘；作答、正確率和錯題把紙本批改和線上練習合在一起算。錯過的題目之後再答對，就算訂正。點欄名可以排序，點姓名看個人紀錄。${window.TK&&!STATS?"　讀取線上紀錄中……":""}</p>
+  <div class="bar"><label>班級：<select data-tbcls style="min-height:40px"><option value="">全部班級（${all.length} 人）</option>${cls.map(c=>`<option value="${esc(c.id)}"${c.id===TBCLS?" selected":""}>${esc(c.name)}${TKA()&&c.owner?`（${esc(tName(c.owner))}）`:""}</option>`).join("")}</select></label><span class="sp"></span><button class="btn" data-act="tbxls">下載總表（Excel）</button><span id="tbmsg" class="note" aria-live="polite"></span></div>
+  <div class="scroll"><table class="mt tb"><tr>${TBCOL.map(([c,t,n])=>`<th${n?' class="n"':""}><button data-tbs="${c}" aria-label="依${t}排序">${t}${k===c?(d>0?" ▲":" ▼"):""}</button></th>`).join("")}</tr>
+  ${R.map(r=>{const Q=r.L;return `<tr><td><a href="#stu-${esc(r.sid)}">${esc(r.name)}</a></td><td>${esc(r.cls)}</td><td>${Q.a?accState(Q.a):`<span class="note">沒有帳號</span>`}</td><td>${fmtT(r.last)}</td><td class="n">${Q.a?mins(Q.m7):"—"}</td><td class="n">${Q.n7?`${Q.n7} 次<br><small class="note">${[Q.pn7?"紙本 "+Q.pn7:"",Q.on7?"線上 "+Q.on7:""].filter(Boolean).join("・")}</small>`:"0"}</td><td class="n">${pct(Q.c7,Q.n7)}</td><td class="n">${pct(Q.cA,Q.nA)}</td><td class="n">${r.w?`<b style="color:var(--red)">${r.w} 題</b>`:"0"}${Q.wrong.length>r.w?`<br><small class="note">錯過 ${Q.wrong.length} 題</small>`:""}</td><td>${r.d?cardA(r.d):"—"}</td></tr>`}).join("")}</table></div>`}
+/* Excel：不壓縮的 zip＋最少的 xlsx 檔案 */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zipBlob(files,type){const en=new TextEncoder(),crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const parts=[],cen=[];let off=0;
+  for(const [name,txt] of files){const nb=en.encode(name),d=typeof txt==="string"?en.encode(txt):txt,c=crc(d),h=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),nb,d);cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+d.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type})}
+function xlsxBlob(sheets){const X=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,""),col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const cell=(v,ref,st)=>v==null||v===""?"":typeof v==="number"&&isFinite(v)?`<c r="${ref}"${st?` s="${st}"`:""}><v>${v}</v></c>`:typeof v==="object"&&v.p!=null?`<c r="${ref}" s="2"><v>${v.p}</v></c>`:`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:""}><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const ws=sh=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${sh.rows.map((r,y)=>`<row r="${y+1}">${r.map((v,x)=>cell(v,col(x)+(y+1),y?0:1)).join("")}</row>`).join("")}</sheetData></worksheet>`;
+  const f=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${NS} ${R}><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet ${NS}><fonts count="2"><font><sz val="12"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="12"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6F4F0"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,ws(s)])];
+  return zipBlob(f,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+async function sumXls(){const m=$("tbmsg");try{const R=sumRows().sort((a,b)=>a.cls.localeCompare(b.cls,"zh-Hant")||a.name.localeCompare(b.name,"zh-Hant")),P=(c,n)=>n?{p:Math.round(c/n*1000)/1000}:"",ds=dayKeys(30),stTxt=r=>r.st<0?"沒有帳號":["已停用","沒有登入","閒置","使用中"][r.st],dt=t=>t?(d=>`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`)(new Date(t)):"";
+  const s1={name:"總表",w:[10,14,26,10,17,13,10,10,10,12,12,10,10,10,11,9,9,26],rows:[["姓名","班級","EMAIL","狀態","最後使用","近7天使用(分)","近7天作答","近7天紙本","近7天線上","近7天正確率","累計使用(分)","累計作答","累計紙本","累計線上","累計正確率","還沒訂正","錯過的題","先練哪張卡"]]};
+  for(const r of R){const Q=r.L;s1.rows.push([r.name,r.cls,Q.a?.email||"",stTxt(r),dt(r.last),Q.a?Math.round(Q.m7/6e4):"",Q.n7,Q.pn7,Q.on7,P(Q.c7,Q.n7),Q.a?Math.round(Q.mAll/6e4):"",Q.nA,Q.pnA,Q.onA,P(Q.cA,Q.nA),r.w,Q.wrong.length,r.d?`${cnum(r.d)} ${CD(r.d)?.name||""}`:""])}
+  const s2={name:"錯題明細",w:[10,14,30,8,8,8,10,10,14,30,30],rows:[["姓名","班級","題目","他選","答案","錯幾次","紙本錯","線上錯","狀態","方法卡","陷阱"]]};
+  for(const r of R)for(const w of r.L.wrong){const tr=w.k?EX(w.x)?.o?.[w.k]?.trap:null;s2.rows.push([r.name,r.cls,label(w.x),w.k||"",L(w.x.ans),w.n,w.pw,w.ow,w.fix?`已訂正 ${dt(w.t).split(" ")[0]}`:"還沒訂正",cardsOfItem(w.x).map(n=>`${cnum(n)} ${CD(n)?.name||""}`).join("、"),tr?trapName(tr):""])}
+  const s3={name:"近30天每日使用",w:[10,14,...ds.map(()=>7)],rows:[["姓名","班級",...ds.map(d=>+d.slice(5,7)+"/"+ +d.slice(8))]]};
+  for(const r of R)if(r.L.a)s3.rows.push([r.name,r.cls,...ds.map(d=>Math.round((r.L.O.vd[d]?.act||0)/6e4))]);
+  const c=TBCLS?clsOf(TBCLS)?.name:"",today=DAYK(Date.now()).replace(/-/g,"");
+  if(m)m.textContent="製作中……";await dlP;const res=await save(`學習總表${c?"_"+c:""}_${today}.xlsx`.replace(/[\\/:*?"<>|]/g,""),xlsxBlob([s1,s2,s3]));if(m)m.textContent=res?.status==="saved"?"已下載。":""}
+  catch(e){if(m)m.textContent="下載失敗："+(e?.message||e?.code||e)}}
+/* 個人紀錄 */
+function kpiSec(Q){const a=Q.a;return `<div class="kpis"><div><small>近 7 天使用</small><b>${a?mins(Q.m7):"—"}</b><span>累計 ${a?mins(Q.mAll):"—"}</span></div>
+  <div><small>近 7 天作答</small><b>${Q.n7} 次・${pct(Q.c7,Q.n7)}</b><span>累計 ${Q.nA} 次，答對 ${pct(Q.cA,Q.nA)}</span></div>
+  <div><small>還沒訂正的錯題</small><b${Q.open.length?' style="color:var(--red)"':""}>${Q.open.length} 題</b><span>錯過 ${Q.wrong.length} 題，已訂正 ${Q.wrong.length-Q.open.length} 題</span></div>
+  <div><small>最後使用</small><b>${Q.last?fmtT(Q.last):"—"}</b><span>${a?accState(a):"沒有線上帳號"}</span></div></div>`}
+function dayChart(Q){const ds=dayKeys(30),v=ds.map(d=>({d,m:Math.round((Q.O.vd[d]?.act||0)/6e4),n:(Q.O.ad[d]?.n||0)+(Q.pday[d]||0)})),mx=Math.max(10,...v.map(o=>o.m));
+  if(!v.some(o=>o.m||o.n))return `<p class="note">近 30 天還沒有使用或作答紀錄。</p>`;
+  return `<div class="dch" role="img" aria-label="近 30 天每天的使用分鐘">${v.map(o=>{const dd=+o.d.slice(8),wk=new Date(o.d+"T12:00:00+08:00").getDay();return `<div title="${+o.d.slice(5,7)}/${dd}：使用 ${o.m} 分鐘，作答 ${o.n} 次"><em>${o.n||""}</em><i style="height:${Math.round(o.m/mx*110)}px"></i><small${wk===1?' class="mo"':""}>${dd}</small></div>`}).join("")}</div>
+  <p class="note">長條是當天的使用分鐘（最高 ${mx} 分鐘），上方數字是作答次數（紙本加線上）。週一的日期加粗。</p>`}
+function visitSec(Q){const a=Q.a;if(!a)return "";const lg=ACLOG[a.id];if(!lg)return `<h3>每次使用</h3><p class="note">讀取中……</p>`;
+  if(!lg.visits?.length)return `<h3>每次使用</h3><p class="note">還沒有使用紀錄。</p>`;
+  const hm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+  return `<h3>每次使用（最近 ${lg.visits.length} 次）</h3><div class="scroll"><table class="mt"><tr><th>日期</th><th>時間</th><th class="n">實際使用</th><th class="n">作答</th><th class="n">答對</th><th>裝置</th><th>怎麼結束</th></tr>${lg.visits.map(v=>{const d=new Date(v.start);return `<tr><td>${d.getMonth()+1}/${d.getDate()}</td><td>${hm(v.start)}–${hm(v.ended||v.last)}</td><td class="n">${mins(v.active)}</td><td class="n">${v.n} 題</td><td class="n">${v.c==null?"—":Math.min(v.c,v.n)+" 題"}</td><td>${esc(uaLbl(v.ua))}</td><td>${v.ended?esc(WHY[v.why]||v.why||""):"還在線上"}</td></tr>`}).join("")}</table></div>`}
+function wrongSec(Q,sid){const list=WRALL?Q.wrong:Q.open;
+  return `<h3>錯題（還沒訂正 ${Q.open.length} 題・錯過 ${Q.wrong.length} 題）</h3>${Q.wrong.length?`<div class="bar"><button class="btn sm" data-wrall aria-pressed="${!!WRALL}">${WRALL?"只看還沒訂正的":"也看已訂正的"}</button></div>`:""}
+  ${Q.open.length?`<p class="note">練習、加入試卷和錯題卷只收還沒訂正的題目。題組只收答錯的那一小題，文章整篇照印。</p><div class="bar"><button class="btn pri" data-act="practice">練習錯題（${Q.open.length} 題）</button><button class="btn" data-wadd="${esc(sid)}">錯題加入試卷</button></div>
+  <div class="bar"><span>直接下載錯題卷：</span><button class="btn sm" data-wdl="${esc(sid)}|docx-s">學生版 Word</button><button class="btn sm" data-wdl="${esc(sid)}|pdf-s">學生版 PDF</button><button class="btn sm" data-wdl="${esc(sid)}|docx-t">教師版 Word</button><button class="btn sm" data-wdl="${esc(sid)}|pdf-t">教師版 PDF</button><span class="note" id="wdmsg" aria-live="polite"></span></div>`:""}
+  ${list.length?`<div class="scroll"><table class="mt wl"><tr><th>題目</th><th>他選</th><th>答案</th><th class="n">錯</th><th>來源</th><th>狀態</th><th>方法卡・陷阱</th></tr>${list.map(w=>{const tr=w.k?EX(w.x)?.o?.[w.k]?.trap:null,cs=cardsOfItem(w.x);
+    return `<tr${w.fix?' class="fx"':""}><td><a href="#q-${w.x.i}">${esc(label(w.x))}</a><br><small class="note">${esc(w.x.st)}</small></td><td>${w.k?`(${esc(w.k)})`:"—"}</td><td>(${L(w.x.ans)})</td><td class="n">${w.n} 次</td><td>${srcTag(w)}</td><td>${w.fix?`已訂正<br><small class="note">${fmtT(w.t)}</small>`:`<b style="color:var(--red)">還沒訂正</b>`}</td><td>${cs.map(cardA).join("<br>")}${tr?`<br><small class="note">陷阱：${esc(trapName(tr))}</small>`:""}</td></tr>`}).join("")}</table></div>`:Q.wrong.length?`<p class="note">錯過的題目都訂正了。</p>`:`<p class="note">還沒有錯題。</p>`}`}
+/* 題目分析（班級）：每位學生每題的第一次作答，紙本和線上取較早的那一次 */
+function qaRows(cid){const ss=stuIn(cid),m={};
+  for(const [sid,s] of ss){const O=stIdx()[sid]||{it:{}};for(const id of new Set([...Object.keys(s.recs||{}),...Object.keys(O.it)])){const x=itemById(id);if(!x)continue;
+    const r=s.recs?.[id],o=O.it[id],p=papOf(r);let f=null;
+    if(o)f={ok:o.fo,k:o.fk,t:o.t0};if(p&&(!f||p.p0<f.t))f={ok:p.pf,k:p.pfk,t:p.p0};if(!f&&r)f={ok:r.ok,k:r.k,t:r.t};if(!f)continue;
+    const q=m[id]??={x,n:0,ok:0,pk:{},now:0};q.n++;if(f.ok)q.ok++;else if(f.k)q.pk[f.k]=(q.pk[f.k]||0)+1;if(r&&!r.ok)q.now++}}
+  return Object.values(m).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n||a.x.i-b.x.i)}
+function qaSec(cid,wm){const R=qaRows(cid);if(!R.length)return `<h3>題目分析</h3><p class="note">這個班還沒有作答紀錄。批改紙本或學生上線練習後，這裡會列出全班錯最多的題目。</p>`;
+  const show=QAALL[cid]?R:R.slice(0,15),bad=R.filter(q=>q.ok<q.n),cards={};
+  for(const q of R)for(const n of cardsOfItem(q.x)){const o=cards[n]??={n:0,ok:0};o.n+=q.n;o.ok+=q.ok}
+  const cr=Object.entries(cards).filter(([,o])=>o.n>=2).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).slice(0,10);
+  return `<h3>題目分析（${R.length} 題）</h3><p class="note">每位學生每題只算第一次作答（紙本和線上取較早的那一次），第一次就答對的比例低的排在最上面。</p>
+  ${bad.length?`<div class="bar"><button class="btn" data-qadd="${esc(cid)}|10">錯最多的 ${Math.min(10,bad.length)} 題加入試卷</button></div>`:""}${wm?`<p class="cmsg">${esc(wm)} <a href="#mine">到「我的試卷」下載</a></p>`:""}
+  <div class="scroll"><table class="mt"><tr><th>題目</th><th class="n">作答人數</th><th class="n">第一次答對</th><th>最多人選的錯誤選項</th><th class="n">還沒訂正</th><th></th></tr>${show.map(q=>{const pk=Object.entries(q.pk).sort((a,b)=>b[1]-a[1])[0],tr=pk?EX(q.x)?.o?.[pk[0]]?.trap:null;
+    return `<tr><td><a href="#q-${q.x.i}">${esc(label(q.x))}</a><br><small class="note">${esc(q.x.st)}</small></td><td class="n">${q.n}</td><td class="n">${q.ok}/${q.n}<br><small class="note">${pct(q.ok,q.n)}</small></td><td>${pk?`(${esc(pk[0])}) ${pk[1]} 人${tr?`<br><small class="note">陷阱：${esc(trapName(tr))}</small>`:""}`:"—"}</td><td class="n">${q.now?`<b style="color:var(--red)">${q.now} 人</b>`:"0"}</td><td><button class="btn sm" data-qadd="${esc(cid)}|id|${esc(q.x.id)}">加入試卷</button></td></tr>`}).join("")}</table></div>
+  ${R.length>15?`<div class="bar"><button class="btn sm" data-qaall="${esc(cid)}">${QAALL[cid]?"只看前 15 題":`顯示全部 ${R.length} 題`}</button></div>`:""}
+  ${cr.length?`<h4>各方法卡的全班第一次答對率</h4><table class="mt">${cr.map(([n,o])=>`<tr><td>${cardA(+n)}</td><td class="n">${o.ok}/${o.n}</td><td class="n">${pct(o.ok,o.n)}</td></tr>`).join("")}</table>`:""}`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tbs],[data-wrall],[data-qaall],[data-qadd],[data-act='tbxls']");if(!t)return;
+  if(t.dataset.tbs){const k=t.dataset.tbs;TBSORT=TBSORT.k===k?{k,d:-TBSORT.d}:{k,d:["name","cls","dn"].includes(k)?1:-1};keepY();return}
+  if(t.dataset.act==="tbxls"){sumXls();return}
+  if(t.hasAttribute("data-wrall")){WRALL=WRALL?0:1;keepY();return}
+  if(t.dataset.qaall){QAALL[t.dataset.qaall]=!QAALL[t.dataset.qaall];keepY();return}
+  if(t.dataset.qadd){const [cid,k,id]=t.dataset.qadd.split("|"),c=clsOf(cid),R=qaRows(cid);const l=k==="id"?[itemById(id)].filter(Boolean):R.filter(q=>q.ok<q.n).slice(0,+k).map(q=>q.x);
+    wrongAdd(l.sort((a,b)=>a.i-b.i),`${c?.name||""} 題目分析｜${l.length} 題`,{});return}});
+document.addEventListener("change",e=>{if(e.target.matches("[data-tbcls]")){TBCLS=e.target.value;keepY()}});
+
 V.teach=()=>{crumb([["老師工作台"]]);
   if(TDst!=="ok")return `<h2>老師工作台</h2><p class="empty">${TDst==="off"?"這個檢視無法存取資料庫。請登入後在 Claude 裡開啟題庫。":TDst==="slow"?"資料庫一直沒有回應，請稍後再試。":"讀取資料中……"}</p>`;
   return `<h2>老師工作台</h2><p class="lede">班級、學生與作答紀錄存在${window.TK?"雲端後台":"你的帳號裡"}，只有你看得到，換電腦也在。流程：建立班級與學生 → 批改試卷 → 看診斷 → 印學習單 → 批改學習單，直到每張方法卡都熟練。</p>
+  ${sumSec()}
   <h3>班級</h3>${TD.classes.length?`<div class="qg">${TD.classes.map(c=>{const n=stuIn(c.id).length;return `<div class="qc"><b>${esc(c.name)}</b><small>學生 ${n} 人${c.sync?`・進度同 ${esc(clsOf(c.sync)?.name||"")}`:""}・進度 ${progOf(c).length} 張卡${TKA()?`・負責：${esc(tName(c.owner))}`:""}</small><a class="btn" href="#cls-${c.id}">進入班級</a></div>`}).join("")}</div>`:`<p class="note">還沒有班級。</p>`}
   <form class="bar" id="addCls"><input id="clsName" placeholder="新班級名稱，例如：九年十班" style="flex:1;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"><button class="btn pri">新增班級</button></form>${accAll()}`};
-V.cls=id=>{const c=clsOf(id);if(!c)return V.teach();crumb([["老師工作台","teach"],[c.name]]);
+V.cls=id=>{const c=clsOf(id);if(!c)return V.teach();crumb([["老師工作台","teach"],[c.name]]);const wm=WMSG;WMSG="";
   const ss=stuIn(id),prog=progOf(c),C=D.meta.cards;
   const heat=prog.length&&ss.length?`<div class="scroll"><table class="mt"><tr><th>學生</th>${prog.map(n=>`<th title="${esc(C[n].name)}"><a href="#card-${n}">${cnum(n)}</a></th>`).join("")}</tr>${ss.map(([sid,s])=>{const st=cardStat(s);return `<tr><td><a href="#stu-${sid}">${esc(s.name)}</a></td>${prog.map(n=>{const o=st[n];const v=o?o.st:0;return `<td style="color:${STC[v]}">${ST[v]}${o?`<br><small>${o.n-o.w}/${o.n}</small>`:""}</td>`}).join("")}</tr>`}).join("")}</table></div>`:"";
   return `<h2>${esc(c.name)}</h2>
   <div class="bar"><a class="btn pri" href="#grade-${id}">批改作答</a><button class="btn" data-sheet="c|${id}">印全班學習單</button>${TKA()?`<label>負責老師：<select data-cowner="${esc(id)}" style="min-height:40px"><option value="0">管理者（我）</option>${(TLIST||TK.tchrs||[]).map(t=>`<option value="${t.id}"${(c.owner||0)===t.id?" selected":""}>${esc(t.name)}${t.active?"":"（停用）"}</option>`).join("")}</select></label>`:""}<span class="sp"></span><button class="btn" data-act="clsdel" data-id="${id}">刪除班級</button></div>
+  ${qaSec(id,wm)}
   <h3>進度（方法卡）</h3><p class="note">勾選這個班已經教過、正在練的方法卡。也可以設定和另一班同進度。</p>
   <div class="bar"><label>進度同：<select data-sync="${id}"><option value="">（自己設定）</option>${TD.classes.filter(x=>x.id!==id&&!x.sync).map(x=>`<option value="${x.id}"${c.sync===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label></div>
   ${c.sync?`<p class="note">目前使用「${esc(clsOf(c.sync)?.name||"")}」的進度：${prog.map(cnum).join("、")||"尚未設定"}</p>`:`<div class="chips">${(D.meta.cardGroups||[]).flatMap(([,ns])=>ns).map(n=>`<button class="chip" data-prog="${id}|${n}" aria-pressed="${prog.includes(n)}">${cnum(n)} ${esc(C[n].name)}</button>`).join("")}</div>`}
   <h3>全班方法卡狀態</h3>${heat||`<p class="note">設定進度並批改作答後，這裡會出現每位學生各張卡的狀態（答對數／作答數）。</p>`}
-  <h3>學生（${ss.length} 人）</h3>${ss.length?`<div class="rows">${ss.map(([sid,s])=>{const d=diag(s,id);return `<a class="row" href="#stu-${sid}"><span class="s">${s.no?s.no+"　":""}${esc(s.name)}</span><span class="l">作答 ${Object.keys(s.recs||{}).length} 題${d.length?`・先練 ${d.slice(0,3).map(cnum).join("、")}`:""}</span></a>`}).join("")}</div>`:""}
+  <h3>學生（${ss.length} 人）</h3>${ss.length?`<div class="rows">${ss.map(([sid,s])=>{const d=diag(s,id);return `<a class="row" href="#stu-${sid}"><span class="s">${s.no?s.no+"　":""}${esc(s.name)}</span><span class="l">${(L=>`近 7 天${L.a?" 使用 "+mins(L.m7)+"・":""}作答 ${L.n7} 次・還沒訂正 ${L.open.length} 題`)(learn(sid))}${d.length?`・先練 ${d.slice(0,3).map(cnum).join("、")}`:""}</span></a>`}).join("")}</div>`:""}
   <form class="bar" id="addStu" data-cid="${id}"><textarea id="stuNames" rows="3" placeholder="輸入學生姓名，一行一位，例如：&#10;王小明&#10;李小華" style="flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit"></textarea><button class="btn pri">加入學生</button></form>`};
 V.stu=sid=>{const s=STU[sid];if(!s)return V.teach();const wm=WMSG;WMSG="";const c=clsOf(s.cid);crumb([["老師工作台","teach"],[c?.name||"班級","cls-"+s.cid],[s.name]]);
-  const st=cardStat(s),d=diag(s,s.cid),recs=Object.entries(s.recs||{}).map(([id,r])=>({x:itemById(id),...r})).filter(r=>r.x),wrong=recs.filter(r=>!r.ok).sort((a,b)=>b.t-a.t);
-  setCtx(wrong.map(r=>r.x),s.name+" 的錯題","stu-"+sid,[["老師工作台","teach"]]);
+  const st=cardStat(s),d=diag(s,s.cid),LN=learn(sid),recs=Object.entries(s.recs||{}).map(([id,r])=>({x:itemById(id),...r})).filter(r=>r.x);
+  if(LN.a&&!ACLOG[LN.a.id]&&!LOGING[LN.a.id]){const id=LN.a.id;LOGING[id]=1;TK.api("/t/acct/log",{id}).then(r=>{if(r?.ok){ACLOG[id]=r;rerT()}}).catch(()=>{}).finally(()=>delete LOGING[id])}
+  setCtx(LN.open.map(w=>w.x).sort((a,b)=>a.i-b.i),s.name+" 的錯題","stu-"+sid,[["老師工作台","teach"]]);
   const mod={};for(const r of recs){const o=mod[r.x.m]??={n:0,c:0};o.n++;if(r.ok)o.c++}
-  return `<h2>${esc(s.name)}</h2><p class="lede">${esc(c?.name||"")}・作答 ${recs.length} 題，答對 ${recs.length-wrong.length} 題。</p>
+  return `<h2>${esc(s.name)}</h2><p class="lede">${esc(c?.name||"")}${LN.a?`・${esc(LN.a.email)}`:""}</p>
   <div class="bar"><button class="btn pri" data-sheet="s|${sid}">印這位學生的學習單</button><label>班級：<select data-mvcls="${esc(sid)}" style="min-height:40px">${clsOpts(s.cid)}</select></label><span class="sp"></span><button class="btn" data-act="studel" data-id="${sid}">刪除學生</button></div>
+  ${kpiSec(LN)}
+  <h3>近 30 天</h3>${dayChart(LN)}
+  ${visitSec(LN)}
+  ${wrongSec(LN,sid)}
+  ${wm?`<p class="cmsg">${esc(wm)} <a href="#mine">到「我的試卷」下載</a></p>`:""}
   <h3>診斷：先練哪幾張卡</h3>${d.length?`<table class="mt"><tr><th>順序</th><th>方法卡</th><th>熟練度</th><th class="n">答錯</th><th class="n">連續答對</th></tr>${d.map((n,i)=>{const o=st[n];return `<tr><td>${i+1}</td><td>${cardA(n)}</td><td style="color:${STC[o?.st||0]}">${ST[o?.st||0]}</td><td class="n">${o?.w||0}</td><td class="n">${o?.s||0}</td></tr>`}).join("")}</table>`:`<p class="note">還沒有需要練的卡。批改作答後，這裡會依答錯次數排出先後。</p>`}
-  ${accSec(sid,s)}
   ${Object.values(st).some(o=>o.st===2)?`<p class="note">已熟練：${Object.entries(st).filter(([,o])=>o.st===2).map(([n])=>cardA(n)).join("、")}</p>`:""}
-  <h3>各模組答對率</h3>${Object.keys(mod).length?`<table class="mt">${Object.keys(mod).sort().map(k=>`<tr><td>${k} ${esc(M[k].name)}</td><td class="n">${mod[k].c}/${mod[k].n}</td><td class="n">${Math.round(mod[k].c/mod[k].n*100)}%</td></tr>`).join("")}</table>`:""}
-  <h3>錯題（${wrong.length} 題）</h3>${wrong.length?`<p class="note">題組只收答錯的那一小題，文章整篇照印。</p><div class="bar"><button class="btn pri" data-act="practice">練習錯題（${wrong.length} 題）</button><button class="btn" data-wadd="${esc(sid)}">錯題加入試卷</button></div>
-  <div class="bar"><span>直接下載錯題卷：</span><button class="btn sm" data-wdl="${esc(sid)}|docx-s">學生版 Word</button><button class="btn sm" data-wdl="${esc(sid)}|pdf-s">學生版 PDF</button><button class="btn sm" data-wdl="${esc(sid)}|docx-t">教師版 Word</button><button class="btn sm" data-wdl="${esc(sid)}|pdf-t">教師版 PDF</button><span class="note" id="wdmsg" aria-live="polite"></span></div>
-  ${wm?`<p class="cmsg">${esc(wm)} <a href="#mine">到「我的試卷」下載</a></p>`:""}<div class="rows">${wrong.map(r=>{const tr=EX(r.x)?.o?.[r.k]?.trap;return `<a class="row" href="#q-${r.x.i}"><span class="l">${esc(label(r.x))}・選 (${r.k})，答案 ${esc(r.x.ans)}${tr?`・陷阱 ${esc(trapName(tr))}`:""}</span><span class="s">${esc(r.x.st)}</span></a>`}).join("")}</div>`:""}`};
+  <h3>各模組答對率</h3><p class="note">每題算最新一次的結果。</p>${Object.keys(mod).length?`<table class="mt">${Object.keys(mod).sort().map(k=>`<tr><td>${k} ${esc(M[k].name)}</td><td class="n">${mod[k].c}/${mod[k].n}</td><td class="n">${Math.round(mod[k].c/mod[k].n*100)}%</td></tr>`).join("")}</table>`:""}
+  ${accSec(sid,s)}`};
 /* 批改：選一份卷，貼上每位學生的作答 */
 let GR={cid:"",src:"",mode:"grid",mk:{},ab:{}};
 function gradeSrcs(){const o=[];for(const p of PAPERS)o.push(["pk:"+p,pname(p)]);for(const p of [...new Set(IT.filter(x=>x.src!=="會考").map(x=>x.pk))])o.push(["pk:"+p,pname(p)]);
@@ -1748,7 +1866,8 @@ async function gradeSave(){const items=gradeItems(GR.src),t=Date.now();let n=0;c
   const rows=GR.mode==="paste"?[...document.querySelectorAll("[data-gin]")].map(inp=>[inp.dataset.gin,inp.value.toUpperCase().replace(/[^ABCD\-]/g,"")]).filter(r=>r[1])
     :stuIn(GR.cid).filter(([sid])=>!GR.ab[sid]).map(([sid])=>[sid,items.map((x,i)=>GR.mk[sid]?.[i]||L(x.ans)).join("")]);
   for(const [sid,a] of rows){const s=STU[sid];if(!s)continue;const recs={...(s.recs||{})};
-    items.forEach((x,i)=>{const k=a[i];if(k&&k!=="-")recs[x.id]={k,ok:k===L(x.ans)?1:0,t:t+i}});
+    items.forEach((x,i)=>{const k=a[i];if(!k||k==="-")return;const o=recs[x.id],p=papOf(o),ok=k===L(x.ans)?1:0,tt=t+i;let pn=p?.pn||0,pc=p?.pc||0;
+      if(p&&o.ps===GR.src){pn--;pc-=p.po?1:0}const first=pn<=0;recs[x.id]={k,ok,t:tt,pn:Math.max(0,pn)+1,pc:Math.max(0,pc)+ok,pt:tt,po:ok,pf:first?ok:p.pf,pfk:first?k:p.pfk,p0:first?tt:p.p0,ps:GR.src}});
     try{await sdoc(sid).set({...s,recs});n++}catch(e){if(msg)msg.textContent="儲存失敗："+(e?.message||e?.code);return}}
   GR.mk={};GR.ab={};GR.msg=`已存 ${n} 位學生的作答。`;keepY()}
 let GPOP=null;
