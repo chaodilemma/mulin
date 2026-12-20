@@ -30,7 +30,7 @@ SCN[1] = {
   spawn: {x: 400, y: 268},
   st: {
     story: {x: 530, y: 312, r: 48, name: '故事屋'},
-    dress: {x: 632, y: 322, r: 42, name: '換裝帳篷'},
+    dress: {x: 632, y: 322, r: 42, name: '換裝帳篷', ldy: 46},   /* 牌子放帳篷下面，手機上才不會和故事屋的牌子疊在一起 */
     chest: {x: 598, y: 588, r: 46, name: '寶盒'},
     L0: {x: 335, y: 470, r: 40, li: 0},
     L1: {x: 430, y: 562, r: 40, li: 1},
@@ -380,6 +380,8 @@ css.textContent = `
 #walk .wq .tip{font-size:14px;color:var(--soft);margin:4px 0 0}
 #walk .wq.fold{max-height:5.2em;overflow:hidden;cursor:pointer}
 #walk .wq.fold::after{content:'點一下看全文 ▾';position:absolute;right:10px;bottom:4px;background:var(--paper);font-size:13px;color:var(--grape);padding-left:8px}
+#walk .wq.unfold{cursor:pointer;padding-bottom:1.7em}
+#walk .wq.unfold::after{content:'點一下收起來 ▴';position:absolute;right:10px;bottom:4px;background:var(--paper);font-size:13px;color:var(--grape);padding-left:8px}
 #walk .wq .pl{float:right;width:38px;height:38px;border-radius:50%;background:var(--orange);display:grid;place-items:center;margin-left:8px}
 #walk .wq .pl svg{width:18px;height:18px;fill:#fff}
 #walk .wq .pips{display:flex;gap:4px;justify-content:center;margin-top:6px}
@@ -408,6 +410,7 @@ css.textContent = `
 #walk .wxm.nar div{background:#fffbe9;border:2px solid #c9a86a}
 #walk .wvine{position:absolute;right:8px;top:8px;width:74px;z-index:3001;pointer-events:none}
 #walk .wvine[hidden]{display:none}
+#walk .wv:has(.wvine:not([hidden])) .wxm{right:88px}
 #walk .wbot{grid-area:bot;background:#1d1428;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));min-height:0}
 #walk .wbtns{width:min(100%,760px);display:flex;gap:10px;justify-content:flex-end;align-items:center}
 #walk .wbtns .wsp{flex:1}
@@ -422,6 +425,7 @@ css.textContent = `
 #walk .wb[hidden]{display:none}
 #walk .wopt{width:min(100%,760px);background:var(--paper);border-radius:16px;padding:8px 12px;max-height:30dvh;overflow:auto;font-size:clamp(17px,2.4vw,20px);line-height:1.5}
 #walk .wopt[hidden]{display:none}
+#walk .wopt.tall{max-height:37dvh}
 #walk .wopt .who{display:inline-block;font-size:14px;background:var(--grape);color:#fff;border-radius:999px;padding:0 10px;margin-right:6px}
 #walk .wopt .ot{font-weight:700;font-size:clamp(19px,2.8vw,23px)}
 #walk .wlist{display:flex;flex-direction:column;gap:6px}
@@ -469,7 +473,7 @@ css.textContent = `
 #walk.on{grid-template-columns:minmax(0,1fr) min(42vw,500px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:'top top' 'scene q' 'scene bot'}
 #walk .wqbox{padding:8px 10px 0;align-items:stretch}
 #walk .wbot{justify-content:flex-start;align-items:stretch;padding:8px 10px 10px;overflow:auto}
-#walk .wopt{max-height:none;flex:0 1 auto}
+#walk .wopt,#walk .wopt.tall{max-height:none;flex:0 1 auto}
 #walk .wbtns{margin-top:auto;width:100%}
 #walk .wq{max-height:none}
 #walk .wmat{max-height:38dvh}
@@ -817,9 +821,24 @@ $('#wSk').onclick = () => skill();
 $('#wStk').onclick = () => W.panel ? closePanel() : openStickers();
 $('#wBack').onclick = () => { if (W.lock) { leaveLock(); return; } stop(); X.openMap(); };
 $('#wPocket').onclick = () => { stop(); X.openPocket('camp'); };
-$('#wq').addEventListener('click', e => { if (e.target.closest('button')) return; if (wq.classList.contains('fold')) { wq.classList.remove('fold'); wq.dataset.open = '1'; } });
+/* 題目太長時先收起來；點一下打開，再點一下收回去 */
+$('#wq').addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  if (wq.classList.contains('fold')) { wq.classList.remove('fold'); wq.classList.add('unfold'); }
+  else if (wq.classList.contains('unfold')) { wq.classList.remove('unfold'); wq.classList.add('fold'); wq.scrollTop = 0; }
+});
 wmatb.onclick = () => setMat(wmat.hidden);
-function setMat(on) { wmat.hidden = !on; wmatb.textContent = on ? '📜 收起文章' : '📜 打開文章'; if (on) fx('w_scroll_open', .5); }
+function setMat(on) { wmat.hidden = !on; wmatb.textContent = on ? '📜 收起文章' : '📜 打開文章'; if (on) fx('w_scroll_open', .5); fitMat(); }
+/* 手機上文章很長時：文章框縮短一點，讓場景至少留 120px，不會蓋到下面的選項 */
+function fitMat() {
+  wmat.style.maxHeight = '';
+  if (wmat.hidden || SIDEQ.matches) return;
+  requestAnimationFrame(() => {
+    const room = $('#wbot').getBoundingClientRect().top - $('#wqbox').getBoundingClientRect().bottom, need = 120 - room;
+    if (need > 0) wmat.style.maxHeight = Math.max(90, wmat.getBoundingClientRect().height - need) + 'px';
+  });
+}
+addEventListener('resize', fitMat);
 
 /* ---------- 每一格 ---------- */
 function tick(t) {
@@ -915,7 +934,8 @@ function optBox(html) {
   if (!L) { wopt.hidden = true; return; }
   const st = wopt.scrollTop;
   wopt.innerHTML = listHtml(L) + '<div class="hint">' + esc(hintText(L)) + '</div>' + (L.msg ? '<div class="bad">' + L.msg + '</div>' : '');
-  wopt.hidden = false; wopt.scrollTop = st;
+  wopt.hidden = false; wopt.scrollTop = st; wopt.classList.toggle('tall', L.k === 4);
+  if (L.k === 5 && !wmat.hidden) fitMat();
   wopt.querySelectorAll('[data-lid]').forEach(b => b.onclick = () => { const o = (L.opts || []).find(x => x.id === b.dataset.lid); if (!o || W.lock !== L || L.after) return; if (L.k === 5 && !wmat.hidden && !SIDEQ.matches) setMat(false); tapOpt(o); });
 }
 function findOpt(id) {
@@ -1002,7 +1022,7 @@ function build() {
   STN.forEach(st => {
     st.armed = dist(W.me, st) > st.r + 25;
     st.mark = obj({x: st.x, y: st.y, z: 1, html: '<div class="wmark"></div>'});
-    st.lab = label({x: st.x, y: st.y, dy: -10, cls: 'st', html: ''});
+    st.lab = label({x: st.x, y: st.y, dy: st.ldy != null ? st.ldy : -10, cls: 'st', html: ''});
     st.lab.el.dataset.oid = 'st_' + st.key;
     st.lab.el.onclick = () => walkTo(st.x, st.y + 6, {station: st, x: st.x, y: st.y, r: st.r});
   });
@@ -1213,7 +1233,7 @@ function stop(soft) {
 /* ---------- 一道鎖的共用部分 ---------- */
 function qbar(html, fold) {
   wq.innerHTML = html; wq.hidden = !html; wq.scrollTop = 0;
-  wq.classList.remove('fold');
+  wq.classList.remove('fold', 'unfold');
   if (fold !== false && !SIDEQ.matches) requestAnimationFrame(() => { if (wq.scrollHeight > VH * .26) wq.classList.add('fold'); });
 }
 const pipsHtml = (n, i) => '<div class="pips">' + Array.from({length: n}, (_, k) => '<span class="' + (k < i ? 'on' : k === i ? 'cur' : '') + '"></span>').join('') + '</div>';
