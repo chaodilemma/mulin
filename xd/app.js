@@ -945,8 +945,17 @@ function startFinal() {
     $('#panel').innerHTML = '<p class="q">巨人走下山谷了！用你一路收集的文言字迎戰他。每答對一題，大衛就甩一次機弦。</p>';
     pips();
     nextBtn('開始對決', () => item());
-    const pg = gv('g22'), tk = token;
-    await pg; if (tk !== token) return;
+    const tk = token;
+    /* 開場先接第七回的結尾：以利押把奶餅分給大衛（走路版第七回的 E31、D31） */
+    const bro = window.XDW && XDW.line ? ['E31', 'D31'].map(id => XDW.line(7, id)) : [];
+    if (bro.length && bro[0].text) {
+      const dv = $('#dav'), gl = $('#gol'); dv.style.visibility = gl.style.visibility = 'hidden';
+      const bs = spr('brothers_share', .5, .62, 'new');
+      await say(bro[0].src, '以利押：' + bro[0].text, 'nar'); if (tk !== token) return;
+      await say(bro[1].src, '大衛：' + bro[1].text, 'nar'); if (tk !== token) return;
+      bs.remove(); dv.style.visibility = gl.style.visibility = ''; dv.classList.add('new'); gl.classList.add('new');
+    }
+    await gv('g22'); if (tk !== token) return;
     await say('a/f/004.mp3', G.final[0].t, 'go'); if (tk !== token) return;
     await say('a/f/011.mp3', G.final[1].t, 'nar'); if (tk !== token) return;
     item();
