@@ -6,7 +6,7 @@ const bk=f.querySelector(".bk"),tp=f.querySelector(".tp");let last=null;
 tp.onclick=()=>{last=scrollY;bk.hidden=false;scrollTo({top:0,behavior:"smooth"})};
 bk.onclick=()=>{if(last!==null)scrollTo({top:last,behavior:"smooth"});bk.hidden=true;last=null};
 addEventListener("scroll",()=>{tp.hidden=scrollY<600;if(last!==null&&scrollY>600&&Math.abs(scrollY-last)<80){bk.hidden=true;last=null}},{passive:true})})();
-(()=>{const NEWS=[{id:"goliath1",tag:"好康報報",title:"咻——咚！週日早上來打倒巨人",sub:"活力勁教會兒童班第一期報名中",href:"/mulin/goliath/",until:"2027-01-03"}];
+(()=>{const NEWS=[];/* 2026/12/22 子蘇：兒童班第一期不再招生，小卡拿掉；下次有活動再加一筆 {id,tag,title,sub,href,until} */
 const p=location.pathname;if(/\/mulin\/(goliath|news)\//.test(p))return;
 const now=new Date().toISOString().slice(0,10);const it=NEWS.find(n=>now<=n.until);if(!it)return;
 const isHome=/^\/mulin\/(index\.html)?$/.test(p);let closed=false;if(!isHome){try{closed=sessionStorage.getItem("slip-"+it.id)==="1"}catch(e){}}if(closed)return;
