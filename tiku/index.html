@@ -1937,7 +1937,7 @@ else fetch("data.json").then(r=>r.json()).then(boot).catch(()=>{$("view").innerH
 <script>/* 沐林會考題庫・網站版入口：登入、解密、作答回傳、雲端同步（2026/12/14）
    API＝Cloudflare Worker mulin-tiku；題庫加密檔在 /tiku-data/d/，由 sw.js 解開。 */
 (()=>{
-const API="https://mulin-tiku.chaodilemma.workers.dev",VER="5fb7bf2c9d",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
+const API="https://mulin-tiku.chaodilemma.workers.dev",VER="9190857e02",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
 const $=i=>document.getElementById(i),LS=localStorage,_set=Storage.prototype.setItem;
 const SYNC=["hk-wrong","hk-last","hk-hist","hk-cause","hk-doubt","hk-fl","hk-cf","hk-hl","hk-hli","hk-pr","hk-timed"];
 /* LINE 內建瀏覽器開不了題庫：改用手機的外部瀏覽器 */
