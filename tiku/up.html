@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>題庫更新：加密題目</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/mulin/assets/icon-32.png">
+<style>
+body{margin:0;background:#fff;color:#1c1c1e;font:18px/1.8 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:560px;margin:0 auto;padding:40px 20px 80px}h1{font:700 30px/1.4 "Noto Serif TC","PMingLiU",serif;margin:0 0 6px}p{margin:0 0 14px}
+ol{padding-left:1.4em}li{margin:0 0 22px}label{display:block;font-weight:700;margin-bottom:6px}
+input{font:inherit;width:100%;box-sizing:border-box;min-height:48px;padding:9px 12px;border:1px solid #888;border-radius:8px;background:#fff;color:inherit}input:focus-visible,button:focus-visible{outline:3px solid #c8102e55;outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:52px;padding:8px 26px;border:0;border-radius:8px;background:#1c1c1e;color:#fff;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+#m{min-height:2em;font-weight:700}#m.e{color:#c8102e}.s{color:#555;font-size:15.5px}
+</style></head><body><main>
+<h1>題庫更新：加密題目</h1><p class="s">新題目要先用您的老師密碼加密，才能放上網站。加密在這個瀏覽器裡完成，密碼和鑰匙都不會存下來。</p>
+<form id="f"><ol><li><label for="p">題庫更新包</label><input type="file" id="p" accept=".tku"><span class="s" id="pi"></span></li>
+<li><label for="w">老師密碼</label><input type="password" id="w" autocomplete="current-password" spellcheck="false"></li></ol>
+<button id="b">加密並下載</button></form><p id="m" role="status"></p></main>
+<script>
+(()=>{const API="https://mulin-tiku.chaodilemma.workers.dev",DATA="/tiku-data/d/",$=i=>document.getElementById(i),say=(t,e)=>{$("m").textContent=t;$("m").className=e?"e":""};
+const te=new TextEncoder,td=new TextDecoder,hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+/* 檔案格式：4 位元組的目錄長度＋目錄（JSON）＋各檔內容 */
+const open_=async f=>{const b=new Uint8Array(await f.arrayBuffer()),n=new DataView(b.buffer).getUint32(0),h=JSON.parse(td.decode(b.subarray(4,4+n)));let p=4+n;for(const x of h.files){x.d=b.subarray(p,p+=x.n)}if(h.t!=="tiku-up"||p!==b.length)throw 0;return h};
+const post=(p,b)=>fetch(API+p,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).then(r=>r.json());
+$("p").onchange=async()=>{const f=$("p").files[0];if(!f)return;try{const h=await open_(f);$("pi").textContent=h.name+"，"+h.files.length+" 個檔案"}catch(e){$("pi").textContent="檔案不對，請重新選。"}};
+$("f").onsubmit=async e=>{e.preventDefault();const f=$("p").files[0],pw=$("w").value;if(!f)return say("請先選題庫更新包。",1);if(!pw)return say("請輸入老師密碼。",1);
+  $("b").disabled=true;say("加密中……");let tok;
+  try{const h=await open_(f),j=await post("/t/login",{pw});$("w").value="";
+    if(!j.ok||!j.key)return say(j.err==="lock"?"密碼錯太多次，請 "+(j.wait||15)+" 分鐘後再試。":j.err==="bad"?"密碼不對，請再輸入一次。":"沒有連上後台，請再試一次。",1);
+    tok=j.ttok;const raw=Uint8Array.from(atob(j.key),c=>c.charCodeAt(0)),ck=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]),hk=await crypto.subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-256"},false,["sign"]);raw.fill(0);j.key="";
+    const pg=new Uint8Array(await fetch(DATA+"ping.json.x?t="+Date.now(),{cache:"no-store"}).then(r=>r.arrayBuffer()));await crypto.subtle.decrypt({name:"AES-GCM",iv:pg.slice(0,12)},ck,pg.slice(12));
+    const out=[];for(const x of h.files){const s=hex(await crypto.subtle.digest("SHA-256",x.d)),iv=new Uint8Array(await crypto.subtle.sign("HMAC",hk,te.encode(x.rel+"\0"+s))).slice(0,12),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},ck,x.d)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);
+      const v=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},ck,c));if(hex(await crypto.subtle.digest("SHA-256",v))!==s)throw new Error("核對不符");out.push({rel:x.rel+".x",d:o,sha:s})}
+    const hd=te.encode(JSON.stringify({t:"tiku-enc",name:h.name,files:out.map(x=>({rel:x.rel,n:x.d.length,sha:x.sha}))})),l=new Uint8Array(4);new DataView(l.buffer).setUint32(0,hd.length);
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l,hd,...out.map(x=>x.d)],{type:"application/octet-stream"}));a.download="題庫加密檔.tke";document.body.append(a);a.click();a.remove();
+    say("加密完成，「題庫加密檔.tke」已存到「下載」資料夾。回到對話說一聲就可以了。")}
+  catch(x){say("沒有完成："+(x?.message||x?.name||"檔案讀不出來"),1)}
+  finally{$("b").disabled=false;if(tok)post("/t/logout",{ttok:tok}).catch(()=>{})}}})();
+</script></body></html>
