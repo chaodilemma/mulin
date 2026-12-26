@@ -370,6 +370,15 @@ html.nkzoom .top{z-index:1}
 .nc ul,.nb{list-style:none;margin:0;padding:0}.nc li,.nb li{display:flex;align-items:baseline;gap:4px;padding:5px 0;line-height:1.6}.nc li a,.nb li a{text-decoration:none;flex:1 1 auto;overflow-wrap:anywhere;white-space:pre-wrap;font-family:"Noto Serif TC",serif}.nc li a:hover,.nb a:hover{text-decoration:underline}
 .nc q{color:var(--mut)}.nkp{font-style:normal;width:20px;flex:none}.nw{flex:0 1 auto;color:var(--red);font-size:14px;font-weight:500}.nkf .chip{display:inline-flex;align-items:center}.nb{padding:0 4px 8px;border-bottom:1px solid var(--line);font-size:15px}
 @media print{#nkb,.mkx,.blank,#nkd,#nkm{display:none!important}}
+/* 最新模考區 */
+.card.new{border-color:var(--red);border-width:2px}.card.new .k{color:var(--red);font-size:22px}
+.lper{font:500 16px "Noto Sans TC",sans-serif;color:var(--red);margin-left:12px;white-space:nowrap}
+.lp{border-top:2px solid var(--ink);padding-top:4px;margin:24px 0 36px}.lt{margin:12px 0 2px;font-size:21px}.lp h4{font:700 18px "Noto Serif TC",serif;margin:24px 0 8px}.lp h4 em,.lp h3 em{font:500 14px "Noto Sans TC",sans-serif;color:var(--mut);margin-left:10px}
+.lrs{border-top:1px solid var(--line)}.lr{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none;align-items:baseline}.lr:hover{background:var(--soft)}.lr>b{color:var(--red)}.ls{font-family:"Noto Serif TC",serif;font-size:17px}.lws{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 8px}
+.lw{border:1px solid var(--line);border-radius:6px;padding:0 9px;font-size:14.5px;white-space:nowrap}.lw.s{border-color:var(--red);background:var(--redbg)}.lw b{font-weight:700}.lsm{color:var(--red);font-size:14px;align-self:center}
+.lin form{padding:4px 0 10px}.lin select,.lin input,.lin textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}.lin textarea{width:100%;letter-spacing:.05em}.lin .bar{margin:8px 0}
+.lb{margin:-6px 0 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:15px}
+@media(max-width:700px){.lr{grid-template-columns:minmax(0,1fr)}.lws{grid-column:1}.lper{display:block;margin:4px 0 0}}
 </style>
 <style>body.tkg>:not(#tkg):not(script){display:none!important}
 body.tkg{background:#fdf8ec;margin:0}
@@ -449,7 +458,7 @@ let D,IT,M,SRC,THM,PAPERS=[],ctx=[],ctxName="",ctxHash="",ctxPath=[],showAns=fal
 let FL={};try{FL=JSON.parse(localStorage.getItem("hk-fl")||"{}")||{}}catch(e){}
 try{if(localStorage.getItem("hk-only")==="1"&&!FL.src)FL.src="會考"}catch(e){}
 let only=FL.src==="會考";
-const FDEF=[["src","來源",["會考","康軒","翰林","南一","金安"]],["era","年代",["103–105","106–110","111–115"]],["tx","文本",["文言","白話","韻文","新詩","非連續文本"]],["df","難易",["易","中","難"]],["t","題型",["單選","題組"]],["sy","素養",["素養題"]]];
+const FDEF=[["src","來源",["會考","康軒","翰林","南一","金安","沐林"]],["era","年代",["103–105","106–110","111–115"]],["tx","文本",["文言","白話","韻文","新詩","非連續文本"]],["df","難易",["易","中","難"]],["t","題型",["單選","題組"]],["sy","素養",["素養題"]]];
 const ERA={"103–105":[103,105],"106–110":[106,110],"111–115":[111,115]};
 const fit=x=>{for(const [k,v] of Object.entries(FL)){if(!v)continue;
   if(k==="src"&&x.src!==v)return false;
@@ -500,15 +509,15 @@ function exHtml(x,B,pick,fb,noOld){const e=EX(x);
   h+=`</div>`;
   if(TCH){h+=`<ul class="exo">${["A","B","C","D"].filter(k=>e.o?.[k]).map(k=>{const o=e.o[k];return o.ok?`<li><span class="ok">（${k}）正確：</span><span data-k="x${x.n}-${k}">${exT(o.t)}</span></li>`:`<li><b>（${k}）錯在：</b><span data-k="x${x.n}-${k}">${exT(o.w)}</span>${o.trap?`<span class="trap">${esc(trapName(o.trap))}</span>`:""}<br>　改成正確：<span data-k="x${x.n}-${k}f">${exT(o.f)}</span></li>`}).join("")}</ul>`;
     if(e.core)h+=`<div class="core">核心句　<span data-k="x${x.n}-core">${exT(e.core)}</span></div>`}
-  if(B.x&&!noOld)h+=`<details class="oldx"${TCH?"":" open"}><summary>原解析</summary><div data-k="xx">${B.x}</div></details>`;
+  if(B.x&&!noOld)h+=`<details class="oldx"${TCH?"":" open"}><summary>${B.xl||"原解析"}</summary><div data-k="xx">${B.x}</div></details>`;
   return h}
 function famOf(list){let a=0,c=0;for(const x of list){const r=LAST[x.id];if(r){a++;if(r.ok)c++}}return {a,c,n:list.length}}
 const vis=()=>IT.filter(fit);
 const kindShort=k=>k==="會考補考"?"補考":k==="會考(陸考)"?"陸考":"";
 const RN=y=>/^\d+$/.test(String(y))?`第 ${y} 回`:String(y);
 const label=x=>{if(x.src!=="會考")return `${x.src} ${RN(x.y)}・第 ${x.qno} 題`;const num=+x.b.match(/(\d+)$/)[1];return `${x.y} 年${kindShort(x.k)||"會考"}・${x.t} ${num}${x.t==="題組"?"("+x.n+")":""}`};
-const PUBS={"康軒":"kx","翰林":"hl","南一":"nn","金安":"ja"};
-const pslug=pk=>{const [a,b]=pk.split("|");return PUBS[a]?PUBS[a]+(/^\d+$/.test(b)?String(b).padStart(2,"0"):"sy"):a+(b==="會考補考"?"b":b==="會考(陸考)"?"l":"")};
+const PUBS={"康軒":"kx","翰林":"hl","南一":"nn","金安":"ja","沐林":"ml"};
+const pslug=pk=>{const lp=D.meta.latest?.papers.find(p=>p.pk===pk);if(lp)return lp.slug;const [a,b]=pk.split("|");return PUBS[a]?PUBS[a]+(/^\d+$/.test(b)?String(b).padStart(2,"0"):"sy"):a+(b==="會考補考"?"b":b==="會考(陸考)"?"l":"")};
 const pname=pk=>{const [a,b]=pk.split("|");return PUBS[a]?`${a} ${RN(b)}`:`${a} 年${b}`};
 function boot(d){
   D=d;M=d.meta.modules;IT=d.items.map((x,i)=>({...x,i}));
@@ -568,6 +577,7 @@ V.home=()=>{
   <p class="lede">收錄 103–115 年會考 17 份試卷，以及出版社模擬卷，目前共 <b>${v.length}</b> 題。可以從題型、題材或試卷一步步找，也可以直接搜尋。</p>
   <form class="big" id="sf"><input id="sq" type="search" placeholder="關鍵字，或直接輸入題號：114/6、康軒8/21" aria-label="搜尋" value="${esc(query)}"><button class="btn pri">搜尋</button></form>
   <div class="cards">
+    ${D.meta.latest?`<a class="card new" href="#latest"><span class="k">${esc(D.meta.latest.from)}～${esc(D.meta.latest.to)}</span><b>最新模考區</b><p>${window.TK?.kid?"這一屆的模考，考完回來看自己錯的題目。":"這一屆的模考和學生的共同錯題，新的考卷放最上面。"}</p></a>`:""}
     <a class="card" href="#types"><span class="k">16</span><b>依題型找</b><p>字音、文意、涵義、圖表判讀……每個模組附說明與常見問法。</p></a>
     <a class="card" href="#topics"><span class="k">出處・主題</span><b>依題材找</b><p>依文章出處（史記、唐詩、新聞報導）或主題（親情、飲食、生態）找題目。</p></a>
     <a class="card" href="#papers"><span class="k">${nm}</span><b>依試卷找</b><p>歷屆會考整份試卷，以及出版社模擬卷，照原題序排列。</p></a>
@@ -659,15 +669,15 @@ V.q=i=>{
   const ans=x.src!=="會考"?`<div class="pen" id="pen" ${showAns?"":"hidden"}><b>${x.draft?"擬答":"答案"} ${esc(x.ans)}</b>${mc.length?`<div class="exs"><p>方法卡：${cardLine(x,mc)}</p></div>`:""}${x.why?`<div class="x">原文依據：${esc(x.why)}</div>`:""}${x.draft?`<small>此為擬答，尚未經老師核對。</small>`:""}</div>`
     :x.draft?`<div class="pen" id="pen" ${showAns?"":"hidden"}><b>擬答 ${esc(x.ans)}</b>${(D.meta.mkc?.[x.id]||[]).length?`<div class="exs"><p>方法卡：${cardLine(x,D.meta.mkc[x.id])}</p></div>`:""}<div class="x">${esc(x.why)}</div><small>此為擬答，尚未經老師核對。</small></div>`
     :`<div class="pen" id="pen" ${showAns?"":"hidden"}><b>答案 ${esc(sibs.length>1?x.ans:B.a)}</b>${exHtml(x,B,null,`<div class="x">${B.x}</div>`)}</div>`;
-  const sims=simOf(x,5),simM=only?[]:simOf(x,5,true);
-  const simH=sims.length||simM.length?`<h3>類題</h3><p class="note">依方法卡、陷阱、模組、文本類型和題材，找出相近的題目：歷屆會考與出版社模考各取 5 題，每份試卷最多 1 題。</p>${sims.length?`<h4>歷屆會考</h4>${rows(sims)}`:""}${simM.length?`<h4>出版社模考</h4>${rows(simM)}`:""}<div class="bar">${sims.length?`<button class="btn pri" data-sim="${x.i}|k">會考類題練習（${sims.length+1} 題）</button>`:""}${simM.length?`<button class="btn" data-sim="${x.i}|m">模考類題練習（${simM.length+1} 題）</button>`:""}${sims.length&&simM.length?`<button class="btn" data-sim="${x.i}|a">全部一起練（${sims.length+simM.length+1} 題）</button>`:""}</div>`:"";
+  const own=(D.meta.sims?.[x.id]||[]).map(id=>IT.find(y=>y.id===id)).filter(Boolean),sims=simOf(x,5),simM=only?[]:simOf(x,5,true).filter(y=>!own.includes(y));
+  const simH=sims.length||simM.length?`<h3>類題</h3><p class="note">依方法卡、陷阱、模組、文本類型和題材，找出相近的題目：歷屆會考與出版社模考各取 5 題，每份試卷最多 1 題。</p>${own.length?`<h4>專為這一題編的類題</h4>${rows(own)}`:""}${sims.length?`<h4>歷屆會考</h4>${rows(sims)}`:""}${simM.length?`<h4>出版社模考</h4>${rows(simM)}`:""}<div class="bar">${sims.length?`<button class="btn pri" data-sim="${x.i}|k">會考類題練習（${sims.length+1} 題）</button>`:""}${simM.length?`<button class="btn" data-sim="${x.i}|m">模考類題練習（${simM.length+1} 題）</button>`:""}${own.length?`<button class="btn" data-sim="${x.i}|o">自編類題練習（${own.length+1} 題）</button>`:""}${sims.length&&simM.length?`<button class="btn" data-sim="${x.i}|a">全部一起練（${sims.length+simM.length+1} 題）</button>`:""}</div>`:"";
   return `<div class="bar"><a class="btn" href="#${esc(ctxHash)}">← 回到清單</a><span class="sp"></span>
     <button class="btn" data-act="fs-">字小</button><button class="btn" data-act="fs+">字大</button>
     <button class="btn${inPaper(x.b)?" red":" pri"}" data-add="${esc(x.b)}">${inPaper(x.b)?"移出試卷":"＋ 加入試卷"}${sibs.length>1?"（整組 "+sibs.length+" 題）":""}</button></div>
   <h2>${esc(label(x))}</h2>
   <p class="meta">${esc(x.m)} ${esc(M[x.m]?.name||"")}${x.m2?`；次：${esc(x.m2)} ${esc(M[x.m2]?.name||"")}`:""}${x.tx?`｜${esc(x.tx)}`:""}${x.df?`｜難易度 ${esc(x.df)}`:""}${x.pr!=null?`｜全國通過率 ${x.pr.toFixed(2)}`:""}${x.dc!=null?`<span class="t-only">｜鑑別度 ${x.dc.toFixed(2)}</span>`:""}${x.so?`｜出處 ${esc(x.so)}`:""}${x.th.length?`｜主題 ${esc(x.th.join("、"))}`:""}</p>
   ${sibs.length>1?`<div class="subs">${sibs.map(s=>`<a href="#q-${s.i}" class="${s.i===x.i?"cur":""}">第 ${s.n} 小題　${esc(s.st)}</a>`).join("")}</div>`:""}
-  <article class="paper">${nks("b:"+x.b,body+(qh?"":ans+`<div class="blank"></div>`))}</article>
+  ${LT.bar(x)}<article class="paper">${nks("b:"+x.b,body+(qh?"":ans+`<div class="blank"></div>`))}</article>
   <div class="nav">${prev!==null?`<a class="btn" href="#q-${prev}">← 上一題</a>`:"<span></span>"}<span class="nvm"><button class="btn red" data-act="ans">${showAns?"收起答案":"看答案"}</button>${qh&&(showAns||sibs.some(s=>RP[s.id]))?`<button class="btn" data-act="rpreset">重新作答</button>`:""}</span>${next!==null?`<a class="btn" href="#q-${next}">下一題 →</a>`:"<span></span>"}</div>${simH}`;
 };
 V.trend=()=>{
@@ -785,7 +795,7 @@ function cfBar(n,pool,shown){
   const opt=(k,lab,vals)=>`<select data-cf="${k}" aria-label="${lab}"><option value="">${lab}：全部</option>${vals.map(([v,t])=>`<option value="${esc(v)}"${CF[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
   const yrs=[["111-115","會考 111–115 年"],["106-110","會考 106–110 年"],["103-105","會考 103–105 年"],...Array.from({length:13},(_,i)=>{const y=String(115-i);return [y,`會考 ${y} 年`]})];
   const txs=[...new Set(pool.map(o=>o.x.tx).filter(Boolean))],hasS=pool.some(o=>o.r==="s"),on=Object.keys(CF).some(k=>CF[k]&&!/^s\d|^rn$/.test(k));
-  return `<div class="fbar cfb" role="group" aria-label="篩選"><div class="fs">${opt("src","來源",["會考","康軒","翰林","南一","金安"].map(v=>[v,"來源："+v]))}${opt("yr","年份",yrs)}${opt("t","題型",[["單選","題型：單題"],["題組","題型：題組"]])}${opt("tx","文本",txs.map(v=>[v,"文本："+v]))}${opt("pr","通過率",Object.entries(PRL).map(([k,v])=>[k,v+"（會考）"]))}</div>
+  return `<div class="fbar cfb" role="group" aria-label="篩選"><div class="fs">${opt("src","來源",["會考","康軒","翰林","南一","金安","沐林"].map(v=>[v,"來源："+v]))}${opt("yr","年份",yrs)}${opt("t","題型",[["單選","題型：單題"],["題組","題型：題組"]])}${opt("tx","文本",txs.map(v=>[v,"文本："+v]))}${opt("pr","通過率",Object.entries(PRL).map(([k,v])=>[k,v+"（會考）"]))}</div>
   <div class="fa"><label class="ck1"><input type="checkbox" data-cfb="nd"${CF.nd?" checked":""}>排除做過的題</label><label class="ck1"><input type="checkbox" data-cfb="np"${CF.np?" checked":""}>排除已在試卷的題</label>${hasS?`<label class="ck1"><input type="checkbox" data-cfb="main"${CF.main?" checked":""}>只看以本卡為主卡的題</label>`:""}${on?`<button class="chip" data-act="cfclr">清除篩選</button>`:""}<span class="fn">符合 ${shown} 題</span></div></div>`}
 function cRows(n,bl){if(!bl.length)return `<p class="empty">沒有符合條件的題目，可以減少篩選條件再看看。</p>`;
   return `<div class="rows crows">`+bl.slice(0,CLIM).map(([b,os])=>{const x=os[0].x,sub=subsOf(b),on=CSEL.includes(b),grp=sub.length>1,ks=[...new Set(os.map(o=>o.k))].filter(k=>k&&subName(n,k));
@@ -981,7 +991,7 @@ function numbered(){let n=0,prev=null;return paperBlocks().map(b=>{const subs=ps
 const psub=b=>{const o=P.o?.[b];const l=subsOf(b);return o?.length?l.filter(x=>o.includes(x.id)):l};
 function paperItems(){return paperBlocks().flatMap(psub)}
 const L=a=>({"Ａ":"A","Ｂ":"B","Ｃ":"C","Ｄ":"D"}[String(a).replace(/[()（）]/g,"").trim()]||String(a).replace(/[()（）\s]/g,"").toUpperCase());
-const srcLabel=x=>x.src==="會考"?`${x.y}年${x.k}　${x.t}${+x.b.match(/(\d+)$/)[1]}${x.t==="題組"?"("+x.n+")":""}`:`${x.src} ${RN(x.y).replace(/ /g,"")} 第${x.page}頁 第${x.qno}題`;
+const srcLabel=x=>x.src==="會考"?`${x.y}年${x.k}　${x.t}${+x.b.match(/(\d+)$/)[1]}${x.t==="題組"?"("+x.n+")":""}`:`${x.src} ${RN(x.y).replace(/ /g,"")} ${x.page?`第${x.page}頁 `:""}第${x.qno}題`;
 let NORM=null;
 function norm(){if(NORM)return NORM;const f=IT.filter(x=>x.src==="會考"&&x.k==="會考"&&x.y>=111);NORM={};for(const x of f)NORM[x.m]=(NORM[x.m]||0)+1/f.length;return NORM}
 function analyze(){
@@ -1409,7 +1419,7 @@ function cleanOpts(opts){opts=opts.map(trimR);const ends=o=>/。$/.test(o.map(r=
   if(last&&ends(last)&&!opts.slice(0,-1).some(ends)){const i=last.length-1;last[i]={...last[i],t:last[i].t.replace(/。$/,"")}}return opts}
 function resHtml(x,B,r,mode,grp){const c=L(x.ans),rev=r==="*",tr=!rev&&r!==c?EX(x)?.o?.[r]?.trap:null,an=x.draft?"擬答":"答案";
   const fb=rev?`<p class="fb">${an}是 (${c})。</p>`:`<p class="fb ${r===c?"ok":"no"}">${r===c?"答對了。":`答錯了，${an}是 (${c})。`}${tr?`踩到的陷阱：<a href="#card-${tr}">${esc(trapName(tr))}</a>`:""}${mode==="p"&&PR?.over?.[x.id]?"　這題超過參考時間。":""}</p>`;
-  let ex;if(x.src==="會考")ex=exHtml(x,B,rev?null:r,grp?"":undefined,grp);
+  let ex;if(x.src==="會考"||EX(x))ex=exHtml(x,B,rev?null:r,grp?"":undefined,grp);
   else{const mc=D.meta.mkc?.[x.id]||[];ex=`${mc.length?`<div class="exs"><p>方法卡：${cardLine(x,mc)}</p></div>`:""}${x.why?`<div class="x">原文依據：<span data-k="x${x.n}-why">${esc(x.why)}</span>${x.draft?"（擬答，尚未經老師核對）":""}</div>`:""}`}
   return `<div class="qres">${fb}${ex.trim()?`<div class="pen qx">${ex}</div>`:""}</div>`}
 function qOne(q,B,subs,mode){const x=q.x,c=L(x.ans),r=mode==="j"?null:mode==="p"?PR?.res?.[x.id]:(RP[x.id]||(showAns?"*":null)),done=!!r,grp=subs.length>1;
@@ -1427,7 +1437,7 @@ function qHtml(b,show,mode,cur){const B=D.blocks[b],subs=subsOf(b),g={b,subs,sta
   const pre=scrNodes(pr.pre);let h=qs.map(q=>qOne(q,B,subs,mode)).join("");
   if(cur!=null&&subs.length>1)h=h.replace(`id="qq-${cur}"`,`id="qq-${cur}" data-cur="1"`);
   const allDone=qs.every(q=>mode==="p"?PR?.res?.[q.x.id]:(RP[q.x.id]||showAns));
-  const old=subs.length>1&&B.x&&allDone?`<details class="oldx"${TCH?"":" open"}><summary>原解析</summary><div data-k="xx">${B.x}</div></details>`:"";
+  const old=subs.length>1&&B.x&&allDone?`<details class="oldx"${TCH?"":" open"}><summary>${B.xl||"原解析"}</summary><div data-k="xx">${B.x}</div></details>`:"";
   return `<div class="qbody">${pre?`<div class="qpass">${pre}</div>`:""}${h}${old}</div>`}
 let MD=null;document.addEventListener("mousedown",e=>{MD=[e.clientX,e.clientY]},true);
 const dragged=e=>{const s=getSelection();if(s&&!s.isCollapsed&&String(s).trim())return true;return !!(MD&&e&&Math.hypot(e.clientX-MD[0],e.clientY-MD[1])>6)};
@@ -1796,6 +1806,61 @@ async function sheetExport(kind){const sm=t=>{const m=$("shmsg");if(m)m.textCont
     if(!SH.saved&&DBR){const sid=nid();await tdoc().collection("sheet").doc(sid).set({name:SH.name,ids,t:Date.now(),who:SH.kind+"|"+SH.id});SH.saved=sid;m+="這份學習單已存起來，批改時可以直接選它。"}
     sm(m)}
   catch(e){sm(errMsg(e));console.error(e)}busy=false}
+/* ── 最新模考區（2026/12/26）：考卷在 D.meta.latest.papers，新的排前面。學生的作答是老師工作台的紙本紀錄，不放在題目檔裡 ── */
+const LT=(()=>{
+const LP=()=>[...(D.meta.latest?.papers||[])].reverse(),itemsOf=pk=>IT.filter(x=>x.pk===pk),paperOf=x=>LP().find(p=>p.pk===x.pk);
+let REC=null,RECt=0,SHOW=ld("hk-lat",{}),MSG="",MSGt=0,IN={};
+/* 學生的紙本作答在雲端，只讀得到自己的 */
+async function loadRec(){if(!window.TK?.kid||RECt===-1||Date.now()-RECt<20000)return;RECt=-1;const r=await TK.api("/rec",{}).catch(()=>null);RECt=Date.now();const a=JSON.stringify(REC);REC=r?.ok?r.recs||{}:REC||{};if(a!==JSON.stringify(REC)&&/^#(latest|q-)/.test(location.hash))keepY()}
+/* 這份考卷上第一次選什麼：先看紙本，沒有紙本才看線上 */
+const first=(recs,x,it)=>{const r=recs?.[x.id],p=papOf(r);if(p)return {k:p.pfk,ok:p.pf,fix:!!r.ok};const o=it?.[x.id];return o?{k:o.fk,ok:o.fo,fix:!!r?.ok}:null};
+const whoDid=pk=>{const l=itemsOf(pk);return Object.entries(STU).filter(([sid,s])=>l.filter(x=>first(s.recs,x,stIdx()[sid]?.it)).length>=l.length/2).sort((a,b)=>a[1].name.localeCompare(b[1].name,"zh-Hant"))};
+/* 每一題誰錯、選什麼；人數多的排前面，同人數時選同一個錯誤選項的在前 */
+function common(pk){const all=whoDid(pk),off=new Set(SHOW[pk]||[]),on=all.filter(([sid])=>!off.has(sid)),R=[];
+  for(const x of itemsOf(pk)){const w=[];for(const [sid,s] of on){const f=first(s.recs,x,stIdx()[sid]?.it);if(f&&!f.ok)w.push({sid,name:s.name,k:f.k,fix:f.fix})}
+    const c={};w.forEach(o=>c[o.k]=(c[o.k]||0)+1);R.push({x,w,same:Object.entries(c).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1])[0]?.[0]||""})}
+  R.sort((a,b)=>b.w.length-a.w.length||(b.same?1:0)-(a.same?1:0)||a.x.i-b.x.i);return {all,on,R}}
+const nm=x=>`第 ${x.qno} 題`,opt=(o,same)=>`<span class="lw${same&&o.k===same?" s":""}">${esc(o.name)}　<b>${esc(o.k||"？")}</b>${o.fix?"（已訂正）":""}</span>`;
+const row=q=>`<a class="lr" href="#q-${q.x.i}"><b>${nm(q.x)}</b><span class="ls">${esc(q.x.st)}</span><span class="lws">${q.w.map(o=>opt(o,q.same)).join("")}${q.same?`<span class="lsm">選了同一個錯誤選項</span>`:""}</span></a>`;
+const acts=(l,key)=>`<div class="bar"><button class="btn pri" data-lt="pj|${key}">投影講這 ${l.length} 題</button><button class="btn" data-lt="pr|${key}">練這 ${l.length} 題</button><button class="btn" data-lt="ad|${key}">錯題加入試卷</button></div>`;
+const numZh=n=>"零一兩三四五六七八九十"[n]||n+" ";
+let G={};
+function teacher(p){const {all,on,R}=common(p.pk),bad=R.filter(q=>q.w.length),N=on.length;
+  const form=`<details class="dg lin"${all.length&&!IN.open?"":" open"}><summary>登錄錯題<em>${all.length?`已登錄 ${all.length} 人`:"還沒有人"}</em></summary><form data-ltf="${esc(p.pk)}"><p class="note">選一位學生，把錯的題號和他選的答案貼進來，例如「4B 17C 22A」。沒寫到的題目都算答對；重新登錄會蓋掉上一次。</p>
+    <div class="bar"><select data-lti="sid" aria-label="學生"><option value="">選學生</option>${Object.entries(STU).sort((a,b)=>a[1].name.localeCompare(b[1].name,"zh-Hant")).map(([id,s])=>`<option value="${esc(id)}"${IN.sid===id?" selected":""}>${esc(s.name)}</option>`).join("")}<option value="+"${IN.sid==="+"?" selected":""}>＋ 新名字（只記名字，不開帳號）</option></select>${IN.sid==="+"?`<input data-lti="name" placeholder="姓名或代號" value="${esc(IN.name||"")}">`:""}</div>
+    <textarea data-lti="txt" rows="2" aria-label="錯題" placeholder="4B 17C 22A 36C 37A">${esc(IN.txt||"")}</textarea><div class="bar"><button class="btn pri">存檔</button><span class="note" id="ltprev">${esc(prev(p.pk,IN.txt))}</span></div></form></details>`;
+  G={all:bad};let h="";for(let n=N;n>0;n--){const l=bad.filter(q=>q.w.length===n);if(!l.length)continue;G["n"+n]=l;h+=`<h4>${N===1?"他錯的":n===N&&n>1?`${numZh(n)}人都錯`:`${numZh(n)}人錯`}<em>${l.length} 題</em></h4>${n>1||N===1?acts(l,"n"+n):""}<div class="lrs">${l.map(row).join("")}</div>`}
+  return `${MSG?`<p class="cmsg">${esc(MSG)}</p>`:""}${WMSG?`<p class="cmsg">${esc(WMSG)} <a href="#mine">到「我的試卷」下載</a></p>`:""}${form}
+  ${all.length?`<h3>共同錯題</h3><div class="chips" role="group" aria-label="比哪幾位">${all.map(([sid,s])=>{const o=on.some(a=>a[0]===sid),l=itemsOf(p.pk),c=l.filter(x=>first(s.recs,x,stIdx()[sid]?.it)?.ok).length;return `<button class="chip" data-lt="on|${esc(p.pk)}|${esc(sid)}" aria-pressed="${o}">${esc(s.name)} <em>${c}/${l.length}</em></button>`}).join("")}</div>
+  <p class="note">點名字可以決定要比哪幾位。</p>${bad.length?(N>1&&bad.length?acts(bad,"all").replace(/這 (\d+) 題/g,"全部 $1 題"):"")+h:`<p class="note">沒有錯題。</p>`}`:""}`}
+function student(p){const l=itemsOf(p.pk);if(!REC)return `<p class="empty">讀取中……</p>`;const F=l.map(x=>({x,f:first(REC,x)})).filter(o=>o.f);if(!F.length)return `<p class="note">老師還沒有登錄你這份考卷的作答。可以先練習整份。</p>`;
+  const w=F.filter(o=>!o.f.ok).map(o=>({x:o.x,w:[{name:"你選",k:o.f.k,fix:o.f.fix||!!LAST[o.x.id]?.ok}],same:""}));G={all:w};
+  return `<h3>你錯的題目<em>${w.length} 題</em></h3><p class="note">這份答對 ${F.length-w.length} 題，共 ${F.length} 題。</p>${w.length?`<div class="bar"><button class="btn pri" data-lt="pr|all">重練這 ${w.length} 題</button></div><div class="lrs">${w.map(row).join("")}</div>`:""}`}
+V.latest=()=>{const Lm=D.meta.latest;if(!Lm)return V.home();crumb([["最新模考區"]]);loadRec();const kid=!!window.TK?.kid,tch=!kid&&TDst==="ok";
+  const h=`<h2>最新模考區<small class="lper">${esc(Lm.from)}～${esc(Lm.to)}</small></h2><p class="lede">收這一屆的模考，從 ${esc(Lm.from.replace("."," 年 ").replace(/ 0/," "))} 月到 ${esc(Lm.to.replace("."," 年 ").replace(/ 0/," "))} 月，新的考卷放最上面。</p>${LP().map((p,i)=>{const l=itemsOf(p.pk);return `<section class="lp"><h3 class="lt">${esc(p.title)}</h3><p class="note">${l.length} 題，${esc(p.add)} 收錄</p><div class="bar"><a class="btn" href="#paper-${p.slug}">看整份題目</a><button class="btn" data-lt="all|${esc(p.pk)}">練習整份</button></div>${i&&!IN["o"+i]?`<button class="btn" data-lt="op|${i}">${kid?"看我的錯題":"看共同錯題"}</button>`:kid?student(p):tch?teacher(p):TDst==="loading"?`<p class="note">讀取學生紀錄中……</p>`:`<p class="note">登入老師帳號後，這裡會列出學生的共同錯題。</p>`}</section>`}).join("")}`;WMSG="";if(MSGt&&Date.now()-MSGt>8000)MSG="";return h};
+/* 貼上的錯題：4B、4.B、4 B、１７Ｃ 都可以 */
+function parse(pk,t){const l=itemsOf(pk),s=String(t||"").normalize("NFKC").toUpperCase(),m={},bad=[];for(const z of s.matchAll(/(\d{1,3})\s*[.、,:]?\s*([A-D])/g)){const x=l.find(x=>+x.qno===+z[1]);if(!x)bad.push(`沒有第 ${z[1]} 題`);else if(m[x.id])bad.push(`第 ${z[1]} 題寫了兩次`);else if(L(x.ans)===z[2])bad.push(`第 ${z[1]} 題的答案就是 ${z[2]}`);else m[x.id]=z[2]}
+  const rest=s.replace(/(\d{1,3})\s*[.、,:]?\s*([A-D])/g,"").match(/\d+/g);if(rest)bad.push(`第 ${rest.join("、")} 題少了選項`);return {m,bad,n:Object.keys(m).length,all:l.length}}
+const prev=(pk,t)=>{if(!t)return "";const r=parse(pk,t);return r.bad.length?r.bad.join("；")+"。":`錯 ${r.n} 題，答對 ${r.all-r.n} 題。`};
+function setRec(recs,x,k,src,tt){const o=recs[x.id],p=papOf(o),ok=k===L(x.ans)?1:0;let pn=p?.pn||0,pc=p?.pc||0;if(p&&o.ps===src){pn--;pc-=p.po?1:0}const f=pn<=0;recs[x.id]={k,ok,t:tt,pn:Math.max(0,pn)+1,pc:Math.max(0,pc)+ok,pt:tt,po:ok,pf:f?ok:p.pf,pfk:f?k:p.pfk,p0:f?tt:p.p0,ps:src}}
+async function saveIn(pk){MSGt=0;const r=parse(pk,IN.txt);if(r.bad.length||!r.n&&!/全對/.test(IN.txt||"")){MSG=r.bad.length?"還沒存："+r.bad.join("；")+"。":"還沒存：請貼上錯題；如果全部答對，就打「全對」。";keepY();return}
+  let sid=IN.sid,s;if(sid==="+"){const name=(IN.name||"").trim();if(!name){MSG="請填姓名或代號。";keepY();return}const same=Object.entries(STU).find(([,s])=>s.name===name);if(same){sid=same[0];s=same[1]}else{sid=nid();s={name,no:0,cid:noC(),recs:{}};await ensureCls(noC())}}else s=STU[sid];if(!s){MSG="請先選學生。";keepY();return}
+  const recs={...(s.recs||{})},t=Date.now();itemsOf(pk).forEach((x,i)=>setRec(recs,x,r.m[x.id]||L(x.ans),"pk:"+pk,t+i));
+  try{await sdoc(sid).set({...s,recs});MSG=`已存 ${s.name}：錯 ${r.n} 題，答對 ${r.all-r.n} 題。`;IN={}}catch(e){MSG="沒有存成功："+(e?.message||e)}MSGt=Date.now();keepY()}
+/* 題目頁：老師看得到誰錯、選什麼；學生只看得到自己 */
+const bar=x=>{const p=paperOf(x);if(!p)return "";if(window.TK?.kid){loadRec();const f=REC&&first(REC,x);return f&&!f.ok?`<p class="lb">考試時你選 <b>${esc(f.k)}</b></p>`:""}if(TDst!=="ok"||window.TK&&window.TK.role!=="t")return "";const q=common(p.pk).R.find(q=>q.x.id===x.id);return q?.w.length?`<p class="lb">考試時選錯的：${q.w.map(o=>opt(o,q.same)).join("")}${q.same?`<span class="lsm">選了同一個錯誤選項</span>`:""}</p>`:""};
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-lt]");if(!b)return;const a=b.dataset.lt.split("|")[0],pk=b.dataset.lt.slice(a.length+1),k=pk;
+  if(a==="on"){const i=pk.lastIndexOf("|"),P=pk.slice(0,i),id=pk.slice(i+1),l=SHOW[P]||[];SHOW[P]=l.includes(id)?l.filter(v=>v!==id):[...l,id];sv("hk-lat",SHOW);keepY()}
+  else if(a==="all"){const l=itemsOf(pk);startItems(l,pname(pk),"latest")}
+  else if(a==="op"){IN["o"+pk]=1;keepY()}
+  else{const l=(G[pk]||[]).map(q=>q.x);if(!l.length)return;if(a==="pr")startItems(l,"最新模考錯題","latest");
+    else if(a==="ad")wrongAdd(l,"最新模考錯題",{});
+    else if(a==="pj"){setCtx(l,"共同錯題","latest",[["最新模考區","latest"]]);location.hash="q-"+l[0].i;setTimeout(()=>NK.start(),150)}}});
+document.addEventListener("input",e=>{const k=e.target.dataset?.lti;if(!k)return;IN[k]=e.target.value;const f=e.target.closest("[data-ltf]");IN.open=1;if(k==="txt"&&f)$("ltprev").textContent=prev(f.dataset.ltf,IN.txt)});
+document.addEventListener("change",e=>{if(e.target.dataset?.lti==="sid"){IN.sid=e.target.value;IN.open=1;MSG="";keepY();document.querySelector('.lin [data-lti="'+(IN.sid==="+"?"name":"txt")+'"]')?.focus()}});
+document.addEventListener("submit",e=>{const p=e.target.dataset?.ltf;if(p){e.preventDefault();saveIn(p)}});
+return {bar,paperOf,parse}})();
+
 window.__hk={get STU(){return STU},get TD(){return TD},get GR(){return GR},gradeItems:s=>gradeItems(s),paperItems:()=>paperItems(),learn:s=>learn(s),docModel,itemsNb,paperModel,blockModel,sheetModel,partsQ,partsT,buildFile,prepImgs,subsOf,numbered,
   get IT(){return IT},get D(){return D},get P(){return P},get PM(){return PM},
   add:(bs,lay)=>{for(const b of bs)if(!inPaper(b))togglePaper(b);if(lay)PM.lay=lay;saveP()},clear:()=>{P={s:[],g:[],c:{},o:{}};PM.pick={};saveP()},
@@ -1825,7 +1890,7 @@ function fillImgs(){document.querySelectorAll("img[data-ref]").forEach(async im=
 function route(){
   let h=location.hash.slice(1)||"home",html,m;
   if(window.TK?.kid&&/^(mine|teach|cls-|stu-|grade-|sheet|snotes)/.test(h))h="home";
-  if(/^(teach|cls-|stu-|grade-|sheet|snotes)/.test(h))accLoad();
+  if(/^(teach|cls-|stu-|grade-|sheet|snotes|latest)/.test(h))accLoad();
   if(V[h]&&h!=="q"&&h!=="mod"&&h!=="tag"&&h!=="paper"&&h!=="pe"&&h!=="card"&&h!=="cls"&&h!=="stu"&&h!=="grade")html=V[h]();
   else if(m=h.match(/^mod-(m\d\d)$/))html=V.mod(m[1]);
   else if(m=h.match(/^(so|th)-(\d+)-(\d+)$/))html=V.tag(m[1],+m[2],+m[3]);
@@ -1877,7 +1942,7 @@ document.addEventListener("click",e=>{
   const ww=e.target.closest("[data-wyw]");if(ww){e.preventDefault();const el=document.getElementById("wy-"+ww.dataset.wyw);if(el)el.scrollIntoView({behavior:"smooth"});return}
   const fx=e.target.closest("[data-fx]");if(fx){const k=fx.dataset.fx;if(k==="*")FL={};else delete FL[k];saveFL();route();return}
   const qs=e.target.closest("[data-quest]");if(qs){questGo(qs.dataset.quest);return}
-  const si=e.target.closest("[data-sim]");if(si){const [i,w]=si.dataset.sim.split("|"),x=IT[+i];const l=[x,...(w!=="m"?simOf(x,5):[]),...(w!=="k"&&!only?simOf(x,5,true):[])];startItems(l,"類題對照："+label(x),"q-"+x.i,"sim");return}
+  const si=e.target.closest("[data-sim]");if(si){const [i,w]=si.dataset.sim.split("|"),x=IT[+i];const l=[x,...(w==="o"||w==="a"?(D.meta.sims?.[x.id]||[]).map(id=>IT.find(y=>y.id===id)):[]),...(w!=="m"&&w!=="o"?simOf(x,5):[]),...(w!=="k"&&w!=="o"&&!only?simOf(x,5,true):[])];startItems(l,"類題對照："+label(x),"q-"+x.i,"sim");return}
   const csb=e.target.closest("[data-csub]");if(csb){const n=+location.hash.slice(6),k="s"+n,v=csb.dataset.csub;let l=CF[k]||[];if(v==="*")l=[];else{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1)}CF[k]=l;saveCF();CLIM=60;keepY();return}
   const cpk=e.target.closest("[data-cpk]");if(cpk){const pk=cpk.dataset.cpk,bs=[...new Set(IT.filter(x=>x.pk===pk).map(x=>x.b))],all=bs.every(inPaper),empty=!paperBlocks().length;
     for(const b of bs){if(all)togglePaper(b);else if(!inPaper(b)){togglePaper(b);P.c[b]=1}}if(empty&&!all)PM.lay="type";saveP();updCount();keepY();return}
@@ -1928,7 +1993,7 @@ const uidP=(window.TK?.db?Promise.resolve([TK.db,TK.user]):window.claude?.use?Pr
   db.doc(`data/users/${UID}/tch`).collection("stu").onSnapshot(s=>{STU={};for(const d of s.docs)STU[d.id]=d.data();rerT()},()=>{});
   db.doc(`data/users/${UID}/tch`).collection("sheet").onSnapshot(s=>{SHEETS={};for(const d of s.docs)SHEETS[d.id]=d.data();rerT()},()=>{});
 }).catch(()=>{TDst="off"});
-function rerT(){if(/^#(teach|cls-|stu-|grade-|sheet)/.test(location.hash))keepY()}
+function rerT(){if(document.activeElement?.closest?.(".lin form"))return;if(!D)return;if(/^#(teach|cls-|stu-|grade-|sheet|latest)/.test(location.hash))keepY()}
 const tdoc=()=>DBR.doc(`data/users/${UID}/tch`),sdoc=id=>tdoc().collection("stu").doc(id);
 async function saveTD(){try{await tdoc().set(JSON.parse(JSON.stringify(TD)))}catch(e){alert("儲存失敗："+(e?.message||e?.code||e))}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2152,7 +2217,7 @@ document.addEventListener("change",e=>{if(e.target.matches("[data-tbcls]")){TBCL
 V.teach=()=>{crumb([["老師工作台"]]);
   if(TDst!=="ok")return `<h2>老師工作台</h2><p class="empty">${TDst==="off"?"這個檢視無法存取資料庫。請登入後在 Claude 裡開啟題庫。":TDst==="slow"?"資料庫一直沒有回應，請稍後再試。":"讀取資料中……"}</p>`;
   return `<h2>老師工作台</h2><p class="lede">班級、學生與作答紀錄存在${window.TK?"雲端後台":"你的帳號裡"}，只有你看得到，換電腦也在。流程：建立班級與學生 → 批改試卷 → 看診斷 → 印學習單 → 批改學習單，直到每張方法卡都熟練。</p>
-  ${TKT()?`<div class="bar"><a class="btn pri" href="#snotes">學生筆記：哪裡看不懂</a></div>`:""}${sumSec()}
+  ${TKT()?`<div class="bar"><a class="btn pri" href="#latest">最新模考：共同錯題</a><a class="btn" href="#snotes">學生筆記：哪裡看不懂</a></div>`:""}${sumSec()}
   <h3>班級</h3>${TD.classes.length?`<div class="qg">${TD.classes.map(c=>{const n=stuIn(c.id).length;return `<div class="qc"><b>${esc(c.name)}</b><small>學生 ${n} 人${c.sync?`・進度同 ${esc(clsOf(c.sync)?.name||"")}`:""}・進度 ${progOf(c).length} 張卡${TKA()?`・負責：${esc(tName(c.owner))}`:""}</small><a class="btn" href="#cls-${c.id}">進入班級</a></div>`}).join("")}</div>`:`<p class="note">還沒有班級。</p>`}
   <form class="bar" id="addCls"><input id="clsName" placeholder="新班級名稱，例如：九年十班" style="flex:1;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"><button class="btn pri">新增班級</button></form>${accAll()}`};
 V.cls=id=>{const c=clsOf(id);if(!c)return V.teach();crumb([["老師工作台","teach"],[c.name]]);const wm=WMSG;WMSG="";
@@ -2277,7 +2342,7 @@ else fetch("data.json").then(r=>r.json()).then(boot).catch(()=>{$("view").innerH
 <script>/* 沐林會考題庫・網站版入口：登入、解密、作答回傳、雲端同步（2026/12/14）
    API＝Cloudflare Worker mulin-tiku；題庫加密檔在 /tiku-data/d/，由 sw.js 解開。 */
 (()=>{
-const API="https://mulin-tiku.chaodilemma.workers.dev",VER="9190857e02",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
+const API="https://mulin-tiku.chaodilemma.workers.dev",VER="89a3b0d0df",DATA="/tiku-data/d/",LINE="https://line.me/R/ti/p/@267ezyvn";
 const $=i=>document.getElementById(i),LS=localStorage,_set=Storage.prototype.setItem;
 const SYNC=["hk-wrong","hk-last","hk-hist","hk-cause","hk-doubt","hk-fl","hk-cf","hk-hl","hk-hli","hk-pr","hk-timed"];
 /* LINE 內建瀏覽器開不了題庫：改用手機的外部瀏覽器 */
