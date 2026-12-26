@@ -370,6 +370,7 @@ html.nkzoom .top{z-index:1}
 .nc ul,.nb{list-style:none;margin:0;padding:0}.nc li,.nb li{display:flex;align-items:baseline;gap:4px;padding:5px 0;line-height:1.6}.nc li a,.nb li a{text-decoration:none;flex:1 1 auto;overflow-wrap:anywhere;white-space:pre-wrap;font-family:"Noto Serif TC",serif}.nc li a:hover,.nb a:hover{text-decoration:underline}
 .nc q{color:var(--mut)}.nkp{font-style:normal;width:20px;flex:none}.nw{flex:0 1 auto;color:var(--red);font-size:14px;font-weight:500}.nkf .chip{display:inline-flex;align-items:center}.nb{padding:0 4px 8px;border-bottom:1px solid var(--line);font-size:15px}
 @media print{#nkb,.mkx,.blank,#nkd,#nkm{display:none!important}}
+.hv{fill:none!important;stroke-width:2;filter:brightness(.82)}
 /* 最新模考區 */
 .card.new{border-color:var(--red);border-width:2px}.card.new .k{color:var(--red);font-size:22px}
 .lper{font:500 16px "Noto Sans TC",sans-serif;color:var(--red);margin-left:12px;white-space:nowrap}
@@ -1493,6 +1494,7 @@ function Mark(O) {
     return { t: 'w', x, y: yc, f, lh };
   }
   function preview(e) {
+    const c = HL[tool] && !live && e.pointerType !== 'touch' ? on(...here(e)) : null; if (c?.c.i !== hov?.c.i || c?.b !== hov?.b) { hov = c || null; draw(); }
     if (!/^(txt|nt)$/.test(tool) || e.pointerType === 'touch') return hideCv();
     const s = spot(...here(e), tool === 'nt'); showCv(s);
   }
@@ -1506,9 +1508,21 @@ function Mark(O) {
   const under = (b, i, j, c) => rects(b, i, j).map(r => `<line x1="${r.x + 1}" x2="${r.x + r.w - 1}" y1="${r.y + r.h * .93}" y2="${r.y + r.h * .93}" style="stroke:var(${PEN[c]})" stroke-width="1.6" stroke-dasharray="3 3"/>`).join('');
   function layer(L) { let a = '', z = ''; for (const m of L) { if (m.t === 'h') { const b = find(m); if (b) a += bands(b, m.a, m.b, m.c); } else if (m.t === 'a') { const b = find(m); if (b) z += under(b, m.a, m.b, m.c); } else if (m.t === 'f' || m.t === 'p') { const p = pts(m); if (p) m.t === 'f' ? a += stroke('f', m.c, p) : z += stroke('p', m.c, p); } } return a + z; }
   const span = (a, b) => { let i = B.indexOf(a.b), j = B.indexOf(b.b), x = a.c.i, y = b.c.i; if (i > j || i === j && x > y) [i, j, x, y] = [j, i, y, x]; const o = []; for (let k = i; k <= j; k++) if (B[k].N.length) o.push([B[k], k === i ? x : 0, k === j ? y + 1 : B[k].s.length]); return o; };
+  const mid = c => c.y + c.h / 2, row = l => { const C = chars(l.b), k = C.findIndex(c => c.i === l.c.i), ok = (p, q) => q && q.x >= p.x && Math.abs(mid(q) - mid(l.c)) < l.c.h * .9; let a = k, z = k; while (a > 0 && ok(C[a - 1], C[a]) && Math.abs(mid(C[a - 1]) - mid(l.c)) < l.c.h * .9) a--; while (ok(C[z], C[z + 1])) z++; return C.slice(a, z + 1); };
+  function sweep(l, x, y) {
+    if (!l.mv && Math.hypot(x - l.q[0], y - l.q[1]) < 5) return; l.mv = true;
+    if (Math.abs(y - mid(l.ln.c)) > em(l.ln.c).l * .85) { const n = nearChar(x, y); if (n && (n.b === l.ln.b || inside(box(n.b.e), x, y))) l.ln = n; }
+    else { const w = row(l.ln), g = w[0].h, n = (x < w[0].x - g || x > w.at(-1).x + w.at(-1).w + g) && on(x, y); if (n && n.b === l.ln.b) l.ln = n; }
+    const same = l.ln.b === l.s.b && row(l.s).some(c => c.i === l.ln.c.i), pick = (o, a, z) => row(o).filter(c => Math.min(z, c.x + c.w) - Math.max(a, c.x) >= c.w * .35);
+    if (same) { const r = pick(l.s, Math.min(x, l.q[0]), Math.max(x, l.q[0])); l.a = r.length ? { b: l.s.b, c: r[0] } : l.s; l.b = r.length ? { b: l.s.b, c: r.at(-1) } : l.s; return; }
+    const i = B.indexOf(l.s.b), j = B.indexOf(l.ln.b), dn = j > i || j === i && l.ln.c.i > l.s.c.i, p = pick(l.s, dn ? l.q[0] : -1e9, dn ? 1e9 : l.q[0]), q = pick(l.ln, dn ? -1e9 : x, dn ? x : 1e9), w = row(l.ln);
+    l.a = p.length ? { b: l.s.b, c: dn ? p[0] : p.at(-1) } : l.s; l.b = { b: l.ln.b, c: q.length ? dn ? q.at(-1) : q[0] : dn ? w[0] : w.at(-1) };
+  }
+  let hov = null;
   function draw() {
     let h = (T && !tHid ? layer(T) : '') + (hid ? '' : layer(M));
     if (live?.h) for (const [b, i, j] of span(live.a, live.b)) h += bands(b, i, j, tool); if (live?.p) h += stroke(live.t, live.c, live.p); if (live?.zm) h += `<rect x="${Math.min(live.a[0], live.b[0])}" y="${Math.min(live.a[1], live.b[1])}" width="${Math.abs(live.a[0] - live.b[0])}" height="${Math.abs(live.a[1] - live.b[1])}" class="zr"/>`;
+    if (hov && !live && HL[tool]) h += rects(hov.b, hov.c.i, hov.c.i + 1).map(r => `<rect x="${r.x}" y="${r.y + r.h * .08}" width="${r.w}" height="${r.h * .86}" rx="3" class="hv" style="stroke:var(${HL[tool]})"/>`).join('');
     if (hint) h += under(hint.b, hint.a, hint.z, col); svg.innerHTML = h; place();
   }
   function place() {
@@ -1560,21 +1574,21 @@ function Mark(O) {
     if (/^(txt|nt)$/.test(tool) || e.button) return; code = [codeAt(e), e.clientX, e.clientY]; e.preventDefault(); if (e.pointerType === 'pen') pen = true; if (live?.pen) return; P.set(e.pointerId, e.clientY); pad.setPointerCapture(e.pointerId);
     if (P.size > 1 || pen && e.pointerType === 'touch') { live = null; pan = e.pointerId; return draw(); } const q = here(e), ip = e.pointerType === 'pen';
     if (tool === 'era') { wiped = false; return code[0] ? 0 : erase(q); } if (tool === 'zm') { live = { zm: 1, a: q, b: q }; return; }
-    if (HL[tool]) { const c = on(...q) || (() => { const n = nearChar(...q); return n && far(n.c, ...q) < 12 ? n : null; })(); live = c ? { h: 1, a: c, b: c, q, pen: ip } : { t: 'f', c: tool, p: [q], pen: ip }; } else live = { t: 'p', c: tool === 'pr' ? 'r' : 'b', p: [q], pen: ip }; draw();
+    if (HL[tool]) { const c = on(...q) || (() => { const n = nearChar(...q); return n && far(n.c, ...q) < 12 ? n : null; })(); live = c ? { h: 1, a: c, b: c, s: c, ln: c, q, pen: ip } : { t: 'f', c: tool, p: [q], pen: ip }; } else live = { t: 'p', c: tool === 'pr' ? 'r' : 'b', p: [q], pen: ip }; draw();
   };
   pad.onpointermove = e => {
     preview(e); if (!P.has(e.pointerId)) return; if (pan != null) { if (e.pointerId === pan) { O.scroll(P.get(pan) - e.clientY); P.set(pan, e.clientY); } return; } if (tool === 'era') return erase(here(e)); if (!live) return; if (live.zm) { live.b = here(e); return draw(); }
-    if (live.h) { const c = nearChar(...here(e)); if (c) { live.mv = live.mv || Math.hypot(here(e)[0] - live.q[0], here(e)[1] - live.q[1]) > 5; if (live.mv) live.b = c; } return draw(); }
+    if (live.h) { sweep(live, ...here(e)); return draw(); }
     const C = e.getCoalescedEvents?.() || []; for (const v of C.length ? C : [e]) { const n = here(v), l = live.p.at(-1); if (Math.hypot(n[0] - l[0], n[1] - l[1]) > 1.5) live.p.push(n); } draw();
   };
   pad.onpointerup = pad.onpointercancel = e => {
     if (!P.delete(e.pointerId)) return; if (!P.size) pan = null; if (code?.[0] && pan == null && !gone && e.type === 'pointerup' && Math.hypot(e.clientX - code[1], e.clientY - code[2]) < 6) { live = null; draw(); quiet = 0; return O.answer(code[0]); } if (gone) { gone = !!P.size; live = null; return draw(); } const l = live; if (!l || pan != null) return; live = null; if (e.type === 'pointercancel') return draw();
     if (l.zm) { const x = Math.min(l.a[0], l.b[0]), y = Math.min(l.a[1], l.b[1]), w = Math.abs(l.a[0] - l.b[0]), h = Math.abs(l.a[1] - l.b[1]), z = Z(), bk = blockAt(...l.a), t = prev; draw(); O.zoom(w > 16 && h > 12 ? { x: x / z, y: y / z, w: w / z, h: h / z } : { el: bk.e.closest('.pob') || bk.e }); return pick(t); }
-    if (l.h) { if (l.mv) return addH(tool, span(l.a, l.b)); const s = l.a.b.s; let i = l.a.c.i, j = i; while (i > 0 && !/[，。！？；：、\n]/.test(s[i - 1])) i--; while (j < s.length && !/[，。！？；：、\n]/.test(s[j])) j++; return addH(tool, [[l.a.b, i, Math.max(j, i + 1)]]); }
+    if (l.h) return addH(tool, span(l.a, l.b));
     let p = l.p; if (l.t === 'f') { const x = p.map(a => a[0]), y = p.map(a => a[1]); if (Math.max(...x) - Math.min(...x) < 4 && Math.max(...y) - Math.min(...y) < 4) return draw(); if (Math.max(...y) - Math.min(...y) < 16 * Z() + 4) { const m = y.reduce((a, b) => a + b) / y.length; p = [[Math.min(...x), m], [Math.max(...x), m]]; } }
     const m = { t: l.t, c: l.c }, cx = p.reduce((a, b) => a + b[0], 0) / p.length, cy = p.reduce((a, b) => a + b[1], 0) / p.length, g = org(m, cx, cy), z = Z(); m.p = p.flatMap(a => [+((a[0] - g[0]) / z).toFixed(1), +((a[1] - g[1]) / z).toFixed(1)]); snap(); set([...M, m]);
   };
-  pad.onpointerleave = hideCv;
+  pad.onpointerleave = () => { if (hov) { hov = null; draw(); } hideCv(); };
   pad.onclick = e => { if (!/^(txt|nt)$/.test(tool) || gone) return; const cd = codeAt(e); if (cd) return O.answer(cd); const f = tool === 'nt', m = set_({ t: 'w', c: col, s: '' }, spot(...here(e), f), f); hideCv(); M.push(m); const d = item(m); draw(); edit(d, f); };
   function addH(c, S) { snap(); let L = M; for (let [b, a, z] of S) { while (a < z && /\s/.test(b.s[a])) a++; while (z > a && /\s/.test(b.s[z - 1])) z--; if (z <= a) continue; const o = []; for (const m of L) { if (m.t !== 'h' || m.k !== b.k || m.b < a || m.a > z || m.c !== c && (m.b === a || m.a === z)) { o.push(m); continue; } if (m.c === c) { a = Math.min(a, m.a); z = Math.max(z, m.b); continue; } if (m.a < a) o.push({ ...m, b: a, x: b.s.slice(m.a, a) }); if (m.b > z) o.push({ ...m, a: z, x: b.s.slice(z, m.b) }); } o.push({ t: 'h', c, k: b.k, a, b: z, x: b.s.slice(a, z) }); L = o; } set(L); }
   addEventListener('keydown', e => { const ed = e.target.isContentEditable; if (e.key === 'Escape' && !e.isComposing && ox.isConnected) { if (ed) { e.target.blur(); if (!lock) pick('sel'); } else if (tool !== 'sel') pick('sel'); else O.esc?.(); return; } if (!ed && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && ox.isConnected && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
@@ -1592,7 +1606,7 @@ const isT=()=>window.TK?.role==="t",kid=()=>!!window.TK?.kid,web=()=>!!window.TK
 const TL=[["sel","點選","",0],["y","重點","--mky",0],["p","看不懂","--mkp",1],["b","陷阱","--mkb",1],["pr","紅筆","--mkr",0],["pb","藍筆","--mkl",1],["txt","打字","",0],["nt","便條","",1],["era","橡皮擦","",0],["zm","放大","",1]];
 const DG={sel:0,y:1,p:2,b:3,pr:4,pb:5,txt:6,nt:7,era:8,zm:9},HC={y:["重點","--mky"],p:["看不懂","--mkp"],b:["陷阱","--mkb"]};
 const noHover=matchMedia("(hover:none)").matches;
-const TIP={sel:noHover?"點打好的字可以改，拖著走可以搬。長按題目，會跳出工具。":"點打好的字可以改，拖著走可以搬。數字鍵或按右鍵都能換工具。",y:"黃色畫重點：拖過去畫，點一下畫整句，圖上也能畫。",p:"粉紅色畫看不懂的地方，圖上也能畫。",b:"藍色標出陷阱，也就是選項錯在哪裡。",pr:"紅筆可以圈、可以寫。",pb:"藍筆可以圈、可以寫。",
+const TIP={sel:noHover?"點打好的字可以改，拖著走可以搬。長按題目，會跳出工具。":"點打好的字可以改，拖著走可以搬。數字鍵或按右鍵都能換工具。",y:"黃色畫重點：滑過哪些字就畫哪些字，點一下只畫一個字，圖上也能畫。",p:"粉紅色畫看不懂的地方，圖上也能畫。",b:"藍色標出陷阱，也就是選項錯在哪裡。",pr:"紅筆可以圈、可以寫。",pb:"藍筆可以圈、可以寫。",
   txt:noHover?"點一下，字就從那裡開始。點在字上，會變成上方的小字。":"直線在哪裡，字就從哪裡開始。點在字上，會變成上方的小字。",nt:"點一個地方貼便條，適合寫比較長的說明。抓住上面的把手就能拖走。",era:"擦過去，碰到的筆跡就會消失。",zm:noHover?"點一段，或拖一個框，那裡就會放大。按右下角「縮回」就回來。":"點一段，或拖一個框，那裡就會放大。再按一次 9 縮回來。"};
 
 /* ── 存取 ── */
