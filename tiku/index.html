@@ -380,6 +380,15 @@ html.nkzoom .top{z-index:1}
 .lin form{padding:4px 0 10px}.lin select,.lin input,.lin textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}.lin textarea{width:100%;letter-spacing:.05em}.lin .bar{margin:8px 0}
 .lb{margin:-6px 0 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:15px}
 @media(max-width:700px){.lr{grid-template-columns:minmax(0,1fr)}.lws{grid-column:1}.lper{display:block;margin:4px 0 0}}
+/* 問老師 */
+.dot{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--red);color:var(--bg);font:700 12.5px/20px "Noto Sans TC",sans-serif;text-align:center;padding:0 5px;margin-left:6px}
+.ask{margin:18px 0}.mf textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;font-size:max(16px,1em);line-height:1.7;resize:vertical}.mf textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.mf .bar{margin:8px 0}.mf{margin:14px 0}
+.mb{max-width:min(92%,42em);width:fit-content;margin:12px 0}.mb.me{margin-left:auto}.mb small{color:var(--mut);display:block;margin:0 4px 3px}.mb.me small{text-align:right}.mb p{margin:0;padding:9px 14px;border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.mb.me p{background:var(--soft)}.mb.ai p{border-style:dashed;border-color:var(--mut)}
+.mls{border-top:1px solid var(--line)}.ml{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.ml:hover{background:var(--soft)}.ml b{font-weight:500}.ml.new b{font-weight:700}.ml>span{color:var(--mut);font-size:14.5px}.ml em{font-style:normal;color:var(--red);font-weight:700}.ml p{flex:0 0 100%;margin:2px 0 0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml.new p{color:var(--ink)}
+.mcn{font:500 14px "Noto Sans TC",sans-serif;color:var(--mut);margin-left:10px;font-style:normal}h3.mr{color:var(--red)}.mcare{border:1px solid var(--red);background:var(--redbg);border-radius:10px;padding:10px 14px;margin:14px 0}.mcare p{margin:0 0 4px}.mst{line-height:1.9;padding-left:1.5em}.mend{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+.bar label select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;padding:0 8px}
+.ask summary,[data-mz^="push"] .dg summary{justify-content:flex-start}.ask summary::before,[data-mz^="push"] .dg summary::before{margin-right:0}
+@media(min-width:1100px){.top .in{max-width:none;padding-left:calc(50vw - 464px);padding-right:24px}}
 </style>
 <style>body.tkg>:not(#tkg):not(script){display:none!important}
 body.tkg{background:#fdf8ec;margin:0}
@@ -579,6 +588,7 @@ V.home=()=>{
   <form class="big" id="sf"><input id="sq" type="search" placeholder="關鍵字，或直接輸入題號：114/6、康軒8/21" aria-label="搜尋" value="${esc(query)}"><button class="btn pri">搜尋</button></form>
   <div class="cards">
     ${D.meta.latest?`<a class="card new" href="#latest"><span class="k">${esc(D.meta.latest.from)}～${esc(D.meta.latest.to)}</span><b>最新模考區</b><p>${window.TK?.kid?"這一屆的模考，考完回來看自己錯的題目。":"這一屆的模考和學生的共同錯題，新的考卷放最上面。"}</p></a>`:""}
+    ${MS.card()}
     <a class="card" href="#types"><span class="k">16</span><b>依題型找</b><p>字音、文意、涵義、圖表判讀……每個模組附說明與常見問法。</p></a>
     <a class="card" href="#topics"><span class="k">出處・主題</span><b>依題材找</b><p>依文章出處（史記、唐詩、新聞報導）或主題（親情、飲食、生態）找題目。</p></a>
     <a class="card" href="#papers"><span class="k">${nm}</span><b>依試卷找</b><p>歷屆會考整份試卷，以及出版社模擬卷，照原題序排列。</p></a>
@@ -679,7 +689,7 @@ V.q=i=>{
   <p class="meta">${esc(x.m)} ${esc(M[x.m]?.name||"")}${x.m2?`；次：${esc(x.m2)} ${esc(M[x.m2]?.name||"")}`:""}${x.tx?`｜${esc(x.tx)}`:""}${x.df?`｜難易度 ${esc(x.df)}`:""}${x.pr!=null?`｜全國通過率 ${x.pr.toFixed(2)}`:""}${x.dc!=null?`<span class="t-only">｜鑑別度 ${x.dc.toFixed(2)}</span>`:""}${x.so?`｜出處 ${esc(x.so)}`:""}${x.th.length?`｜主題 ${esc(x.th.join("、"))}`:""}</p>
   ${sibs.length>1?`<div class="subs">${sibs.map(s=>`<a href="#q-${s.i}" class="${s.i===x.i?"cur":""}">第 ${s.n} 小題　${esc(s.st)}</a>`).join("")}</div>`:""}
   ${LT.bar(x)}<article class="paper">${nks("b:"+x.b,body+(qh?"":ans+`<div class="blank"></div>`))}</article>
-  <div class="nav">${prev!==null?`<a class="btn" href="#q-${prev}">← 上一題</a>`:"<span></span>"}<span class="nvm"><button class="btn red" data-act="ans">${showAns?"收起答案":"看答案"}</button>${qh&&(showAns||sibs.some(s=>RP[s.id]))?`<button class="btn" data-act="rpreset">重新作答</button>`:""}</span>${next!==null?`<a class="btn" href="#q-${next}">下一題 →</a>`:"<span></span>"}</div>${simH}`;
+  <div class="nav">${prev!==null?`<a class="btn" href="#q-${prev}">← 上一題</a>`:"<span></span>"}<span class="nvm"><button class="btn red" data-act="ans">${showAns?"收起答案":"看答案"}</button>${qh&&(showAns||sibs.some(s=>RP[s.id]))?`<button class="btn" data-act="rpreset">重新作答</button>`:""}</span>${next!==null?`<a class="btn" href="#q-${next}">下一題 →</a>`:"<span></span>"}</div>${MS.ask([x])}${simH}`;
 };
 V.trend=()=>{
   crumb([["歷年模組趨勢"]]);const ps=PAPERS.slice().reverse();let mx=0;const c={};
@@ -731,7 +741,7 @@ V.practice=()=>{
   return `<div class="pgs"><span>第 ${PR.pos+1} / ${PR.bs.length} ${sibs.length>1?"組":"題"}</span><span>已答 ${ans.length} 題，答對 ${ok} 題</span>${PR.timed&&!done?`<span class="tmr" id="tmr" data-t0="${PR.ts[b]}" data-lim="${lim}"></span>`:""}<span class="sp"></span><button class="btn" data-act="pend">結束練習</button></div>
   <h2>${esc(label(sibs[0]))}</h2>
   <article class="paper">${nks("b:"+b,body+(qh?"":`<div class="blank"></div>`))}</article>${pad}
-  ${done?`${ex?`<div class="pen"><b>解析</b>${ex}</div>`:""}${tail}<div class="nav"><span></span><button class="btn pri" data-act="pnext">${last?"看結果":"下一題 →"}</button></div>`:""}`;
+  ${done?`${ex?`<div class="pen"><b>解析</b>${ex}</div>`:""}${tail}<div class="nav"><span></span><button class="btn pri" data-act="pnext">${last?"看結果":"下一題 →"}</button></div>`:""}${MS.ask(sibs)}`;
 };
 V.result=()=>{
   if(!PR)return V.practice();crumb([["練習結果"]]);
@@ -1875,6 +1885,101 @@ document.addEventListener("change",e=>{if(e.target.dataset?.lti==="sid"){IN.sid=
 document.addEventListener("submit",e=>{const p=e.target.dataset?.ltf;if(p){e.preventDefault();saveIn(p)}});
 return {bar,paperOf,parse}})();
 
+/* ── 問老師（2026/12/27）：學生從題目或首頁傳訊息，老師自己回、請 AI 助教擬稿或直接回。只有網站版有，Claude 版沒有後台 ── */
+const MS=(()=>{
+const web=()=>!!window.TK&&(TK.kid||TK.admin),kid=()=>!!window.TK?.kid;
+let S=null,St=0,T=null,Tt=0,TH={},CN=0,MSG="",MSGt=0,DR={},BZ="",NT={st:"?",m:""};
+const tell=(t,k)=>{MSG=t;MSGt=Date.now();if(k!==0)paint()},note=()=>MSG&&Date.now()-MSGt<9000?`<p class="cmsg" role="status">${esc(MSG)}</p>`:"";
+const item=k=>/^q:/.test(k)?IT.find(x=>x.id===k.slice(2)):null,on=()=>/^#(msgs|msg-)/.test(location.hash);
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"剛剛":m<60?m+" 分鐘":m<1440?Math.floor(m/60)+" 小時":Math.floor(m/1440)+" 天"},when=t=>{const d=new Date(t),n=new Date(),h=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");return d.toDateString()===n.toDateString()?h:`${d.getMonth()+1}/${d.getDate()} ${h}`};
+const WHO={s:"學生",t:"子蘇老師",ai:"AI 助教"};
+/* 跟著問題一起送出的題目資料，給老師和 AI 看 */
+const txt=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<sup.*?<\/sup>/g,"").replace(/<\/(p|div|td|tr|li)>|<br>/g,"$&\n");return d.textContent.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim()};
+const pickOf=x=>(location.hash==="#practice"&&PR?.res?.[x.id])||RP[x.id]||LAST[x.id]?.k||"";
+function ctxOf(x){const B=D.blocks[x.b],e=EX(x),o=e?.o||{},p=pickOf(x);return [label(x),"【文章與題目】",(txt(B.t)||txt(B.q)||x.full||"").slice(0,5200),`【這次問的是】${x.qno?`第 ${x.qno} 題`:x.n?`第 ${x.n} 小題`:""} ${x.st||""}`,`【正確答案】${L(x.ans)}`,p?`【作答】學生選了：${p}`:"【作答】學生還沒作答",
+  "【解析】",e?[e.use,e.core&&"關鍵句："+e.core,...["A","B","C","D"].filter(k=>o[k]).map(k=>`(${k}) `+(o[k].ok?"正確。"+(o[k].t||""):`${o[k].w||""}${o[k].f||""}`))].filter(Boolean).join("\n"):(txt(B.x)||x.why||"（沒有解析）")].join("\n").slice(0,8800)}
+/* ── 讀取 ── */
+async function load(f){if(!web()||!f&&Date.now()-(kid()?St:Tt)<4000)return;if(kid()){St=Date.now();const r=await TK.api("/m/all",{}).catch(()=>null);if(r?.ok)S=r}else{Tt=Date.now();const r=await TK.api("/t/m/all",{}).catch(()=>null);if(r?.ok){T=r;CN=r.list.filter(x=>x.open).length}}dot();paint()}
+async function openT(aid,k){const id=aid+"-"+k,r=await TK.api("/t/m/get",{aid,k}).catch(()=>null);if(r?.ok)TH[id]=r;else if(r?.err==="thr")TH[id]={gone:1};paint()}
+const unread=k=>!!S&&S.msg.some(m=>m.by!=="s"&&!m.rs&&(!k||m.k===k));
+async function cnt(){if(!web()||document.visibilityState!=="visible")return;const r=await TK.api(kid()?"/m/cnt":"/t/m/cnt",{}).catch(()=>null);if(r?.ok&&r.n!==CN){CN=r.n;dot();if(on()||kid())load(1)}}
+function dot(){const a=$("msgLink");if(!a)return;if(kid()&&S)CN=new Set(S.msg.filter(m=>m.by!=="s"&&!m.rs).map(m=>m.k)).size;a.innerHTML=`${kid()?"問老師":"學生來訊"}${CN?`<i class="dot">${CN}</i>`:""}`;a.setAttribute("aria-label",(kid()?"問老師":"學生來訊")+(CN?`，${CN} 則${kid()?"新回覆":"還沒回"}`:""));const c=$("msgCard");if(c)c.textContent=CN||"";if(!CN)navigator.clearAppBadge?.().catch(()=>{})}
+/* 只換對話內容，不動正在打的字 */
+function paint(){const h=location.hash;for(const e of document.querySelectorAll("[data-mz]")){const n=ZONE[e.dataset.mz.split("|")[0]]?.(e.dataset.mz.slice(e.dataset.mz.indexOf("|")+1));if(n!=null&&e.dataset.h!==n){e.dataset.h=n;e.innerHTML=n}}
+  for(const b of document.querySelectorAll("[data-ms]"))if(!b.dataset.keep)b.disabled=!!BZ;markRead(h)}
+function markRead(h){if(!kid()||!S)return;const k=h.startsWith("#msg-")?decodeURIComponent(h.slice(5)):[...document.querySelectorAll("details.ask[open]")].map(d=>d.dataset.k)[0];if(k&&unread(k)){S.msg.forEach(m=>{if(m.k===k)m.rs=1});TK.api("/m/read",{k}).catch(()=>{});dot()}}
+const bub=(m,me)=>`<div class="mb ${m.by===me?"me":""} ${m.by}"><small>${m.by===me?(me==="s"?"你":"您"):WHO[m.by]}　${when(m.at)}</small><p>${esc(m.v)}</p></div>`;
+const care=`<div class="mcare"><p><b>老師收到了，會親自回你。</b></p><p>你現在如果有危險，請馬上打 110 或 119。想找人說話，可以打 1925，一天 24 小時都有人接。有人傷害你，可以打 113。</p></div>`;
+const ERR={day:"今天的訊息用完了，明天可以再傳。",long:"字太多了，一次最多 500 字。",arg:"還沒寫字。"};
+const left=()=>S?`今天還可以傳 ${S.left} 則`:"";
+/* ── 會更新的區塊 ── */
+const ZONE={
+  note:()=>note(),left:()=>esc(left()),
+  sth:k=>{if(!S)return "";const l=S.msg.filter(m=>m.k===k),t=S.thr.find(t=>t.k===k);return l.map(m=>bub(m,"s")).join("")+(t?.care?care:"")+(t?.open&&!t.care?`<p class="note">送出了，老師看到就會回你。</p>`:"")},
+  slist:()=>!S?`<p class="empty">讀取中……</p>`:S.thr.length?`<div class="mls">${S.thr.map(t=>{const l=S.msg.filter(m=>m.k===t.k).at(-1);return `<a class="ml${unread(t.k)?" new":""}" href="#msg-${esc(encodeURIComponent(t.k))}"><b>${esc(t.t)}</b><span>${unread(t.k)?`<em>新回覆</em>`:t.open?"等老師回覆":"已回覆"}　${when(t.last)}</span><p>${l?esc((l.by==="s"?"你：":WHO[l.by]+"：")+l.v):""}</p></a>`}).join("")}</div>`:`<p class="note">還沒有問過問題。每一題下面都有「問老師這一題」。</p>`,
+  tlist:()=>{if(!T)return `<p class="empty">讀取中……</p>`;const row=t=>`<a class="ml${t.open?" new":""}" href="#msg-${t.aid}-${esc(encodeURIComponent(t.k))}"><b>${esc(t.name)}　${esc(t.t)}</b><span>${t.open?(ago(t.wait)==="剛剛"?"剛剛傳來":`已等 ${ago(t.wait)}`):`${t.lb==="ai"?"AI 助教回的":t.lb==="t"?"您回的":"不用回"}　${when(t.last)}`}</span><p>${esc(t.sv||"")}</p></a>`,g=(n,l,c="")=>l.length?`<h3 class="${c}">${n}<em class="mcn">${l.length} 則</em></h3><div class="mls">${l.map(row).join("")}</div>`:"";
+    const o=T.list.filter(t=>t.open),d=T.list.filter(t=>!t.open),ns=d.filter(t=>t.lb==="ai"&&!(t.seen>=t.last));
+    return (g("請您親自回",o.filter(t=>t.care),"mr")+g("還沒回",o.filter(t=>!t.care))+g("AI 已經回了，您還沒看",ns)+g("已回",d.filter(t=>!ns.includes(t))))||`<p class="note">還沒有學生傳訊息。</p>`},
+  busy:()=>{if(!T)return "";const b=T.busy;return `<div class="bar"><button class="btn${b.on?" red":""}" data-ms="busy" aria-pressed="${!!b.on}">我在忙：${b.on?"開":"關"}</button><label>超過 <select data-msb aria-label="幾分鐘沒回，由 AI 先回">${[15,30,60,120].concat([15,30,60,120].includes(b.min)?[]:[b.min]).map(n=>`<option value="${n}"${n===b.min?" selected":""}>${n}</option>`).join("")}</select> 分鐘沒回，由 AI 助教先回</label></div><p class="note">${!T.ai?"AI 助教還沒開通，現在只能自己回。":b.on?"開著的時候，題目的問題會由 AI 先回。一般訊息和需要大人關心的，還是等您親自回。":"關著的時候，AI 不會自己回學生。"}</p>`},
+  use:()=>T?.ai?`本月 AI 助教寫了 ${T.use.n} 次，約用 US$${T.use.usd.toFixed(2)}；每月上限 US$${T.use.cap}，還剩 US$${Math.max(0,T.use.cap-T.use.usd).toFixed(2)}。`:"",
+  tth:id=>{const o=TH[id];if(!o)return `<p class="empty">讀取中……</p>`;if(o.gone)return `<p class="note">找不到這一串訊息，可能已經刪掉了。</p>`;return (o.thr.care?`<p class="mcare"><b>這一串請您親自回。</b>AI 助教不會代回。</p>`:"")+o.msg.map(m=>bub(m,"t").replace("<small>學生",`<small>${esc(o.thr.name)}`)).join("")+(BZ?`<p class="note" role="status">${esc(BZ)}</p>`:"")},
+  push:()=>{const s=NT.st;return s==="on"?`<p class="note">這台裝置會收到通知。<button class="btn sm" data-ms="poff">關掉通知</button></p>`
+    :s==="ios"?`<details class="dg"><summary>開手機通知<em>先加到主畫面</em></summary><ol class="mst"><li>用 Safari 打開題庫，按下方的「分享」。</li><li>選「加入主畫面」，再按「加入」。</li><li>回到手機桌面，從「會考題庫」的圖示打開，登入一次。</li><li>再到這一頁，按「開手機通知」，選「允許」。</li></ol></details>`
+    :s==="no"?`<p class="note">這個瀏覽器收不到通知，請用手機打開題庫。</p>`:s==="deny"?`<p class="note">通知被關掉了。請到手機的「設定」→「通知」→「會考題庫」，打開「允許通知」，再回來重新整理。</p>`
+    :s==="?"?"":`<div class="bar"><button class="btn" data-ms="pon">${/Android|iPhone|iPad/.test(navigator.userAgent)?"開手機通知":"在這台裝置開通知"}</button><span class="note">${kid()?"老師回覆時，馬上提醒你。":"學生傳訊息時，馬上提醒您。"}</span></div>`}};
+const z=(n,a="",c="")=>`<div data-mz="${n}|${esc(a)}" class="${c}">${ZONE[n](a)||""}</div>`;
+/* ── 畫面 ── */
+const compose=(k,ph,x)=>`<form class="mf" data-msf="${esc(k)}"${x?` data-x="${x.i}"`:""}><textarea rows="3" maxlength="500" aria-label="寫給老師的話" placeholder="${esc(ph)}">${esc(DR[k]||"")}</textarea><div class="bar"><button class="btn pri" data-ms>送出</button><span class="note" data-mz="left|">${esc(left())}</span></div></form>`;
+/* 題目下面的「問老師這一題」 */
+const ask=l=>{if(!kid())return "";load();return l.map(x=>{const k="q:"+x.id;return `<details class="dg ask" data-k="${esc(k)}"${DR[k]||unread(k)?" open":""}><summary>問老師${l.length>1?(x.qno?`第 ${x.qno} 題`:`第 ${x.n} 小題`):"這一題"}</summary>${z("sth",k)}${compose(k,"哪裡看不懂？為什麼選這個答案？把你的想法寫下來。",x)}${z("note")}</details>`}).join("")};
+V.msgs=()=>{if(!web())return V.home();crumb(kid()?[["問老師"]]:[["老師工作台","teach"],["學生來訊"]]);setTimeout(()=>{load(1);pst()});
+  return kid()?`<h2>問老師</h2>${z("note")}${z("push")}<h3>傳訊息給老師</h3><p class="note">請假、問作業都可以寫在這裡，老師會親自回。想問題目，請到那一題下面按「問老師這一題」，老師才看得到是哪一題。</p>${compose("g","寫給子蘇老師的話")}<h3>問過的</h3>${z("slist")}`
+    :`<h2>學生來訊</h2>${z("note")}${z("busy")}${z("push")}${z("tlist")}${z("use","","note")}`};
+V.msg=id=>{if(!web()||!id)return V.home();
+  if(kid()){load(1);const x=item(id);crumb([["問老師","msgs"],[x?label(x):"一般訊息"]]);return `<h2>${x?esc(label(x)):"傳給老師的訊息"}</h2>${x?`<p class="bar"><a class="btn" href="#q-${x.i}">看這一題</a></p>`:""}${z("sth",id)}${z("note")}${compose(id,x?"還有哪裡不懂？":"寫給子蘇老師的話",x)}`}
+  const aid=id.slice(0,id.indexOf("-")),k=id.slice(id.indexOf("-")+1),x=item(k),o=TH[id],nm=o?.thr?.name||T?.list.find(t=>t.aid==aid)?.name||"學生";openT(+aid,k);crumb([["老師工作台","teach"],["學生來訊","msgs"],[nm]]);
+  return `<h2>${esc(nm)}　${esc(x?label(x):"一般訊息")}</h2>${x?`<p class="bar"><a class="btn" href="#q-${x.i}">看這一題</a><span class="note">答案 ${esc(x.ans)}<span data-mz="pick|${esc(id)}">${ZONE.pick(id)}</span></span></p>`:""}${z("tth",id)}
+  <form class="mf" data-msf="t|${esc(id)}"><textarea rows="5" aria-label="回覆" placeholder="寫給${esc(nm)}的回覆">${esc(DR[id]||"")}</textarea>${z("note")}<div class="bar"><button class="btn pri" data-ms>送出我的回覆</button>${x?`<button type="button" class="btn" data-ms="ai0">AI 擬稿</button><button type="button" class="btn" data-ms="ai1">AI 直接回</button>`:""}</div></form>
+  ${x?`<p class="note">「AI 擬稿」會寫在上面的格子裡，您改過再送出。「AI 直接回」馬上送給學生，標明是 AI 助教。</p>`:""}<div class="bar mend"><button type="button" class="btn" data-ms="done">不用回，收起來</button><button type="button" class="btn" data-ms="del">刪除這一串</button></div>`};
+ZONE.pick=id=>{const p=TH[id]?.thr?.pick;return p?`，學生選 (${esc(p)})`:TH[id]?"，學生還沒作答":""};
+/* ── 動作 ── */
+const AE={setup:"AI 助教還沒開通，或金鑰失效了。",cap:"本月 AI 助教的用量到上限了，這一則請自己回。",busy:"AI 助教現在太忙，過一會兒再試。",ai:"AI 助教沒有回應，請再試一次。",care:"這一則提到需要大人關心的事，請您親自回。",off:"這一則和題目沒有關係，請您親自回。",new:"AI 寫的時候，學生又傳了新訊息，所以沒有送出。請再看一次。",g:"一般訊息只由您回。"};
+async function sendS(f){const k=f.dataset.msf,ta=f.querySelector("textarea"),v=ta.value.trim();if(!v)return tell(ERR.arg);if(BZ)return;BZ="送出中";paint();const x=f.dataset.x?IT[+f.dataset.x]:null,r=await TK.api("/m/send",{k,v,t:x?label(x):"",c:x?ctxOf(x):""}).catch(()=>null);BZ="";
+  if(!r?.ok)return tell(ERR[r?.err]||"沒有送出去，請確認網路後再試一次。");S=r;St=Date.now();delete DR[k];ta.value="";tell("送出了。");if(k==="g"&&location.hash==="#msgs")location.hash="msg-g"}
+async function doT(id,p,b={},busy="處理中……"){if(BZ)return null;const i=id.indexOf("-");BZ=busy;paint();const r=await TK.api(p,{aid:+id.slice(0,i),k:id.slice(i+1),...b}).catch(()=>null);BZ="";if(r?.thr){TH[id]=r;Tt=0;cnt()}paint();return r||{err:"net"}}
+async function sendT(f){const id=f.dataset.msf.slice(2),ta=f.querySelector("textarea"),v=ta.value.trim();if(!v)return tell("還沒寫字。");const r=await doT(id,"/t/m/send",{v},"送出中……");if(!r)return;if(!r.ok)return tell("沒有送出去，請再試一次。");delete DR[id];ta.value="";tell("回覆送出了。")}
+async function act(a,b){const id=location.hash.startsWith("#msg-")?decodeURIComponent(location.hash.slice(5)):"";
+  if(a==="busy"){const o=T.busy;o.on=o.on?0:1;paint();const r=await TK.api("/t/m/cfg",{busy:o}).catch(()=>null);if(r?.ok)T.busy=r.busy;else{o.on=o.on?0:1;tell("沒有存成功，請再試一次。")}return paint()}
+  if(a==="pon")return pOn();if(a==="poff")return pOff();if(!id)return;
+  if(a==="ai0"||a==="ai1"){const s=a==="ai1",r=await doT(id,"/t/m/ai",{send:s?1:0},"AI 助教正在寫，大約十秒……");if(!r)return;if(!r.ok){if(r.err==="care")openT(+id.slice(0,id.indexOf("-")),id.slice(id.indexOf("-")+1));return tell(AE[r.err]||"沒有連上，請再試一次。")}
+    if(s)return tell("AI 助教回好了，學生看得到。");const ta=document.querySelector(".mf textarea");if(ta){ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+r.draft;DR[id]=ta.value;ta.focus()}return tell("草稿寫好了，請看過再送出。")}
+  if(a==="done"){const r=await doT(id,"/t/m/done");if(r?.ok)location.hash="msgs";return}
+  if(a==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="再按一次，刪掉就找不回來";return}const r=await doT(id,"/t/m/del");if(r?.ok){delete TH[id];T=null;location.hash="msgs"}}}
+/* ── 手機通知 ── */
+const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,home=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const reg=()=>navigator.serviceWorker?.getRegistration?.("./");
+async function pst(){let s="off";try{if(ios()&&!home())s="ios";else if(!("Notification"in window)||!("PushManager"in window)||!(await reg()))s="no";else if(Notification.permission==="denied")s="deny";else if(Notification.permission==="granted"&&await (await reg()).pushManager.getSubscription())s="on"}catch(e){s="no"}if(window.TK?.demoPush)s=TK.demoPush();NT.st=s;paint()}
+const subm=(s,test)=>TK.api("/push/sub",{ep:s.endpoint,p:b64(s.getKey("p256dh")),a:b64(s.getKey("auth")),test});
+async function pOn(){if(window.TK?.demoPush){TK.demoPush(1);tell("預覽版不會真的跳通知，上線後才會。");return pst()}
+  try{if(await Notification.requestPermission()!=="granted"){await pst();return tell("沒有允許通知，所以收不到。")}const g=await reg(),k=await TK.api("/push/key",{});if(!g||!k?.ok)throw 0;let s=await g.pushManager.getSubscription();const mine=localStorage.getItem("tk-pk");if(s&&mine!==k.pub){await s.unsubscribe();s=null}
+    s??=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.pub.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))});localStorage.setItem("tk-pk",k.pub);const r=await subm(s,1);if(!r?.ok)throw 0;tell(r.n?"開好了，剛剛傳了一則測試通知。":"登記好了，但是測試通知沒有送成功，請再按一次。")}catch(e){tell("沒有開成功，請再試一次。")}pst()}
+async function pOff(){if(window.TK?.demoPush){TK.demoPush(0);return pst()}try{const s=await (await reg())?.pushManager.getSubscription();if(s){await TK.api("/push/del",{ep:s.endpoint});await s.unsubscribe()}}catch(e){}tell("通知關掉了。");pst()}
+/* ── 啟動 ── */
+function start(){if(!web())return;const a=document.createElement("a");a.className="btn sm";a.id="msgLink";a.href="#msgs";document.querySelector('header.top a[href="#notes"]').before(a);dot();cnt();if(kid())load(1);
+  setInterval(cnt,60000);setInterval(()=>{if(document.visibilityState!=="visible"||BZ||!on())return;const h=location.hash;if(h==="#msgs")load(1);else if(kid())load(1);else{const id=decodeURIComponent(h.slice(5));openT(+id.slice(0,id.indexOf("-")),id.slice(id.indexOf("-")+1))}},10000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){cnt();if(on())load(1)}});
+  navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.go)location.hash=e.data.go;else if(e.data!=="msg")return;CN=-1;cnt();if(on())load(1)});
+  /* 這台裝置開過通知：換人登入時，改成通知現在這個人 */
+  (async()=>{try{if(TK.demoPush||Notification.permission!=="granted")return;const s=await (await reg())?.pushManager.getSubscription();if(s)await subm(s)}catch(e){}})();
+  TK.bye=async()=>{try{const s=await (await reg())?.pushManager.getSubscription();if(s)await TK.api("/push/del",{ep:s.endpoint})}catch(e){}}}
+document.addEventListener("submit",e=>{const f=e.target;if(!f.dataset?.msf)return;e.preventDefault();f.dataset.msf.startsWith("t|")?sendT(f):sendS(f)});
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-ms]");if(b&&b.dataset.ms&&!b.disabled){e.preventDefault();act(b.dataset.ms,b)}});
+document.addEventListener("input",e=>{const f=e.target.closest?.("[data-msf]");if(!f||e.target.tagName!=="TEXTAREA")return;const k=f.dataset.msf.replace(/^t\|/,"");if(e.target.value)DR[k]=e.target.value;else delete DR[k]});
+document.addEventListener("change",async e=>{if(!("msb"in(e.target.dataset||{})))return;T.busy.min=+e.target.value;const r=await TK.api("/t/m/cfg",{busy:T.busy}).catch(()=>null);if(r?.ok)T.busy=r.busy;paint()});
+document.addEventListener("toggle",e=>{if(e.target.classList?.contains("ask")&&e.target.open)markRead("")},true);
+return {ask,start,web,kid,card:()=>kid()?`<a class="card" href="#msgs"><span class="k" id="msgCard">${CN||""}</span><b>問老師</b><p>題目看不懂、要請假、問作業，都可以傳訊息給老師。</p></a>`:"",ctxOf}})();
+
+MS.start();
 window.__hk={get STU(){return STU},get TD(){return TD},get GR(){return GR},gradeItems:s=>gradeItems(s),paperItems:()=>paperItems(),learn:s=>learn(s),docModel,itemsNb,paperModel,blockModel,sheetModel,partsQ,partsT,buildFile,prepImgs,subsOf,numbered,
   get IT(){return IT},get D(){return D},get P(){return P},get PM(){return PM},
   add:(bs,lay)=>{for(const b of bs)if(!inPaper(b))togglePaper(b);if(lay)PM.lay=lay;saveP()},clear:()=>{P={s:[],g:[],c:{},o:{}};PM.pick={};saveP()},
@@ -1912,6 +2017,7 @@ function route(){
   else if(m=h.match(/^q-(\d+)$/))html=V.q(+m[1]);
   else if(m=h.match(/^pe-([pdk])-(.+)$/))html=V.pe(m[1],decodeURIComponent(m[2]));
   else if(m=h.match(/^card-(\d+)$/))html=V.card(+m[1]);
+  else if(m=h.match(/^msg-(.+)$/))html=V.msg(decodeURIComponent(m[1]));
   else if(m=h.match(/^snotes-([a-z0-9]+)$/))html=V.snotes(m[1]);
   else if(m=h.match(/^cls-([a-z0-9]+)$/))html=V.cls(m[1]);
   else if(m=h.match(/^stu-([a-z0-9]+)$/))html=V.stu(m[1]);
@@ -2442,7 +2548,7 @@ function kicked(why){if(KK)return;KK=true;STARTED=false;const wasS=ROLE==="s"||!
   d.querySelector("p").textContent=why==="idle"?"閒置超過一小時，已自動登出，請重新登入。":wasS?"這個帳號已在別的裝置登入，或被老師登出，這台裝置已經登出。":"老師登入已經過期，請重新登入。";
   d.querySelector("button").onclick=()=>location.replace(location.pathname);document.body.appendChild(d)}
 async function logout(){if(ROLE==="s"){clearTimeout(aT);clearTimeout(dT);await flush();await push()}
-  await window.TK?.nk?.();  await api(ROLE==="t"?"/t/logout":"/logout",{},true).catch(()=>{});
+  await window.TK?.nk?.();await window.TK?.bye?.();await api(ROLE==="t"?"/t/logout":"/logout",{},true).catch(()=>{});
   if(ROLE==="s")clearStu();LS.removeItem("tk-tok");LS.removeItem("tk-ttok");await kput(null).catch(()=>{});location.replace(location.pathname)}
 function badge(){const h=document.querySelector("header.top .in");if(!h)return;const b=document.createElement("span");b.className="tkme";
   b.innerHTML=`<span></span><button class="btn sm" type="button">登出</button>`;b.firstChild.textContent=ROLE==="t"?(TK.admin?"管理者":(TK.tname||"老師")+"老師"):(ME?.name||"");

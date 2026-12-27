@@ -17,6 +17,23 @@ function getKey() {
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("message", e => { if (e.data === "key") KP = null; });
+/* 手機通知（2026/12/27）：學生來訊、老師回覆 */
+self.addEventListener("push", e => {
+  let o = {}; try { o = e.data.json(); } catch (x) { }
+  e.waitUntil((async () => {
+    await self.registration.showNotification(o.title || "會考題庫", { body: o.body || "", tag: o.tag || "tk", renotify: true, icon: "icon-192.png", data: { url: o.url || "#msgs" } }).catch(() => { });
+    if (o.n) await self.navigator.setAppBadge?.(o.n).catch(() => { });
+    for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) c.postMessage("msg");
+  })());
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close(); const url = String(e.notification.data?.url || "#msgs");
+  e.waitUntil((async () => {
+    const c = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => c.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ go: url }); return c.focus(); }
+    return self.clients.openWindow("./" + url);
+  })());
+});
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
