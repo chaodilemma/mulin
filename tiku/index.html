@@ -389,6 +389,15 @@ html.nkzoom .top{z-index:1}
 .bar label select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;padding:0 8px}
 .ask summary,[data-mz^="push"] .dg summary{justify-content:flex-start}.ask summary::before,[data-mz^="push"] .dg summary::before{margin-right:0}
 @media(min-width:1100px){.top .in{max-width:none;padding-left:calc(50vw - 464px);padding-right:24px}}
+/* 自己選題 */
+.pkp{border:1.5px solid var(--red);border-radius:10px;padding:12px 14px;margin:0 0 22px;scroll-margin-top:80px}.pkp>.bar{margin:0;justify-content:space-between}
+.pks{margin-top:14px}.pks h3{margin:0 0 10px}.pks h3 em{font:500 14px "Noto Sans TC",sans-serif;color:var(--mut);margin-left:10px}
+.pkg{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}.pkn{min-width:46px;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;padding:0 6px}.pkn:hover{border-color:var(--ink)}
+.pkn.ok,.pkl .ok{color:var(--mut);background:var(--soft)}.pkn.no,.pkl .no{color:var(--red);text-decoration:underline;text-underline-offset:3px;font-weight:700}.pkn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
+.pkq{display:inline-flex;flex-wrap:wrap;gap:4px;padding:0 0 4px;border-bottom:3px solid var(--line)}.pkl{font-size:14.5px;color:var(--mut)}.pkl i{font-style:normal;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-right:5px}
+.pkr{display:grid;gap:6px}.pkr .pkq{display:grid;gap:6px;border-bottom:0;border-left:3px solid var(--line);padding:0 0 0 8px}.pkr .pkn{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:6px 10px}.pkr .pkn span{font-weight:400;text-decoration:none;color:var(--ink)}.pkr .pkn[aria-pressed=true] span{color:var(--bg)}
+.pks form{margin:12px 0 0}.pks input{flex:1 1 13em;min-width:0;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;font-size:max(16px,1em)}
+.pkt{margin:10px 0 0;font-size:14.5px}.pkg,.pkr{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pkg{touch-action:pan-y}.pkn{touch-action:inherit}.pkg .pkq,.pkg .pkn{touch-action:pan-y}.pkr .pkn b{touch-action:none;align-self:stretch;display:grid;align-items:center;margin:-6px 0 -6px -10px;padding:0 0 0 10px}
 </style>
 <style>body.tkg>:not(#tkg):not(script){display:none!important}
 body.tkg{background:#fdf8ec;margin:0}
@@ -573,10 +582,10 @@ function selHead(hint){const on=SEL.on&&SEL.view===curView();
   return `<div class="bar"><button class="btn${on?" red":" pri"}" data-act="selon">${on?"結束選題":"選題練習"}</button></div>${on?`<p class="selhint">${hint}</p>`:""}`}
 function selBar(){if(!(SEL.on&&SEL.view===curView()))return "";
   const pool=selPool(),bs=new Set(pool.map(x=>x.b)).size;
-  return `<div class="selbar"><span>已選 <b>${SEL.keys.length}</b> 項・共 <b>${pool.length}</b> 題${bs!==pool.length?`（${bs} 組）`:""}</span>
-  <select data-seln aria-label="題數"><option value="all"${SEL.n==="all"?" selected":""}>全部，照順序</option><option value="shuf"${SEL.n==="shuf"?" selected":""}>全部，打亂順序</option>${[10,20,30].filter(n=>n<bs).map(n=>`<option value="${n}"${SEL.n==n?" selected":""}>隨機抽 ${n} ${bs!==pool.length?"組":"題"}</option>`).join("")}</select>
-  <span class="sp"></span>${SEL.keys.length?`<button class="btn" data-act="selclr">清除勾選</button>`:""}<button class="btn pri" data-act="selgo"${pool.length?"":" disabled"}>開始練習</button></div>`}
-function selGo(){const pool=selPool();if(!pool.length)return;let bs=[];for(const x of pool)if(!bs.includes(x.b))bs.push(x.b);
+  const pk=PK.on();return `<div class="selbar"><span>${pk?PK.count():`已選 <b>${SEL.keys.length}</b> 項・共 <b>${pool.length}</b> 題${bs!==pool.length?`（${bs} 組）`:""}`}</span>
+  <select data-seln aria-label="題數"><option value="all"${SEL.n==="all"?" selected":""}>全部，照順序</option><option value="shuf"${SEL.n==="shuf"?" selected":""}>全部，打亂順序</option>${[10,20,30].filter(n=>n<bs).map(n=>`<option value="${n}"${SEL.n==n?" selected":""}>隨機抽 ${n} ${bs!==pool.length?"組":"題"}</option>`).join("")}${SEL.view==="papers"?`<option value="pick"${pk?" selected":""}>自己選題</option>`:""}</select>
+  <span class="sp"></span>${pk?PK.btns()+"</div>":`${SEL.keys.length?`<button class="btn" data-act="selclr">清除勾選</button>`:""}<button class="btn pri" data-act="selgo"${pool.length?"":" disabled"}>開始練習</button></div>`}`}
+function selGo(){if(PK.on())return PK.go();const pool=selPool();if(!pool.length)return;let bs=[];for(const x of pool)if(!bs.includes(x.b))bs.push(x.b);
   if(SEL.n!=="all"){for(let i=bs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bs[i],bs[j]]=[bs[j],bs[i]]}if(SEL.n!=="shuf")bs=bs.slice(0,+SEL.n)}
   const idx=bs.map(b=>pool.find(x=>x.b===b).i),nm=SEL.keys.map(selName),back=SEL.view;
   SEL.on=false;SEL.keys=[];startPractice(idx,nm.slice(0,3).join("、")+(nm.length>3?` 等 ${nm.length} 項`:""),back)}
@@ -639,10 +648,11 @@ V.tag=(key,gi,ni)=>{
   return `<h2>${esc(n)}</h2>${fbar(list.length)}<div class="bar">${pbtn(list.length)}</div><p class="lede">${key==="so"?"出處":"主題"}・${esc(g[0])}，共 ${list.length} 題，依題型分組。</p>
   ${Object.keys(by).sort().map(k=>`<details class="dg"${Object.keys(by).length===1?" open":""}><summary>${k} ${esc(M[k].name)}<em>${by[k].length} 題</em></summary>${rows(by[k])}</details>`).join("")||rows([])}`;
 };
+const WM=()=>{const m=WMSG;WMSG="";return m?`<p class="cmsg" role="status">${esc(m)} <a href="#mine">到「我的試卷」下載</a></p>`:""};
 V.papers=()=>{
   crumb([["依試卷找"]]);
   const mocks=[...new Set(IT.filter(x=>x.src!=="會考").map(x=>x.pk))];
-  return `<h2>依試卷找</h2>${selHead("勾選要練的試卷，可以複選；選「隨機抽」就能從幾份卷子混合出題。")}<div class="${SEL.on?"selon":""}"><h3>歷屆會考</h3><div class="yrs">${PAPERS.map(p=>`<a class="yr" href="#paper-${pslug(p)}"${sk("pk:"+p)}><b>${esc(p.split("|")[0])}</b><span>${esc(p.split("|")[1])}</span></a>`).join("")}</div>
+  return `<h2>依試卷找</h2>${selHead("勾選要練的試卷，可以複選；選「隨機抽」就能從幾份卷子混合出題，選「自己選題」就能挑題號。")}${WM()}${PK.panel()}<div class="${SEL.on?"selon":""}"><h3>歷屆會考</h3><div class="yrs">${PAPERS.map(p=>`<a class="yr" href="#paper-${pslug(p)}"${sk("pk:"+p)}><b>${esc(p.split("|")[0])}</b><span>${esc(p.split("|")[1])}</span></a>`).join("")}</div>
   ${only?"":`<h3>出版社模擬</h3><div class="yrs">${mocks.map(p=>`<a class="yr" href="#paper-${pslug(p)}"${sk("pk:"+p)}><b>${esc(p.split("|")[0])}</b><span>${esc(RN(p.split("|")[1]))}</span></a>`).join("")}</div>`}</div>${selBar()}`;
 };
 V.paper=s=>{
@@ -871,13 +881,13 @@ function anaPick(key){const A=anaData();if(key==="hard")return {l:A.hard,t:"通�
 function askAdd(n){return new Promise(res=>{const bg=document.createElement("div");bg.className="fdlg";
   bg.innerHTML=`<div role="dialog" aria-modal="true" class="fbox"><b>我的試卷裡已經有 ${n} 題</b><p>這次的題目要怎麼放？</p><div class="fbt"><button type="button" data-v="0">取消</button><button type="button" data-v="2">加在後面</button><button type="button" data-v="1" class="pri">清空後加入</button></div></div>`;
   bg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bg.remove();res(+b.dataset.v)});document.body.appendChild(bg);bg.querySelector(".pri").focus()})}
-async function wrongAdd(list,title,picks){if(!list.length)return;const old=paperItems().length;let mode=1;
+async function wrongAdd(list,title,picks,word="錯題"){if(!list.length)return;const old=paperItems().length;let mode=1;
   if(old){mode=await askAdd(old);if(!mode)return}
   if(mode===1){P={s:[],g:[],c:{},o:{}};PM.tt="";PM.pick={}}
   const m=new Map();for(const x of list)(m.get(x.b)??m.set(x.b,[]).get(x.b)).push(x.id);
   for(const [b,ids] of m){if(!inPaper(b)){togglePaper(b);if(ids.length<subsOf(b).length)P.o[b]=ids}else if(P.o[b]?.length){P.o[b]=[...new Set([...P.o[b],...ids])];if(P.o[b].length>=subsOf(b).length)delete P.o[b]}}
   PM.pick={...(PM.pick||{}),...picks};PM.lay="type";PM.from=mode===1?{t:title,bs:[...m.keys()]}:null;saveP();updCount();
-  WMSG=`已把 ${list.length} 題錯題放進「我的試卷」${mode===1?"":"（加在原有題目後面）"}，試卷共 ${paperItems().length} 題。`;keepY()}
+  WMSG=`已把 ${list.length} 題${word}放進「我的試卷」${mode===1?"":"（加在原有題目後面）"}，試卷共 ${paperItems().length} 題。`;keepY()}
 let WMSG="";
 async function wrongDl(sid,kind){const s=STU[sid];if(!s||busy)return;const m=$("wdmsg");const [fmt,who]=kind.split("-"),teacher=who==="t";
   const recs=Object.entries(s.recs||{}).filter(([,r])=>!r.ok).map(([id,r])=>[itemById(id),r]).filter(([x])=>x).sort((a,b)=>a[0].i-b[0].i);if(!recs.length)return;
@@ -1835,7 +1845,7 @@ const LT=(()=>{
 const LP=()=>[...(D.meta.latest?.papers||[])].reverse(),itemsOf=pk=>IT.filter(x=>x.pk===pk),paperOf=x=>LP().find(p=>p.pk===x.pk);
 let REC=null,RECt=0,SHOW=ld("hk-lat",{}),MSG="",MSGt=0,IN={};
 /* 學生的紙本作答在雲端，只讀得到自己的 */
-async function loadRec(){if(!window.TK?.kid||RECt===-1||Date.now()-RECt<20000)return;RECt=-1;const r=await TK.api("/rec",{}).catch(()=>null);RECt=Date.now();const a=JSON.stringify(REC);REC=r?.ok?r.recs||{}:REC||{};if(a!==JSON.stringify(REC)&&/^#(latest|q-)/.test(location.hash))keepY()}
+async function loadRec(){if(!window.TK?.kid||RECt===-1||Date.now()-RECt<20000)return;RECt=-1;const r=await TK.api("/rec",{}).catch(()=>null);RECt=Date.now();const a=JSON.stringify(REC);REC=r?.ok?r.recs||{}:REC||{};if(a!==JSON.stringify(REC)&&/^#(latest|q-|papers)/.test(location.hash))keepY()}
 /* 這份考卷上第一次選什麼：先看紙本，沒有紙本才看線上 */
 const first=(recs,x,it)=>{const r=recs?.[x.id],p=papOf(r);if(p)return {k:p.pfk,ok:p.pf,fix:!!r.ok};const o=it?.[x.id];return o?{k:o.fk,ok:o.fo,fix:!!r?.ok}:null};
 const whoDid=pk=>{const l=itemsOf(pk);return Object.entries(STU).filter(([sid,s])=>l.filter(x=>first(s.recs,x,stIdx()[sid]?.it)).length>=l.length/2).sort((a,b)=>a[1].name.localeCompare(b[1].name,"zh-Hant"))};
@@ -1883,7 +1893,7 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("[data-lt]");if
 document.addEventListener("input",e=>{const k=e.target.dataset?.lti;if(!k)return;IN[k]=e.target.value;const f=e.target.closest("[data-ltf]");IN.open=1;if(k==="txt"&&f)$("ltprev").textContent=prev(f.dataset.ltf,IN.txt)});
 document.addEventListener("change",e=>{if(e.target.dataset?.lti==="sid"){IN.sid=e.target.value;IN.open=1;MSG="";keepY();document.querySelector('.lin [data-lti="'+(IN.sid==="+"?"name":"txt")+'"]')?.focus()}});
 document.addEventListener("submit",e=>{const p=e.target.dataset?.ltf;if(p){e.preventDefault();saveIn(p)}});
-return {bar,paperOf,parse}})();
+return {bar,paperOf,parse,load:loadRec,rec:x=>window.TK?.kid&&REC?first(REC,x):null}})();
 
 /* ── 問老師（2026/12/27）：學生從題目或首頁傳訊息，老師自己回、請 AI 助教擬稿或直接回。只有網站版有，Claude 版沒有後台 ── */
 const MS=(()=>{
@@ -1980,6 +1990,53 @@ document.addEventListener("toggle",e=>{if(e.target.classList?.contains("ask")&&e
 return {ask,start,web,kid,card:()=>kid()?`<a class="card" href="#msgs"><span class="k" id="msgCard">${CN||""}</span><b>問老師</b><p>題目看不懂、要請假、問作業，都可以傳訊息給老師。</p></a>`:"",ctxOf}})();
 
 MS.start();
+/* ── 自己選題（2026/12/28）：依試卷找 → 選題練習 → 自己選題，按題號或打題號挑題 ── */
+const PK=(()=>{
+const on=()=>SEL.n==="pick"&&SEL.on&&SEL.view==="papers"&&curView()==="papers",ids=()=>new Set(SEL.picks||[]),pks=()=>SEL.keys.filter(k=>k.startsWith("pk:")).map(k=>k.slice(3));
+const list=pk=>{const l=IT.filter(x=>x.pk===pk);return l.map((x,i)=>({x,n:+x.qno||i+1}))};
+const picked=()=>{const s=ids();return pks().flatMap(pk=>list(pk).filter(o=>s.has(o.x.id)).map(o=>o.x))};
+/* 做過沒有：先看線上最近一次，沒有才看老師登錄的紙本 */
+const st=x=>{const o=LAST[x.id];if(o)return o.ok?1:0;const f=LT.rec(x);return f?(f.ok||f.fix?1:0):null};
+const squeeze=a=>{const o=[];for(let i=0;i<a.length;i++){let j=i;while(a[j+1]===a[j]+1)j++;o.push(j>i+1?`${a[i]}-${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return o.join(", ")};
+let MSG={},TXT={};
+function parse(pk,t){const l=list(pk),has=new Map(l.map(o=>[o.n,o.x.id])),s=String(t||"").normalize("NFKC").replace(/[~～–—－至到]/g,"-").replace(/\s*-\s*/g,"-"),got=[],bad=[];
+  for(const w of s.split(/[^\d\-A-Za-z\u4e00-\u9fff]+/).filter(Boolean)){const m=w.match(/^第?(\d{1,3})(?:-第?(\d{1,3}))?題?$/);if(!m){bad.push(`看不懂「${w}」`);continue}let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];if(!m[2]&&!has.has(a)){bad.push(`沒有第 ${a} 題`);continue}let k=0;for(let n=a;n<=b;n++)if(has.has(n)){got.push(has.get(n));k++}if(!k)bad.push(`沒有第 ${a}-${b} 題`)}
+  return {got:[...new Set(got)],bad}}
+const setPaper=(pk,l)=>{const own=new Set(list(pk).map(o=>o.x.id));SEL.picks=[...(SEL.picks||[]).filter(i=>!own.has(i)),...l]};
+function panel(){if(!on())return "";LT.load();const P=pks(),s=ids();if(!P.length)return `<div class="pkp" id="pkp"><p class="note">先在下面勾一份試卷，題號就會出現在這裡。</p></div>`;
+  const some=P.some(pk=>list(pk).some(o=>st(o.x)!=null));
+  return `<div class="pkp" id="pkp"><div class="bar"><button class="btn sm" data-pk="st" aria-pressed="${!!SEL.st}">${SEL.st?"只看題號":"看題目重點"}</button>${some?`<span class="pkl"><i class="ok">12</i>答對過　<i class="no">12</i>答錯</span>`:""}</div><p class="note pkt">點一下選一題；按住滑過去，經過的題號都會選起來。從已選的題號開始滑，就是取消。${SEL.st?"用手指滑的時候，按住左邊的題號往下滑。":""}</p>${P.map(pk=>{const l=list(pk),c=l.filter(o=>s.has(o.x.id)),wr=l.filter(o=>st(o.x)===0);
+    const btn=o=>{const r=st(o.x),sel=s.has(o.x.id);return `<button type="button" class="pkn${r==null?"":r?" ok":" no"}" data-pn="${o.x.i}" aria-pressed="${sel}" aria-label="第 ${o.n} 題${r==null?"":r?"，答對過":"，答錯"}：${esc(o.x.st||"")}">${SEL.st?`<b>${o.n}</b><span>${esc(o.x.st||"")}</span>`:o.n}</button>`};
+    const g=[];for(const o of l){const e=g.at(-1);e&&e[0].x.b===o.x.b?e.push(o):g.push([o])}
+    return `<section class="pks"><h3>${esc(pname(pk))}<em>已選 ${c.length} 題</em></h3><div class="${SEL.st?"pkr":"pkg"}">${g.map(e=>e.length>1?`<span class="pkq">${e.map(btn).join("")}</span>`:btn(e[0])).join("")}</div>
+    <form class="bar" data-pkf="${esc(pk)}"><input aria-label="直接打題號" placeholder="直接打題號，例如 3, 6, 33-35" value="${esc(TXT[pk]??squeeze(c.map(o=>o.n)))}" autocomplete="off"><button class="btn sm">選這些</button><button type="button" class="btn sm" data-pk="all|${esc(pk)}">全選</button>${wr.length?`<button type="button" class="btn sm" data-pk="wr|${esc(pk)}">只選答錯的 ${wr.length} 題</button>`:""}${c.length?`<button type="button" class="btn sm" data-pk="no|${esc(pk)}">清除</button>`:""}</form>${MSG[pk]?`<p class="cmsg" role="status">${esc(MSG[pk])}</p>`:""}</section>`}).join("")}</div>`}
+const name=l=>{const P=[...new Set(l.map(x=>x.pk))];return P.slice(0,2).map(pname).join("、")+(P.length>2?` 等 ${P.length} 份`:"")+"：自己選的題目"};
+const count=()=>{const l=picked(),b=new Set(l.map(x=>x.b)).size;return `已選 <b>${l.length}</b> 題${b&&b!==l.length?`（${b} 組）`:""}`};
+const btns=()=>{const n=picked().length;return `${SEL.keys.length?`<button class="btn" data-act="selclr">清除勾選</button>`:""}${window.TK?.kid||!n?"":`<button class="btn" data-pk="add">加入我的試卷</button>`}<button class="btn pri" data-act="selgo"${n?"":" disabled"}>開始練習</button>`};
+function go(){const l=picked();if(!l.length)return;const n=name(l);SEL={on:false,view:"",keys:[],n:"all"};TXT={};MSG={};startItems(l,n,"papers")}
+const show=()=>setTimeout(()=>$("pkp")?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}),30);
+/* 按住滑過去：經過的題號都跟第一題一樣選或取消；手機在題號格橫著滑，看重點時按住左邊題號往下滑 */
+let G=null,skip=false;
+const at=(x,y)=>document.elementFromPoint(x,y)?.closest?.("#pkp [data-pn]")||null;
+function paint(b){if(!b||G.seen.has(b.dataset.pn))return;if(G.add==null)G.add=b.getAttribute("aria-pressed")!=="true";G.seen.add(b.dataset.pn);const x=IT[+b.dataset.pn],s=ids();G.add?s.add(x.id):s.delete(x.id);SEL.picks=[...s];delete TXT[x.pk];delete MSG[x.pk];b.setAttribute("aria-pressed",G.add);
+  const c=document.querySelector(".selbar span"),h=b.closest(".pks")?.querySelector("h3 em");if(c)c.innerHTML=count();if(h)h.textContent=`已選 ${list(x.pk).filter(o=>s.has(o.x.id)).length} 題`}
+function sweep(x,y){const n=Math.max(1,Math.ceil(Math.hypot(x-G.x,y-G.y)/6));for(let i=1;i<=n;i++){const b=at(G.x+(x-G.x)*i/n,G.y+(y-G.y)*i/n);if(!b||b===G.b&&!G.on)continue;if(!G.on){G.on=true;if(G.b)paint(G.b);edge()}paint(b)}G.x=x;G.y=y}
+/* 滑到畫面上下緣，頁面跟著捲 */
+function edge(){if(!G?.on)return;const bar=document.querySelector(".selbar")?.getBoundingClientRect().top??innerHeight,d=G.py>bar-24?9:G.py<90?-9:0;if(d){const o=scrollY;scrollBy(0,d);if(scrollY!==o){G.y-=scrollY-o;sweep(G.px,Math.min(Math.max(G.py,92),bar-6))}}requestAnimationFrame(edge)}
+function end(e){if(!G||e.pointerId!==G.id)return;const on=G.on;G=null;if(on){skip=true;setTimeout(()=>skip=false,60);keepY()}}
+document.addEventListener("pointerdown",e=>{skip=false;if(G||e.button||!e.isPrimary||!e.target.closest?.(".pkg,.pkr"))return;G={id:e.pointerId,b:e.target.closest("[data-pn]"),x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,seen:new Set(),add:null,on:false}});
+document.addEventListener("pointermove",e=>{if(!G||e.pointerId!==G.id)return;if(e.pointerType==="mouse"&&!(e.buttons&1)){end(e);return}G.px=e.clientX;G.py=e.clientY;sweep(e.clientX,e.clientY)});
+document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+document.addEventListener("touchmove",e=>{if(G?.on&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("click",e=>{if(skip){skip=false;if(e.target.closest?.("#pkp")){e.preventDefault();return}}const n=e.target.closest?.("[data-pn]"),b=e.target.closest?.("[data-pk]");
+  if(n){const x=IT[+n.dataset.pn],s=ids();s.has(x.id)?s.delete(x.id):s.add(x.id);SEL.picks=[...s];delete TXT[x.pk];delete MSG[x.pk];keepY();document.querySelector(`[data-pn="${x.i}"]`)?.focus({preventScroll:true});return}
+  if(!b||!on())return;const [a]=b.dataset.pk.split("|"),pk=b.dataset.pk.slice(a.length+1);
+  if(a==="st")SEL.st=!SEL.st;else if(a==="add"){const l=picked();wrongAdd(l,name(l),{},"");return}
+  else{setPaper(pk,a==="no"?[]:list(pk).filter(o=>a==="all"||st(o.x)===0).map(o=>o.x.id));delete TXT[pk];delete MSG[pk]}keepY()});
+document.addEventListener("input",e=>{const f=e.target.closest?.("[data-pkf]");if(f)TXT[f.dataset.pkf]=e.target.value});
+document.addEventListener("submit",e=>{const pk=e.target.dataset?.pkf;if(!pk)return;e.preventDefault();const r=parse(pk,e.target.querySelector("input").value);if(r.bad.length){MSG[pk]=r.bad.join("；")+"。"+(r.got.length?"其他題目已經選好。":"")}else delete MSG[pk];setPaper(pk,r.got);if(!r.bad.length)delete TXT[pk];keepY()});
+return {on,panel,count,btns,go,show,parse,clear:()=>{SEL.picks=[];TXT={};MSG={}}}})();
+
 window.__hk={get STU(){return STU},get TD(){return TD},get GR(){return GR},gradeItems:s=>gradeItems(s),paperItems:()=>paperItems(),learn:s=>learn(s),docModel,itemsNb,paperModel,blockModel,sheetModel,partsQ,partsT,buildFile,prepImgs,subsOf,numbered,
   get IT(){return IT},get D(){return D},get P(){return P},get PM(){return PM},
   add:(bs,lay)=>{for(const b of bs)if(!inPaper(b))togglePaper(b);if(lay)PM.lay=lay;saveP()},clear:()=>{P={s:[],g:[],c:{},o:{}};PM.pick={};saveP()},
@@ -2040,7 +2097,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   if(d.csel){const b=d.csel,i=CSEL.indexOf(b);if(t.checked){if(i<0)CSEL.push(b)}else if(i>=0)CSEL.splice(i,1);keepY();return}
   if(t.id==="crn"){CF.rn=t.value;saveCF();return}
   if(d.csec){P.c[d.csec]=+t.value;saveP();keepY();return}});
-document.addEventListener("change",e=>{if(e.target.matches("[data-seln]")){SEL.n=e.target.value;keepY()}});
+document.addEventListener("change",e=>{if(e.target.matches("[data-seln]")){SEL.n=e.target.value;keepY();if(SEL.n==="pick")PK.show()}});
 document.addEventListener("change",e=>{if(e.target.id==="timed"){TIMED=e.target.checked;sv("hk-timed",TIMED?1:0)}});
 setInterval(()=>{const t=$("tmr");if(!t)return;const el=(Date.now()-+t.dataset.t0)/1000,lim=+t.dataset.lim;t.textContent=el<=lim?`剩 ${fmtS(lim-el)}`:`超時 ${fmtS(el-lim)}`;t.classList.toggle("over",el>lim)},500);
 document.addEventListener("change",e=>{const k=e.target.dataset?.f;if(k){FL[k]=e.target.value;saveFL();route()}});
@@ -2087,8 +2144,8 @@ document.addEventListener("click",e=>{
   if(a==="ttauto"){PM.tt="";TTE=false;saveP();keepY();return}
   if(a==="mode"){setMode(!TCH);keepY();return}
   if(a==="rclear"){if(t.dataset.sure){LAST={};CZ={};HIST=[];sv("hk-last",LAST);sv("hk-cause",CZ);sv("hk-hist",HIST);route()}else{t.dataset.sure=1;t.textContent="再按一次確認清除"}return}
-  if(a==="selon"){if(SEL.on&&SEL.view===curView()){SEL.on=false;SEL.keys=[]}else{SEL={on:true,view:curView(),keys:[],n:SEL.n}}keepY();return}
-  if(a==="selclr"){SEL.keys=[];keepY();return}
+  if(a==="selon"){if(SEL.on&&SEL.view===curView()){SEL.on=false;SEL.keys=[]}else{SEL={on:true,view:curView(),keys:[],n:SEL.n==="pick"&&curView()!=="papers"?"all":SEL.n,st:SEL.st};PK.clear()}keepY();return}
+  if(a==="selclr"){SEL.keys=[];PK.clear();keepY();return}
   if(a==="selgo"){selGo();return}
   if(a==="pnext"){PR.pos++;savePR();route();return}
   if(a==="pend"){PR.pos=PR.bs.length;savePR();route();return}
