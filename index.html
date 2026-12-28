@@ -203,6 +203,7 @@ footer img{width:38px}footer details{width:100%}footer summary{cursor:pointer;wi
 @media(max-width:760px){.flipzone.locked #lockbox{grid-template-columns:minmax(0,1fr)}#lockbox img{max-width:200px;margin:0 auto}}
 .pzhome{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(22px,5vw,52px);align-items:center;max-width:820px}.pzhome img{width:100%;border-radius:10px;box-shadow:0 16px 32px rgba(0,0,0,.3);display:block}.pzhome small{color:var(--o);font-weight:700;letter-spacing:.12em}.pzhome h3{font-family:var(--ft);font-weight:var(--tw);font-size:clamp(30px,4vw,44px);margin:6px 0 10px;color:var(--g)}.pzhome p{margin:0 0 10px;font-size:18px}.pzhome .pzs{font-size:15px;color:var(--soft);margin-bottom:20px}
 @media(max-width:760px){.pzhome{grid-template-columns:minmax(0,1fr)}.pzhome img{max-width:220px;margin:0 auto}}
+.plhome{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:900px}.plhome img{height:auto}.plhome h3{line-height:1.3}.plb{display:flex;flex-wrap:wrap;gap:12px}@media(max-width:760px){.plhome{grid-template-columns:minmax(0,1fr)}.plhome img{max-width:none}}
 .film{background:linear-gradient(#f4ead0,#fdf8ec);border-top:0}.film .wrap{max-width:980px;padding-top:clamp(40px,5vw,64px);padding-bottom:clamp(44px,5.5vw,72px)}
 .film-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 18px}.film-h h2{margin:0;font-family:var(--ft);font-weight:var(--tw);font-size:clamp(26px,3.2vw,36px);letter-spacing:.06em;color:var(--g)}.film-h span{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--o)}.film-h small{margin-left:auto;font-size:14px;color:var(--soft)}
 .film-box{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:22px;overflow:hidden;background:#1f3a24;cursor:pointer;box-shadow:0 18px 40px -22px #1c261988}
@@ -231,7 +232,7 @@ Promise.all(imgs).then(()=>{if(done)return;clearTimeout(wait);let t0=null;const 
 <nav class="mnav" aria-label="館別"><a href="./" aria-current="page">首頁</a><a href="read/">文章館</a><a href="listen/">歌曲館</a><a href="students/">學生館</a><a href="weekly/">每週選題</a><a href="about/">子蘇</a></nav>
 <section class="cover" id="cover">
 <div class="words in"><div class="eyerow"><span class="eyebrow">子蘇的一句話</span><img class="xm-m sway" src="xm1.png" alt="小沐"></div><div id="line" class="line1" role="heading" aria-level="2">三年多來，於它而言，我是握繩之人。</div><span class="from">出自 <b id="src">〈當AI替我寫〉</b></span>
-<div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn xdb" href="tiku/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5c-.8 0-1.5.6-1.5 1.4zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.6 1.5 1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>會考題庫<small>學員專用</small></a><a class="btn xdb" href="xd/"><img src="xd/pub/chest_s.webp" alt="" width="40" height="30">文言小寶盒<small>學員專用</small></a><a class="btn" href="weekly/">本週選題</a><a class="btn" href="#film">▶ 看形象影片</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
+<div class="acts"><a class="btn fill" href="#flip">翻開作品集</a><a class="btn xdb" href="tiku/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5c-.8 0-1.5.6-1.5 1.4zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.6 1.5 1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>會考題庫<small>學員專用</small></a><a class="btn xdb" href="xd/"><img src="xd/pub/chest_s.webp" alt="" width="40" height="30">文言小寶盒<small>學員專用</small></a><a class="btn xdb" href="https://chaodilemma.github.io/play/"><img src="c_play_i.png" alt="" width="30" height="30">Play經典<small>免登入可玩</small></a><a class="btn" href="weekly/">本週選題</a><a class="btn" href="#film">▶ 看形象影片</a><img class="xm sway" src="xm1.png" alt="小沐"></div></div>
 <div class="art in"><img class="w" src="art.jpg" alt="水彩：攤開的書長出根與葡萄藤"></div>
 </section>
 
@@ -253,6 +254,11 @@ new IntersectionObserver(es=>es.forEach(e=>{if(!v.isConnected)return;if(e.isInte
 <span class="iss-v"><img src="goliath/cover3.jpg" alt="動畫版招生影片：小牧童面對巨人" loading="lazy" width="720" height="720"><i aria-hidden="true"></i></span><span class="iss-q">咻——咚！<br>週日早上來打倒巨人</span>
 <span class="iss-foot"><span>1月3日開課・目前剩 1 位</span><span>看詳情、報名 →</span></span></a>
 <p class="today-more"><a href="news/">看全部好康 →</a></p></div>
+</div></section>
+
+<section class="sec" id="play"><div class="wrap">
+<div class="label"><b>玩</b><span>Play經典</span><img class="guide sway" src="xm2.png" alt=""></div>
+<div class="in"><div class="pzhome plhome"><a href="https://chaodilemma.github.io/play/"><img src="c_play.jpg" alt="小沐站在發光的古書上，小船、白鶴和竹簡從書裡飛出來，孩子們伸手去接" loading="lazy" width="960" height="504"></a><div><small>古文・文言聖經・英文</small><h3>Play經典！<br>生活實驗室</h3><p>從經典出發，讀得懂，也寫得出來。</p><p class="pzs">先玩遊戲，再讀原文，最後寫一句自己的。〈記承天夜遊〉和每天一則古文，免登入就能玩；其他篇請家長先申請帳號。</p><div class="plb"><a class="btn fill" href="https://chaodilemma.github.io/play/">進去玩</a><a class="btn" href="https://chaodilemma.github.io/play/lesson.html?id=dp008">先讀〈記承天夜遊〉</a></div></div></div></div>
 </div></section>
 
 <section class="sec flipzone" id="flip"><div class="wrap">
