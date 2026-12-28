@@ -54,7 +54,7 @@ mark{background:#fff06a;color:inherit;padding:0 3px;border-radius:3px}
 .ghchips li:first-child{background:#b9661a;border-color:#b9661a;color:#fff}
 .ghbtn{display:flex;flex-wrap:wrap;gap:10px}.ghbtn .btn{font-size:17px}
 @media(min-width:880px){.ghw{grid-template-columns:1.05fr 1fr;gap:20px;padding:30px 30px 20px}.ghimg{order:2}.ghtx{padding:0 0 0 10px}}
-.gt{display:grid;grid-template-columns:72px 1fr;gap:6px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:18px 20px;margin-top:2.2em}
+.gpl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px 26px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:20px;margin-top:2.6em}.gpl img{display:block;width:100%;height:auto;border-radius:10px}.gpl h2{margin:0 0 8px!important}.gpl p{margin:0 0 14px}@media(max-width:640px){.gpl{grid-template-columns:minmax(0,1fr)}}.gt{display:grid;grid-template-columns:72px 1fr;gap:6px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--rule);border-radius:18px;padding:18px 20px;margin-top:2.2em}
 .gt img{width:72px;height:auto}.gt>div{display:contents}.gt h2{margin:0!important}.gt p{grid-column:1/-1;text-indent:2em;text-align:justify;text-wrap:pretty;margin:0}
 .gmid{display:flex;flex-direction:column;align-items:center;gap:10px;margin:26px 0 0}
 .gseat{margin:0;font-size:15.5px;font-weight:700;color:#b9661a;text-align:center;text-wrap:pretty}
@@ -360,6 +360,7 @@ body{padding-bottom:76px}
 <section class="in" id="form"><h2>報名表</h2>
 <p>填寫約五分鐘，資料只用於本期課程聯絡，不會提供給他人。線上報名的家長，表單裡勾選的約定就是正式約定，不用再簽紙本；不方便線上報名的家長，可以向老師索取紙本「報名與學習約定」，填好交回即完成報名。</p>
 <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform?embedded=true" title="報名表" loading="lazy">載入中…</iframe><p style="font-size:14.5px;color:var(--soft)">表單顯示不完整時，請<a href="https://docs.google.com/forms/d/e/1FAIpQLSf-hzAT_LEqDLCvJwzaZUMnbHxvMjw7iIM7zzaxPac9juhOVw/viewform" target="_blank" rel="noopener" style="color:var(--g);text-decoration:underline">用新視窗打開報名表</a>。</p></section>
+<section class="gpl in" id="play"><a href="https://chaodilemma.github.io/play/"><img src="../c_play.jpg" alt="小沐站在發光的古書上，孩子們圍著書伸手去接飛出來的小船和白鶴" loading="lazy" width="960" height="504"></a><div><h2>喜歡玩文言，這裡還有</h2><p>子蘇老師的《Play經典！生活實驗室》也帶孩子讀古文：先玩遊戲，再讀原文，最後寫一句自己的。蘇東坡的〈記承天夜遊〉免登入就能玩。</p><a class="btn" href="https://chaodilemma.github.io/play/">去玩 Play經典</a></div></section>
 </div></main>
 <!-- 剩餘名額：只改下面 SEATS_LEFT 的數字，頁面三處會一起更新；改成 0 會顯示額滿、登記候補 -->
 <script>const SEATS_LEFT=1;document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".js-left").forEach(e=>e.textContent=SEATS_LEFT);{const b=document.getElementById("gbarbtn");if(b)b.textContent="我要報名．只剩"+SEATS_LEFT+"位"}if(SEATS_LEFT<=0){document.querySelectorAll(".gseatchip").forEach(e=>e.textContent="已額滿，開放候補");document.querySelectorAll(".gseat").forEach(e=>e.textContent="已額滿，現在報名列入候補，有空位依順序通知");const b=document.getElementById("gbarbtn");if(b)b.textContent="額滿，登記候補"}})</script>
