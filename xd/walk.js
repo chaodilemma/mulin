@@ -759,10 +759,6 @@ css.textContent = `
 #walk .wq .ctx{font-size:16px;color:var(--soft);margin:2px 0 0;text-align:center}
 #walk .wq .ctx b{color:var(--bad)}
 #walk .wq .tip{font-size:14px;color:var(--soft);margin:4px 0 0}
-#walk .wq.fold{max-height:5.2em;overflow:hidden;cursor:pointer}
-#walk .wq.fold::after{content:'點一下看全文 ▾';position:absolute;right:10px;bottom:4px;background:var(--paper);font-size:13px;color:var(--grape);padding-left:8px}
-#walk .wq.unfold{cursor:pointer;padding-bottom:1.7em}
-#walk .wq.unfold::after{content:'點一下收起來 ▴';position:absolute;right:10px;bottom:4px;background:var(--paper);font-size:13px;color:var(--grape);padding-left:8px}
 #walk .wq .pl{float:right;width:38px;height:38px;border-radius:50%;background:var(--orange);display:grid;place-items:center;margin-left:8px}
 #walk .wq .pl svg{width:18px;height:18px;fill:#fff}
 #walk .wq .pips{display:flex;gap:4px;justify-content:center;margin-top:6px}
@@ -860,6 +856,26 @@ css.textContent = `
 #walk .wmat{max-height:38dvh}
 #walk .wpanel{right:12px;bottom:80px}
 }
+/* 直著拿：題目、選項收成一條，場景變大 */
+#walk .wqx,#walk .wqs,#walk .wos,#walk .wb.fo{display:none}
+@media not all and (min-width:640px) and (min-aspect-ratio:5/4){
+#walk .wqx{display:block;position:absolute;right:8px;top:6px;border:2px solid #cdbfa3;border-radius:999px;background:#fff;color:var(--ink);font-size:15px;line-height:1.3;padding:3px 11px;min-height:32px;font-weight:700}
+#walk .wq .lab{margin-right:104px}#walk .wq .pl{margin-right:98px}
+#walk.qf .wq,#walk.qf .wmat,#walk.qf .wmatb{display:none}#walk.of .wopt{display:none}
+#walk .wqs:not([hidden]),#walk .wos:not([hidden]){display:flex;align-items:center;gap:8px;width:min(100%,760px);min-height:40px;background:var(--paper);color:var(--ink);border:2px solid #c9a86a;border-radius:14px;padding:3px 10px;font-size:17px;line-height:1.35;text-align:left}
+#walk .wqs b{flex:none;font-size:14px;background:var(--grape);color:#fff;border-radius:999px;padding:1px 9px}
+#walk .wos b{flex:none;min-width:1.7em;height:1.7em;border-radius:8px;background:var(--grape);color:#fff;display:grid;place-items:center;font-size:.9em}
+#walk .wqs span,#walk .wos span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#walk .wqs span,#walk .wos span.on{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#walk .wos span{color:var(--soft);font-size:16px}#walk .wos span.on{color:var(--ink);font-size:18px}
+#walk .wqs i,#walk .wos i{flex:none;font-style:normal;font-size:15px;color:var(--grape);font-weight:700}
+#walk .wb.fo:not([hidden]){display:flex;width:auto;height:48px;border-radius:999px;padding:0 14px;font-size:16px;background:rgba(255,250,240,.14)}
+#walk .wopt.aft{max-height:42dvh}
+#walk.rd .wv{min-height:0}
+}
+@media (max-width:639px){#walk .wopt.aft .exp{margin:4px 0;padding:5px 10px;line-height:1.45}#walk .wopt.aft .row{padding:4px 0 2px}}
+@media (max-width:430px){#walk .wqs b{display:none}#walk .wbtns{gap:7px}#walk .wb{width:52px;height:52px}#walk .wb.grab{min-width:108px;height:54px;padding:0 12px}#walk .wb.fo:not([hidden]){padding:0 11px;height:46px}}
+@media (max-height:740px) and (max-width:639px){#walk .wq{max-height:30dvh}#walk .wv{min-height:96px}#walk.rd .wv{min-height:0}#walk .wopt,#walk .wopt.tall{max-height:29dvh}#walk .wopt.aft{max-height:42dvh}}
 `;
 document.head.appendChild(css);
 
@@ -869,9 +885,9 @@ SEC.innerHTML =
   '<div class="wv" id="wv"><div class="ww" id="ww"><img class="wmap" id="wmap" src="" alt=""><div class="wwarm" id="wwarm"></div><div id="wobjs"></div></div><div class="wsl" id="wsl"></div><div class="wxm" id="wxm"><img src="img/xm_happy.webp" alt=""><div></div></div><div class="wvine" id="wvine" hidden></div></div>' +
   '<div class="wtop" id="wtop"><div class="bar"><button class="ib" id="wBack" aria-label="回地圖"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="wTitle"></h1><button class="ib mailb" id="wMail" aria-label="我的信箱"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6l8.4 6.4 8.4-6.4"/></svg><i class="mdot"></i></button><button class="ib" id="wPocket" aria-label="牧童的口袋"><img src="img/bag.webp" alt=""></button><button class="ib snd" aria-label="聲音開關"></button></div>' +
   '<div class="wchips" id="wchips"></div></div>' +
-  '<div class="wqbox" id="wqbox"><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
+  '<div class="wqbox" id="wqbox"><button class="wqs" id="wqs" type="button" hidden></button><div class="wq" id="wq" hidden></div><button class="wmatb" id="wmatb" hidden></button><div class="wmat" id="wmat" hidden></div></div>' +
   '<div class="wpanel" id="wpanel"></div>' +
-  '<div class="wbot" id="wbot"><div class="wopt" id="wopt" hidden></div><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><span class="wsp"></span><button class="wb grab" id="wGrab" aria-label="就選這個">就選這個</button></div></div>';
+  '<div class="wbot" id="wbot"><button class="wos" id="wos" type="button" hidden></button><div class="wopt" id="wopt" hidden></div><div class="wbtns"><button class="wb" id="wStk" aria-label="貼圖"><i>😊</i>貼圖</button><button class="wb sk" id="wSk" aria-label="職業能力"><i></i><span></span></button><span class="wsp"></span><button class="wb fo" id="wFold" type="button" hidden></button><button class="wb grab" id="wGrab" aria-label="就選這個">就選這個</button></div></div>';
 document.body.appendChild(SEC);
 const wv = $('#wv'), ww = $('#ww'), objs = $('#wobjs'), sl = $('#wsl'), wq = $('#wq'), wopt = $('#wopt'), wxm = $('#wxm'), wmat = $('#wmat'), wmatb = $('#wmatb');
 
@@ -1187,12 +1203,12 @@ wv.addEventListener('pointerdown', e => {
   /* 點到選項附近也算點選項 */
   const near = (W.lock && W.lock.opts || []).filter(p => !p.gone && Math.hypot(p.x - x, p.y - y) < (p.r || 40) + 10).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
   if (near) { tapOpt(near); return; }
-  walkTo(x, y);
+  walkTo(x, y); foldWalk();
 });
 const KEYS = {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r', W: 'u', S: 'd', A: 'l', D: 'r'};
 addEventListener('keydown', e => {
   if (X.cur !== 'walk' || X.ovOn() || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-  if (KEYS[e.key]) { W.keys.add(KEYS[e.key]); e.preventDefault(); return; }
+  if (KEYS[e.key]) { W.keys.add(KEYS[e.key]); foldWalk(); e.preventDefault(); return; }
   if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON' && e.target.closest('#wopt,.wbtns,.wtop')) return; e.preventDefault(); grab(); }
 });
 addEventListener('keyup', e => { if (KEYS[e.key]) W.keys.delete(KEYS[e.key]); });
@@ -1202,20 +1218,43 @@ $('#wSk').onclick = () => skill();
 $('#wStk').onclick = () => W.panel ? closePanel() : openStickers();
 $('#wBack').onclick = () => { if (W.lock) { leaveLock(); return; } stop(); X.openMap(); };
 $('#wPocket').onclick = () => { stop(); X.openPocket('camp'); };
-/* 題目太長時先收起來；點一下打開，再點一下收回去 */
-$('#wq').addEventListener('click', e => {
-  if (e.target.closest('button')) return;
-  if (wq.classList.contains('fold')) { wq.classList.remove('fold'); wq.classList.add('unfold'); }
-  else if (wq.classList.contains('unfold')) { wq.classList.remove('unfold'); wq.classList.add('fold'); wq.scrollTop = 0; }
-});
+/* ---------- 直著拿的手機、平板：題目和選項都能收起來，場景就變大 ----------
+   題目一出來兩個都打開；角色一走動就自己收起來；上下兩條和「看畫面／看題目」隨時可以開關。 */
+const FD = {q: false, o: false, list: false, key: '', hint: ''};
+const wqs = $('#wqs'), wos = $('#wos'), wFold = $('#wFold');
+function foldSet(q, o) { if (q != null) FD.q = q; if (o != null) FD.o = o; foldPaint(); }
+function foldPaint() {
+  const L = W.lock, on = !!L && !SIDEQ.matches, hq = on && !wq.hidden, ho = on && FD.list && !wopt.hidden;
+  const q = hq && FD.q, o = ho && FD.o;
+  if (SEC.classList.contains('qf') !== q || SEC.classList.contains('of') !== o) HUD.at = -1e9;
+  SEC.classList.toggle('qf', q); SEC.classList.toggle('of', o);
+  wqs.hidden = !q; wos.hidden = !o; wFold.hidden = !(hq || ho) || !L || !!L.after;
+  if (q) {
+    const lab = wq.querySelector('.lab'), t = [...wq.querySelectorAll('.q')].map(x => x.textContent).join(''), m = t.match(/[^。！？]*？」?/g);
+    const wy = wq.querySelector('.wy'), w2 = !t && wy ? wy.cloneNode(true) : null; if (w2) w2.querySelectorAll('.zc i').forEach(x => x.remove());
+    wqs.innerHTML = '<b>' + esc(lab ? lab.textContent : '題目') + '</b><span>' + esc(m ? m[m.length - 1] : t || (w2 ? w2.textContent : '')) + '</span><i>看題目 ▾</i>';
+  }
+  if (o) {
+    const f = W.focus, t = f && !f.wood && f.key != null && !f.dim ? f : null;
+    wos.innerHTML = (t ? (t.key ? '<b>' + esc(t.key) + '</b>' : '') + '<span class="on">' + esc(t.text || '') + '</span>' : '<span>' + esc(hintText(L)) + '</span>') + '<i>看選項 ▴</i>';
+  }
+  const shut = (!hq || FD.q) && (!ho || FD.o); wFold.textContent = shut ? '看題目' : '看畫面'; wFold.classList.toggle('on', shut);
+}
+/* 角色一走動：把題目和選項收起來 */
+function foldWalk() { const L = W.lock; if (L && !L.after && !L.wait && !SIDEQ.matches) foldSet(true, true); }
+wqs.onclick = () => { foldSet(false); };
+wos.onclick = () => { foldSet(null, false); };
+wFold.onclick = () => { const shut = wFold.classList.contains('on'); foldSet(!shut, !shut); };
+wq.addEventListener('click', e => { if (e.target.closest('.wqx')) { foldSet(true); } });
+SIDEQ.addEventListener ? SIDEQ.addEventListener('change', foldPaint) : SIDEQ.addListener(foldPaint);
 wmatb.onclick = () => setMat(wmat.hidden);
-function setMat(on) { wmat.hidden = !on; wmatb.textContent = on ? '📜 收起文章' : '📜 打開文章'; if (on) fx('w_scroll_open', .5); fitMat(); }
+function setMat(on) { if (on) foldSet(false); SEC.classList.toggle('rd', on); HUD.at = -1e9; wmat.hidden = !on; wmatb.textContent = on ? '📜 收起文章' : '📜 打開文章'; if (on) fx('w_scroll_open', .5); fitMat(); }
 /* 手機上文章很長時：文章框縮短一點，讓場景至少留 120px，不會蓋到下面的選項 */
 function fitMat() {
   wmat.style.maxHeight = '';
   if (wmat.hidden || SIDEQ.matches) return;
   requestAnimationFrame(() => {
-    const room = $('#wbot').getBoundingClientRect().top - $('#wqbox').getBoundingClientRect().bottom, need = 120 - room;
+    const room = $('#wbot').getBoundingClientRect().top - $('#wqbox').getBoundingClientRect().bottom, need = 8 - room;
     if (need > 0) wmat.style.maxHeight = Math.max(90, wmat.getBoundingClientRect().height - need) + 'px';
   });
 }
@@ -1306,18 +1345,23 @@ function listFocus() {
   const L = W.lock; if (!L || L.after) return;
   wopt.querySelectorAll('[data-lid]').forEach(b => b.classList.toggle('foc', !!W.focus && b.dataset.lid === W.focus.id));
   const h = wopt.querySelector('.hint'); if (h) h.textContent = hintText(L);
+  if (!wos.hidden) foldPaint();
   const fb = W.focus && wopt.querySelector('[data-lid="' + W.focus.id + '"]');
   if (fb && fb.scrollIntoView) { const r = fb.getBoundingClientRect(), pr = wopt.getBoundingClientRect(); if (r.top < pr.top || r.bottom > pr.bottom) fb.scrollIntoView({block: 'nearest'}); }
 }
 function optBox(html) {
   const L = W.lock;
-  if (html != null) { wopt.innerHTML = html; wopt.hidden = !html; return; }
-  if (!L) { wopt.hidden = true; return; }
+  if (html != null) { wopt.innerHTML = html; wopt.hidden = !html; wopt.classList.add('aft'); FD.list = false; if (html) FD.q = true; foldPaint(); return; }
+  if (!L) { wopt.hidden = true; foldPaint(); return; }
+  /* 提示換了、答錯了：選項要看得到 */
+  if ((L.hint || '') !== FD.hint || L.msg) { FD.hint = L.hint || ''; FD.o = false; }
+  FD.list = true; wopt.classList.remove('aft');
   const st = wopt.scrollTop;
   wopt.innerHTML = listHtml(L) + '<div class="hint">' + esc(hintText(L)) + '</div>' + (L.msg ? '<div class="bad">' + L.msg + '</div>' : '');
   wopt.hidden = false; wopt.scrollTop = st; wopt.classList.toggle('tall', L.k === 4);
   if (L.k === 5 && !wmat.hidden) fitMat();
   wopt.querySelectorAll('[data-lid]').forEach(b => b.onclick = () => { const o = (L.opts || []).find(x => x.id === b.dataset.lid); if (!o || W.lock !== L || L.after) return; if (L.k === 5 && !wmat.hidden && !SIDEQ.matches) setMat(false); tapOpt(o); });
+  foldPaint();
 }
 function findOpt(id) {
   if (W.lock) { const o = (W.lock.opts || []).find(x => x.id === id); if (o) return o; }
@@ -1333,7 +1377,7 @@ function tapOpt(o) {
     pulseGrab(); return;
   }
   const a = o.ap || o;
-  walkTo(a.x, a.y + (o.ap ? 0 : 6), o);
+  walkTo(a.x, a.y + (o.ap ? 0 : 6), o); foldWalk();
 }
 /* 開過的鎖、玩過的閱讀挑戰：走過去不會自己開始，要點牌子 */
 function autoSt(st) {
@@ -1364,7 +1408,7 @@ function idleTick() {
   if (now() - Math.max(W.lastAct, W.talkEnd || 0) < 5000) return;
   if (now() - (W.lastSpont || 0) < 10000) return;
   if (W.lock && W.lock.k === 5) return;
-  if (W.lock && !W.lock.after && Math.random() < .5) { const id = cyc(['X09', 'X10']); spont(id, () => xline(id)); return; }
+  if (W.lock && !W.lock.after && Math.random() < .5) { const id = cyc(FD.q && !SIDEQ.matches ? ['X09', 'X10'] : ['X09']); spont(id, () => xline(id)); return; }
   const sk = skin();
   const id = sk ? SKINS[sk].v.idle : cyc(RL.idle.map(nn => JOBS[jobK()].L + nn + '_' + jobG()));
   if (sk) W.said.delete(id);
@@ -1510,7 +1554,7 @@ function enter(n, after) {
   X.show('walk'); X.quiet();
   $('#wTitle').textContent = '第' + NUM[n - 1] + '回・' + CH[n - 1].place;
   $('#wMail').hidden = !X.isKid();
-  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true;
+  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true; SEC.classList.remove('rd'); foldPaint();
   closePanel(); recap(null); dusk(-1);   // 上一回沒演完的前情提要、天黑的畫面，進營地時先收掉
   const mp = $('#wmap'); if (mp.getAttribute('src') !== SC.map) { mp.src = SC.map; mp.alt = SC.alt; }
   if (W.placed !== n) { W.me.x = SC.spawn.x; W.me.y = SC.spawn.y; W.placed = n; }
@@ -1641,9 +1685,10 @@ function stop(soft) {
 
 /* ---------- 一道鎖的共用部分 ---------- */
 function qbar(html, fold) {
-  wq.innerHTML = html; wq.hidden = !html; wq.scrollTop = 0;
-  wq.classList.remove('fold', 'unfold');
-  if (fold !== false && !SIDEQ.matches) requestAnimationFrame(() => { if (wq.scrollHeight > VH * .26) wq.classList.add('fold'); });
+  wq.innerHTML = html && html + '<button class="wqx" type="button">收起來 ▴</button>'; wq.hidden = !html; wq.scrollTop = 0;
+  const L = W.lock, key = L ? L.n + '/' + L.k + '/' + L.i : '';
+  if (key !== FD.key) { FD.key = key; FD.q = FD.o = false; }
+  foldPaint();
 }
 const pipsHtml = (n, i) => '<div class="pips">' + Array.from({length: n}, (_, k) => '<span class="' + (k < i ? 'on' : k === i ? 'cur' : '') + '"></span>').join('') + '</div>';
 function startLock(li) {
@@ -1669,7 +1714,7 @@ function endLock(abort) {
   (L.hid || []).forEach(d => { d.el.style.display = ''; });
   ME.el.classList.remove('up');
   W.lock = null; W.armed = {}; carry(null); W.busy = false;
-  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true;
+  wq.hidden = true; wopt.hidden = true; wmat.hidden = true; wmatb.hidden = true; $('#wvine').hidden = true; SEC.classList.remove('rd'); foldPaint();
   STN.forEach(st => { st.lab.hide = false; st.lab.el.style.display = ''; st.armed = false; });
   $('#wTitle').textContent = '第' + NUM[W.n - 1] + '回・' + CH[W.n - 1].place;
   ambient(SC.amb, .32); loopRate(1);
@@ -1682,7 +1727,7 @@ function addOpt(L, o) {
   if (o.labHtml != null) { o.lab = label({obj: o, dy: o.labDy || -10, cls: 'sign ' + (o.labCls || ''), html: o.labHtml}); o.lab.el.dataset.oid = o.id; }
   L.opts.push(o); return o;
 }
-function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); if (W.lock && !W.lock.after) optBox(); grabState(); }
+function dimOpt(o, why) { o.dim = true; o.why = why || ''; if (o.el) o.el.classList.add('dim'); if (o.lab) o.lab.el.classList.add('dim'); FD.o = false; if (W.lock && !W.lock.after) optBox(); grabState(); }
 async function afterBox(html, btn, fn, auto) {
   const L = W.lock; if (!L) return;
   L.after = true; setFocus(null); tapMe(null); W.ring = 0; setRing(0);
