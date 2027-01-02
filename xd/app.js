@@ -436,7 +436,7 @@ function openStory() {
     '<h2>先看音樂劇<small>邊看邊唱，故事更好記</small></h2>' +
     '<div class="vc"><div class="vh"><i class="' + ((S.mv || {})[n] ? 'ok' : '') + '" id="mvi">' + ((S.mv || {})[n] ? '✓' : '♪') + '</i>第' + NUM[n - 1] + '回音樂劇</div><video playsinline preload="none"' + VA + ' poster="img/b/' + c.cover + '.webp" src="v/m/' + n + '.mp4" data-k="mv"></video></div>' +
     '<h2>讀一讀<small id="syc"></small><span class="pbar"><b id="syb"></b></span></h2>' +
-    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd"><button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
+    '<div class="grid">' + Array.from({length: cnt}, (_, i) => i + 1).map(k => '<div class="vc" id="syv' + k + '"><div class="vh"><i class="' + (o[k] ? 'ok' : '') + '">' + (o[k] ? '✓' : k) + '</i>第' + k + '段<small class="lim">' + (lim(n, k) ? '第一次要看完，不能跳過' : '') + '</small></div><video playsinline preload="none"' + VA + ' poster="img/vp/r' + n + '-' + p2(k) + '.webp" src="v/r/' + n + '/' + p2(k) + '.mp4" data-k="' + k + '"></video><div class="spd">' + (CL.on ? '<button class="cqb" data-cq="' + k + '">搶答題</button>' : '') + '<button data-r="1" class="on">1 倍</button><button data-r="1.25">1.25 倍</button><button data-r="1.5">1.5 倍</button></div></div>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="syGo"></button></div>';
   recapCard(n);
   const prog = () => {
@@ -466,8 +466,9 @@ function openStory() {
     /* 第一次讀：往前拖會被拉回看到的地方，最快 1.5 倍；往回拖可以 */
     let maxT = 0, lastT = 0, jumped = false;
     const setR = r => { v.defaultPlaybackRate = r; v.playbackRate = r; };
-    const mark = () => box.querySelectorAll('.spd button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.r - v.playbackRate) < .01));
-    box.querySelectorAll('.spd button').forEach(b => b.onclick = () => { setR(+b.dataset.r); mark(); });
+    const mark = () => box.querySelectorAll('.spd button[data-r]').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.r - v.playbackRate) < .01));
+    box.querySelectorAll('.spd button[data-r]').forEach(b => b.onclick = () => { setR(+b.dataset.r); mark(); });
+    const cqb = box.querySelector('[data-cq]'); if (cqb) cqb.onclick = () => { v.pause(); classQuiz(n, +k); };
     /* 只有真的在播放、一點一點往前走的時間才算看過；拖拉（不管拖得多慢）都不算 */
     v.addEventListener('timeupdate', () => {
       const t = v.currentTime;
@@ -484,7 +485,7 @@ function openStory() {
     v.addEventListener('ratechange', () => { if (lim(n, k) && v.playbackRate > 1.5) setR(1.5); mark(); });
     v.addEventListener('loadedmetadata', () => { if (v.playbackRate !== v.defaultPlaybackRate) v.playbackRate = v.defaultPlaybackRate; });
     v.addEventListener('ended', () => {
-      if (CL.on) return;
+      if (CL.on) { classQuiz(n, +k); return; }
       if (lim(n, k) && maxT < (v.duration || 0) - 2.5) return;
       if (watchedEnough(v)) award(n, c => { (c.st = c.st || {})[k] = 1; }, '看完一段讀一讀');
       const s = (S.story = S.story || {}), m = (s[n] = s[n] || {}), was = stDone(n);
@@ -497,6 +498,99 @@ function openStory() {
   $('#syGo').onclick = () => { vids.forEach(v => v.pause()); document.body.classList.remove('vlock'); enterCamp(n, () => {}); };
 }
 $('#storyBack').onclick = () => { $('#sy').querySelectorAll('video').forEach(v => v.pause()); document.body.classList.remove('vlock'); enterCamp(N, () => {}); };
+
+/* ---------- 課堂模式：讀一讀每一段播完，兩隊舉手搶答 ----------
+   題目就是陪讀搶答那一份題庫（老師後台「搶答題庫」），老師點哪一隊搶到，再點他們說的答案。
+   答對加一分，答錯換另一隊搶救；分數記在 CL.teams，和五道鎖同一個計分。 */
+const CQ = {n: 0, list: null, used: {}, load: null};
+function cqLoad(n) {
+  if (CQ.n === n && (CQ.list || CQ.load)) return CQ.load || Promise.resolve();
+  CQ.n = n; CQ.list = null;
+  const key = 'xd_cq_' + n;
+  const p = rcall('/t/quiz/list', {n}).then(r => {
+    if (CQ.n !== n) return;
+    CQ.list = r.list.filter(q => q.active); try { localStorage.setItem(key, JSON.stringify(CQ.list)); } catch (e) {}
+  }, () => { /* 連不上網路：用這台電腦上次存的題目 */
+    if (CQ.n !== n) return;
+    try { CQ.list = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  }).then(() => { if (CQ.load === p) CQ.load = null; });
+  return CQ.load = p;
+}
+async function classQuiz(n, k) {
+  const fe = document.fullscreenElement || document.webkitFullscreenElement, fv = document.querySelector('.vp.vfull');
+  const big = !!fv || !!(fe && fe.classList.contains('vp'));
+  if (fv) fv.querySelector('.vfs').click();
+  if (big && fe) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+  stopVoice();
+  const here = () => CL.on && cur === 'story' && N === n;
+  const last = k >= STORY[n];
+  const go = () => {
+    ovOff();
+    if (last) { $('#syGo').click(); return; }
+    const box = $('#syv' + (k + 1)); if (!box) return;
+    box.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const v = box.querySelector('video'), p = v.play(); if (p && p.catch) p.catch(() => {});
+    if (big) box.querySelector('.vfs').click();
+  };
+  const nav = d => {
+    d.querySelector('#cqx').onclick = ovOff;
+    d.querySelector('#cqn').onclick = go;
+  };
+  const navHtml = '<button class="btn ghost" id="cqx">關閉</button><button class="btn" id="cqn">' + (last ? '回營地開寶盒' : '播下一段 ▶') + '</button>';
+  if (CQ.n !== n || !CQ.list) {
+    ov('<div class="cq"><p class="q">拿題目中……</p></div>');
+    await cqLoad(n);
+    if (!here()) { ovOff(); return; }
+  }
+  const pool = (CQ.list || []).filter(q => q.seg === k);
+  if (!pool.length) {
+    const d = ov('<div class="cq"><h2>第' + k + '段</h2><p>' + (CQ.list ? '這一段沒有搶答題。' : '連不上網路，拿不到搶答題。') + '</p><div class="row">' + navHtml + '</div></div>');
+    if (!CQ.list) CQ.n = 0;
+    nav(d); return;
+  }
+  /* 這堂課出過的排後面，所以再按一次就是另一題 */
+  const u = CQ.used, q = shuf(pool).sort((a, b) => (u[a.id] || 0) - (u[b.id] || 0))[0];
+  u[q.id] = Math.max(0, ...Object.values(u)) + 1;
+  const ord = shuf(q.opts.map((o, i) => i)), all = CL.mode === 'all';
+  const snap = () => ({sc: CL.teams.map(t => t.score), cls: CL.cls, miss: CL.miss});
+  const s0 = snap();
+  let st = {side: all ? 2 : -1, first: -1, out: [], done: false, ok: false};
+  const reset = () => { CL.teams.forEach((t, i) => { t.score = s0.sc[i]; }); CL.cls = s0.cls; CL.miss = s0.miss; st = {side: all ? 2 : -1, first: -1, out: [], done: false, ok: false}; draw(); };
+  const team = i => CL.teams[i];
+  function draw() {
+    const msg = st.done ? (st.ok ? '🎉 ' + (all ? '全班答對了！' : esc(team(st.side).name) + '答對了，加一分！') : '答案是（' + ABCD[ord.indexOf(q.ans)] + '）')
+      : all ? '全班一起答' : st.side < 0 ? '舉手搶答！點搶到的那一隊' : st.out.length ? '換' + esc(team(st.side).name) + '搶救！' : esc(team(st.side).name) + '搶到了，請回答';
+    const d = ov('<div class="cq"><div class="rqh"><span class="lab">第' + k + '段搶答・' + esc(q.kind || '') + '</span><small>' + (st.done ? '' : '答對加一分') + '</small></div>' +
+      (q.mat.length ? '<div class="mat">' + q.mat.map(t => '<p' + (/^注：/.test(t) ? ' class="mn"' : '') + '>' + esc(t) + '</p>').join('') + '</div>' : '') +
+      '<p class="q">' + esc(q.q) + '</p>' +
+      '<div class="opts">' + ord.map((i, j) => '<button class="op' + (st.done && i === q.ans ? ' ok' : st.out.includes(i) ? ' used' : '') + '" data-i="' + i + '"' + (st.done || st.side < 0 ? ' disabled' : '') + '>（' + ABCD[j] + '）' + esc(q.opts[i]) + '</button>').join('') + '</div>' +
+      '<p class="cqm' + (st.ok ? ' ok' : '') + '">' + msg + '</p>' +
+      (all ? '<div class="cqt"><div class="cqa">全班打中巨人 <b>' + CL.cls + '</b></div></div>'
+        : '<div class="cqt">' + CL.teams.map((t, i) => '<button data-t="' + i + '" class="t' + i + (st.side === i ? ' on' : st.side >= 0 ? ' dim' : '') + '"' + (st.done || st.out.length ? ' disabled' : '') + '><img src="img/s/' + t.m + '.webp" alt=""><span>' + esc(t.name) + '</span><b>' + t.score + '</b></button>').join('') + '</div>') +
+      (st.done ? '<div class="exp"><b>為什麼？</b>' + esc(q.why || '') + st.out.filter(i => (q.expo || [])[i]).map(i => '<p>（' + ABCD[ord.indexOf(i)] + '）' + esc(q.expo[i]) + '</p>').join('') + '</div>' : '') +
+      '<div class="row">' + (st.done || st.out.length ? '<button class="btn ghost" id="cqu">點錯了，重來</button>' : '') +
+      (st.done ? navHtml : '<button class="btn ghost" id="cqs">看答案</button>') + '</div></div>');
+    d.querySelectorAll('.cqt [data-t]').forEach(b => b.onclick = () => { st.side = +b.dataset.t; sfx('tap'); draw(); });
+    d.querySelectorAll('.op').forEach(b => b.onclick = () => answer(+b.dataset.i));
+    const undo = d.querySelector('#cqu'); if (undo) undo.onclick = reset;
+    const see = d.querySelector('#cqs'); if (see) see.onclick = () => { st.done = true; draw(); };
+    if (st.done) nav(d);
+  }
+  function answer(i) {
+    if (st.done || st.side < 0 || st.out.includes(i)) return;
+    if (i === q.ans) {
+      st.done = st.ok = true;
+      if (all) CL.cls++; else team(st.side).score++;
+      sfx('chime'); draw(); return;
+    }
+    sfx('whoosh'); st.out.push(i);
+    if (all) { CL.miss++; if (st.out.length >= 2) st.done = true; }
+    else if (st.out.length >= 2) st.done = true;
+    else st.side = 1 - st.side;
+    draw();
+  }
+  sfx('chime'); draw();
+}
 
 /* ---------- 舞台 ---------- */
 const SH = {goliath_hand:.66, goliath_roar:.66, goliath_charge:.62, goliath_fallen:.3, money_bag:.26, wagon:.36, lion_lamb:.34, bear:.46, armor_stand:.52, saul_seated:.52, princess:.5, officer:.56, saul:.62};
@@ -1059,7 +1153,7 @@ function endClass() {
   const rec = {t: Date.now(), date: today(), n: CL.n, mode: CL.mode, teams: CL.teams.map(t => ({name: t.name, score: t.score, mem: t.mem})), cls: CL.cls, stats: CL.stats, gift: CL.gift ? GIFT[CL.n - 1].name : '', draws: []};
   const finish = () => { LOG.unshift(rec); saveLog(); if (window.XD) XD.classlog(rec); const d = ov('<h2>這堂課的紀錄存好了</h2>' + recHtml(rec) + '<div class="row"><button class="btn ghost" id="lg">看全部紀錄</button><button class="btn" id="ovb">回到封面</button></div>'); d.querySelector('#lg').onclick = () => openLog(); d.querySelector('#ovb').onclick = () => { ovOff(); CL.on = false; renderTitle(); show('title'); }; };
   const d = ov('<img class="art" src="img/s/goliath_fallen.webp" alt="倒下的巨人" style="width:min(70%,300px)">' + head + scoreHtml() +
-    (st.length ? '<div class="who">' + st.map(x => '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>').join('') + '</div><p class="mn">每個名字後面，是他答對的題數。</p>' : '') +
+    (st.length ? '<div class="who">' + st.map(x => '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>').join('') + '</div><p class="mn">每個名字後面，是他開鎖時答對的題數。</p>' : '') +
     (CL.mode === 'all' && !drawers.length ? '<p class="mn">打中巨人 8 次以上，全班就能抽驚喜卡。</p>' : '') +
     '<div class="row">' + (drawers.length ? '<button class="btn" id="dr">' + esc(drawers[0]) + '抽驚喜卡</button>' : '<button class="btn" id="dr">存紀錄</button>') + '</div>');
   sfx('thud');
@@ -1135,6 +1229,7 @@ function classSetup() {
     const [a, b] = split();
     Object.assign(CL, {on: true, n, mode, gift: false, locks: [false, false, false, false, false], side: -1, steal: false, none: false, q: 0, ptr: [0, 0], stats: {}, cls: 0, miss: 0,
       teams: [0, 1].map(i => ({name: (CL.teams[i] && CL.teams[i].name) || (i ? '乙隊' : '甲隊'), m: MASCOTS[m[i]], score: 0, mem: i ? b : a}))});
+    CQ.used = {}; cqLoad(n);
     ovOff(); enterCamp(n); gv('g24');
   };
 }
