@@ -1,5 +1,60 @@
 [
  {
+  "issue": "0102",
+  "date": "2027-01-02",
+  "label": "2027年1月2日（六）",
+  "quote": "思想上的轉變，**並非行為上已經完全了**。",
+  "posts": [
+   {
+    "hook": "作文寫到「時間」，孩子會先寫什麼？",
+    "title": "把時間裝進東西裡",
+    "src": "時間",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><rect x=\"20\" y=\"40\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#3A5A3C\"/><path d=\"M16 40h64l-8-14H24z\" fill=\"#C77F22\"/><circle cx=\"48\" cy=\"60\" r=\"10\" fill=\"#f6efe3\"/><path d=\"M48 54v6l4 3\" stroke=\"#3A5A3C\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"/></svg>"
+   },
+   {
+    "hook": "千里迢迢回到家，第一句說什麼？",
+    "title": "天下平，從一句問候開始",
+    "src": "從「親其親」開始改變",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M14 50L48 22l34 28\" fill=\"none\" stroke=\"#3A5A3C\" stroke-width=\"7\" stroke-linejoin=\"round\"/><rect x=\"24\" y=\"48\" width=\"48\" height=\"32\" fill=\"#3A5A3C\"/><rect x=\"42\" y=\"58\" width=\"12\" height=\"22\" fill=\"#C77F22\"/><circle cx=\"74\" cy=\"24\" r=\"8\" fill=\"#C77F22\"/></svg>"
+   },
+   {
+    "hook": "放了長假，孩子的好習慣去哪了？",
+    "title": "船，是悄悄漂走的",
+    "src": "漂走",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M10 70c10-6 20 6 30 0s20 6 30 0 16 4 16 4\" stroke=\"#3A5A3C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 58h40l-8 10H38z\" fill=\"#C77F22\"/><path d=\"M50 58V30l14 22z\" fill=\"#3A5A3C\"/><path d=\"M14 40v30\" stroke=\"#3A5A3C\" stroke-width=\"6\"/><path d=\"M14 44c8 2 10 8 16 14\" stroke=\"#C77F22\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"3 3\"/></svg>"
+   },
+   {
+    "hook": "新年新希望，怎麼又是去年那一個？",
+    "title": "忘記背後，從做得到的開始",
+    "src": "喜樂之道",
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M12 78h72\" stroke=\"#3A5A3C\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M20 78l14-20 14 20\" fill=\"#3A5A3C\"/><circle cx=\"62\" cy=\"34\" r=\"10\" fill=\"#7E5499\"/><path d=\"M62 44v18M62 52l-10 8M62 52l12-4M62 62l-8 16M62 62l10 14\" stroke=\"#7E5499\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M84 30v48\" stroke=\"#C77F22\" stroke-width=\"4\"/><path d=\"M84 30l-12 6 12 6\" fill=\"#C77F22\"/></svg>"
+   }
+  ],
+  "reads": [
+   {
+    "level": "國小",
+    "title": "河東的青草地",
+    "src": "疆域與界碑",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M0 66h96v30H0z\" fill=\"#3A5A3C\"/><path d=\"M44 60c6-4 10 4 16 0\" stroke=\"#2f6f8f\" stroke-width=\"5\" fill=\"none\"/><path d=\"M8 66c4-10 8-10 12 0M22 66c4-10 8-10 12 0\" fill=\"#C77F22\"/><path d=\"M66 66l8-34 8 34z\" fill=\"#C77F22\"/><path d=\"M70 50c2-6 6-6 8 0\" stroke=\"#f6efe3\" stroke-width=\"2\" fill=\"none\"/></svg>"
+   },
+   {
+    "level": "國中",
+    "title": "別再追逐你的九鼎",
+    "src": "別再追逐你的九鼎",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M22 40h52l-6 30H28z\" fill=\"#3A5A3C\"/><path d=\"M30 40V30M66 40V30\" stroke=\"#3A5A3C\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M32 70l-6 12M64 70l6 12M48 70v12\" stroke=\"#3A5A3C\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"54\" r=\"8\" fill=\"#C77F22\"/><path d=\"M12 22l8 6M84 22l-8 6\" stroke=\"#C77F22\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"
+   },
+   {
+    "level": "高中",
+    "title": "烏江邊的那艘船",
+    "src": "不是天亡我，是我未曾悔改",
+    "nq": 4,
+    "art": "<svg viewBox=\"0 0 96 96\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect width=\"96\" height=\"96\" fill=\"#f6efe3\"/><path d=\"M0 62c12-6 24 6 36 0s24 6 36 0 24 6 24 6v34H0z\" fill=\"#2f6f8f\"/><path d=\"M30 58h36l-6 8H36z\" fill=\"#C77F22\"/><path d=\"M48 58V36\" stroke=\"#3A5A3C\" stroke-width=\"4\"/><path d=\"M12 58V30l10 28z\" fill=\"#3A5A3C\"/><circle cx=\"78\" cy=\"22\" r=\"8\" fill=\"#C77F22\"/></svg>"
+   }
+  ]
+ },
+ {
   "issue": "1226",
   "date": "2026-12-26",
   "label": "2026年12月26日（六）",
